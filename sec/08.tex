@@ -1,0 +1,240 @@
+\section{Continuous Random Variables}
+\subsection{Introduction}
+The approach seen for discrete random variables breaks down when we try to extend it to uncountable supports like $[0,1]$, $\mathbb{R}^+$, or $\mathbb{R}$.
+
+\begin{example}[discrete random variables are not enough]
+
+If we consider $X \sim U(0,n)$, then $p(0) = \ldots = p(i) = \ldots = p(n) = \frac{1}{n+1}$. As $n \rightarrow \infty$, $p(a) = P(X = a) = 0$ for all $a$, which violates the properties of a p.m.f. This occurs because the cardinality of $\mathbb{R}$ is $2^{\aleph_0} > \aleph_0 = |\mathbb{N}|$: the continuum is fundamentally different from the countable case.
+
+\end{example}
+Since we cannot assign positive ``mass'' to individual real numbers, we instead assign probability to intervals. For continuous random variables:
+\begin{itemize}
+    \item The \textbf{support} is $\text{dom}(X) = \{x \in \mathbb{R} | f(x) > 0\}$
+    \item The \textbf{CDF} is as $F(a) = P(X \leq a) = \int_{-\infty}^{a} f(x)dx$
+    \item For any measurable set $A \subseteq \mathbb{R}$: $P(X \in A) = \int_{x \in A} f(x)dx$
+\end{itemize}
+\textbf{Note:} there exist non-measurable subsets of $\mathbb{R}$ for which we cannot assign a probability mass.
+
+For any point $a$, we have:
+\begin{equation}
+P(X = a) \leq P(a - \epsilon \leq X \leq a + \epsilon) = \int_{a-\epsilon}^{a+\epsilon} f(x)dx = F(a + \epsilon) - F(a - \epsilon)
+\end{equation}
+As $\epsilon \rightarrow 0$, $P(a - \epsilon \leq X \leq a + \epsilon) \rightarrow 0$, meaning $P(X = a) = 0$. $f(x)$ is a relative measure of how likely $X$ will be near $a$. It represents the ``probability mass per unit length'' around $a$, approximately $f(a) \cdot 2\epsilon$.
+
+\begin{itemize}
+    \item For discrete random variables: $F(a) = \sum_{a_i \leq a} p(a_i) \quad \text{and} \quad p(a_i) = F(a_i) - F(a_{i-1})$
+    \item For continuous random variables: $F(x) = \int_{-\infty}^{x} f(y)dy \quad \text{and} \quad f(x) = \frac{d}{dx}F(x)$
+\end{itemize}
+
+
+\subsection{Common Continuous Distributions}
+\begin{definition}[Uniform Distribution $X \sim U(\alpha, \beta)$]
+
+\begin{align}
+f(x) & = 
+\begin{cases}
+\frac{1}{\beta-\alpha} & \text{for } \alpha \leq x \leq \beta \\
+0 & \text{otherwise}
+\end{cases}
+\\
+F(x) & = \int_{-\infty}^{x} f(t)dt = \frac{1}{\beta-\alpha}\int_{\alpha}^{x} 1dt = \frac{x-\alpha}{\beta-\alpha} & \text{for } \alpha \leq x \leq \beta
+\end{align}
+\end{definition}
+
+\begin{definition}[Exponential Distribution $X \sim \text{Exp}(\lambda)$]
+The exponential distribution is the continuous counterpart of the geometric distribution. Starting from $X \sim \text{Geo}(p)$:
+\begin{align}
+\overline{F}(x) &= P(X > x) = (1-p)^{\lfloor x \rfloor} \quad \text{for } x \geq 0 &&\text{[discrete]}
+\\
+\overline{F}(x) &= P(X > x) = (1-p)^x = e^{x \cdot \log(1-p)} = e^{-\lambda x}  &&\text{[continuous]}
+\end{align}
+
+Therefore:
+\begin{align}
+f(x) &= \frac{dF}{dx}(x) = -\frac{d\bar{F}}{dx}(x) = \lambda e^{-\lambda x}
+\\
+F(x) &= P(X \leq x) = 1 - e^{-\lambda x}
+\end{align}
+
+Here $\lambda$ is the rate of events in a Poisson point process, where events occur continuously and independently at a constant average rate. The waiting times it models include the time until a radioactive particle decays, the time between phone calls, and the time between animal roadkills or customer service events.
+
+The defining property of the exponential distribution is its \textbf{memorylessness}: having already waited $s$ without an event tells nothing about how much longer the wait will be.
+\begin{equation}
+P(X > s + t | X > s) = \frac{e^{-\lambda(s+t)}}{e^{-\lambda s}} = e^{-\lambda t} = P(X > t)
+\end{equation}
+\end{definition}
+\begin{definition}[Normal Distribution $X \sim N(\mu, \sigma^2)$]
+
+The standard normal distribution $N(0,1)$ has density:
+\begin{equation}
+f(x) = \phi(x) = \frac{1}{\sqrt{2\pi}}e^{-\frac{x^2}{2}}
+\end{equation}
+The CDF $F(a) = \Phi(a) = \int_{-\infty}^{a} \phi(x)dx$ has no closed form.
+\end{definition}
+
+\begin{theorem}[De Moivre--Laplace]
+
+Normal approximation to the binomial distribution:
+\begin{equation}
+\text{Bin}(n,p) \approx N(np, np(1-p)) \quad \text{for large } n \text{ and } 0 \ll p \ll 1
+\end{equation}
+For the general normal distribution $X \sim N(\mu, \sigma^2)$, probabilities can be computed using the standard normal through the identity:
+\begin{equation}
+P(X \geq a) = P\left(Z \geq \frac{a-\mu}{\sigma}\right) \quad \text{where } Z \sim N(0,1)
+\end{equation}
+\end{theorem}
+\subsection{Quantiles}
+\begin{definition}[quantile]
+
+The $p$-quantile, defined for both discrete and continuous random variables, is the smallest value the variable does not exceed with probability at least $p$:
+\begin{equation}
+q_p = \inf_x\{P(X \leq x) \geq p\}
+\end{equation}
+\begin{itemize}
+    \item The \textbf{median} $m_X$ is the $0.5$ quantile, denoted $q_{0.5}$;
+    \item If the CDF $F()$ is strictly increasing, then: $q_p = F^{-1}(p)$
+\end{itemize}
+\textbf{Example:} the exponential distribution $\text{Exp}(\lambda)$, $F(a) = 1 - e^{-\lambda x}$, so
+\begin{equation}
+F^{-1}(p) = \frac{1}{\lambda}\log\frac{1}{(1-p)}
+\end{equation}
+\end{definition}
+
+
+
+\subsection{Joint and conditional distributions}
+\begin{definition}[Marginal density function]
+
+For two continuous random variables $X$ and $Y$ with joint density function $f(x,y)$, the \textbf{marginal density functions} are:
+\begin{equation}
+f_X(x) = \int_{-\infty}^{\infty} f(x,y)dy \quad \text{and} \quad f_Y(y) = \int_{-\infty}^{\infty} f(x,y)dx
+\end{equation}
+\end{definition}
+\begin{definition}[Joint cumulative distribution]
+
+The \textbf{joint cumulative distribution} function integrates the joint density up to a corner point, and differentiating it in both variables recovers that density:
+\begin{equation}
+F(a,b) = \int_{-\infty}^{a}\int_{-\infty}^{b} f(x,y)dxdy \quad \text{and} \quad f(x,y) = \frac{d}{dx}\frac{d}{dy}F(x,y) = \frac{d^2}{dxdy}F(x,y)
+\end{equation}
+\end{definition}
+
+
+\begin{definition}[Conditional distribution]
+
+Given the joint distribution $P_{XY}$, the \textbf{conditional distribution} of $X$ given $Y \in B$ with $P_Y(Y \in B) > 0$, is the function $F_{X|Y \in B}: \mathbb{R} \rightarrow [0,1]$:
+\begin{equation}
+F_{X|Y \in B}(a) = P_{X|Y}(X \leq a|Y \in B) = \frac{P_{XY}(X \leq a, Y \in B)}{P_Y(Y \in B)} \quad \text{for } -\infty < a < \infty
+\end{equation}
+
+\textbf{Note:} this represents the distribution of $X$ after knowing that $Y \in B$. This concept applies to both discrete and continuous cases.
+\end{definition}
+\begin{theorem}[Chain rule]
+
+\begin{equation}
+P_{XY}(X \leq a, Y \in B) = P_{X|Y}(X \leq a|Y \in B)P_Y(Y \in B)
+\end{equation}
+\end{theorem}
+
+
+
+\subsection{Independence of Random Variables}
+
+\begin{definition}[Independence]
+A random variable $X$ is \textbf{independent} from a random variable $Y$, denoted $X \perp\!\!\!\perp Y$, if for all $P(Y \leq b) > 0$:
+\begin{equation}
+P_{X|Y}(X \leq a|Y \leq b) = P_X(X \leq a) \quad \text{for } -\infty < a < \infty
+\end{equation}
+\begin{itemize}
+    \item $X \perp\!\!\!\perp Y$ if and only if $P_{XY}(X \leq a, Y \leq b) = P_X(X \leq a) \cdot P_Y(Y \leq b)$ for $-\infty < a, b < \infty$
+    \item Independence is symmetric: $X \perp\!\!\!\perp Y$ if and only if $Y \perp\!\!\!\perp X$
+\end{itemize}
+
+For continuous random variables:
+\begin{equation}
+X \perp\!\!\!\perp Y \iff f_{XY}(x,y) = f_X(x) \cdot f_Y(y) \quad \text{for } -\infty < x, y < \infty
+\end{equation}
+
+More generally:
+\begin{equation}
+X \perp\!\!\!\perp Y \iff P_{XY}(X \in A, Y \in B) = P_X(X \in A) \cdot P_Y(Y \in B) \quad \forall A, B \subseteq \mathbb{R} \text{ measurable}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Independence of multiple random variables]
+
+$X_1, \ldots, X_n$ are independent if:
+\begin{equation}
+P_{X_1,\ldots,X_n}(X_1 \leq a_1, \ldots, X_n \leq a_n) = \prod_{i=1}^{n} P_{X_i}(X_i \leq a_i) \quad \text{for } -\infty < a_1, \ldots, a_n < \infty
+\end{equation}
+
+For continuous random variables, independence is equivalent to:
+\begin{equation}
+f_{X_1,\ldots,X_n}(x_1, \ldots, x_n) = \prod_{i=1}^{n} f_{X_i}(x_i) \quad \text{for } -\infty < x_1, \ldots, x_n < \infty
+\end{equation}
+\end{definition}
+
+\begin{definition}[Independent and identically distributed (i.i.d.)]
+
+Random variables $X_1, \ldots, X_n$ are i.i.d. if they are independent and $X_i \sim F$ for $i = 1, \ldots, n$ for some distribution $F$.
+\end{definition}
+
+\begin{definition}[sum of independent continuous random variables]
+
+For independent random variables $X$ and $Y$ with density functions $f_X$ and $f_Y$, the density function of $Z = X + Y$ is given by:
+\begin{equation}
+f_Z(z) = \int_{-\infty}^{\infty} f_X(z-y)f_Y(y)dy
+\end{equation}
+This integral is called the \textbf{convolution} of $f_X()$ and $f_Y()$.
+
+\textbf{Example:} take $X, Y \sim \text{Exp}(\lambda)$ and $Z = X + Y$. Since $X, Y, Z \geq 0$, the constraint reduces to $0 \leq Y \leq Z$, so
+\begin{equation}
+f_Z(z) = \int_{-\infty}^{\infty} \lambda e^{-\lambda(z-y)}\lambda e^{-\lambda y} I_{\{0 \leq y \leq z\}} dy = \lambda^2 e^{-\lambda z} \int_{0}^{z} 1 dy = \lambda(\lambda z)e^{-\lambda z}
+\end{equation}
+\end{definition}
+\begin{definition}[Erlang distribution]
+
+Generalizing the example above, for $Z = X_1 + \ldots + X_n$ where $X_i \sim \text{Exp}(\lambda)$ are independent, $Z$ follows the Erlang distribution $\text{Erl}(n, \lambda)$:
+\begin{equation}
+f_Z(z) = \frac{\lambda(\lambda z)^{n-1}e^{-\lambda z}}{(n-1)!}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Gamma Distribution $\text{Gam}(\alpha, \lambda)$]
+
+The Gamma distribution extends the Erlang distribution from $n \in \mathbb{N}^+$ to $\alpha \in \mathbb{R}^+$ using Euler's Gamma function $\Gamma(\alpha)$ (where $\Gamma(n) = (n-1)!$ for integers).
+
+Interpreting $\lambda$ as the average rate of an event:
+\begin{itemize}
+    \item The waiting time to see one event is exponentially distributed
+    \item The waiting time to see $n$ events is Erlang distributed
+    \item The waiting time to see $\alpha$ quantities is Gamma distributed
+\end{itemize}
+\end{definition}
+\subsubsection{The Continuous Bayes' Rule}
+
+\begin{definition}[conditional density]
+
+The \textbf{conditional density} of $X$ given $Y = y$ with $f_Y(y) > 0$ is:
+\begin{equation}
+f_{X|Y}(x|y) = \frac{f_{XY}(x,y)}{f_Y(y)}
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Continuous Bayes' rule]
+
+\begin{equation}
+f_{X|Y}(x|y) = \frac{f_{Y|X}(y|x)f_X(x)}{f_Y(y)} = \frac{f_{Y|X}(y|x)f_X(x)}{\int_{-\infty}^{\infty} f_{Y|X}(y|t)f_X(t)dt}
+\end{equation}
+\end{theorem}
+
+\begin{example}[Continuous Bayes rule application]
+
+A light bulb has lifetime $X \sim \text{Exp}(\lambda)$, where the rate itself is uncertain with $\lambda \sim U(1, 1.5)$. The goal is the distribution of $\lambda$ once a lifetime $x$ has been observed.
+\begin{align*}
+f_{X|\lambda}(x|\lambda) &= \lambda e^{-\lambda x} \quad &&\text{for } x \geq 0 \\
+f_{\lambda}(\lambda) &= \frac{1}{1.5-1} = \frac{1}{0.5} = 2 \quad &&\text{for } \lambda \in [1, 1.5]\\
+f_{\lambda|X}(\lambda|x) &= \frac{f_{X|\lambda}(x|\lambda) \cdot f_{\lambda}(\lambda)}{f_X(x)} = \frac{2\lambda e^{-\lambda x}}{\int_{1}^{1.5} 2\lambda e^{-\lambda x} \, d\lambda} = \frac{\lambda e^{-\lambda x}}{\int_{1}^{1.5} \lambda e^{-\lambda x} \, d\lambda} && [Bayes]
+\end{align*}
+
+For $\lambda \in [1, 1.5]$, the posterior is proportional to $\lambda e^{-\lambda x}$.
+\end{example}

@@ -1,0 +1,441 @@
+\section{Confidence Intervals}
+
+\subsection{From Point Estimate to Interval Estimate}
+
+\begin{definition}
+A statistic is a function $h(X_1, \ldots, X_n)$ of random variables.
+An estimator of a parameter $\theta$ is a statistic $T_n = h(X_1, \ldots, X_n)$ intended to provide information about $\theta$.
+A point estimate $t$ of $\theta$ is $t = h(x_1, \ldots, x_n)$ over realizations of $X_1, \ldots, X_n$.
+\end{definition}
+
+A point estimate is useful, but it says nothing about how uncertain that number is. A range of plausible values $l < \theta < u$ carries more information, because its width reports the uncertainty directly. A \textbf{confidence interval} is an interval that contains the unknown parameter $\theta$ with a specified probability, called the confidence level.
+
+\subsubsection{Example with Chebyshev's Inequality}
+A first interval for the speed of light follows from Chebyshev's inequality, which needs no distributional assumption:
+
+\begin{equation}
+P(|Y - \mu| < k\sigma) \geq 1 - \frac{1}{k^2}
+\end{equation}
+
+For $Y = \bar{X}_n$, $k = 2$, $\sigma = 100$ km/s, and $n = 100$ (so $\text{SD}(\bar{X}_n) = \sigma/\sqrt{n} = 10$):
+
+\begin{equation}
+P(|\bar{X}_n - \mu| < 20) \geq 1 - \frac{1}{2^2} = 0.75
+\end{equation}
+
+The same statement reads in two ways, depending on what is held fixed:
+\begin{itemize}
+\item $\bar{X}_n \in (\mu - 20, \mu + 20)$ with probability $\geq 75\%$ [random variable in a fixed interval]
+\item $\mu \in (\bar{X}_n - 20, \bar{X}_n + 20)$ with probability $\geq 75\%$ [fixed value in a random interval]
+\end{itemize}
+
+The second reading is the one that matters here: $(\bar{X}_n - 20, \bar{X}_n + 20)$ is an interval estimator of the unknown $\mu$, and it contains $\mu$ with probability $\geq 75\%$. Plugging in the point estimate $\bar{x}_n = 299,852.4$ (a realization of $\bar{X}_n$) gives $\mu \in (\bar{x}_n - 20, \bar{x}_n + 20) = (299,832.4, 299,872.4)$, a statement that is correct with confidence $\geq 75\%$.
+
+\subsubsection{Improving Interval Estimates with Normal Distribution}
+
+Chebyshev's inequality asks nothing about the shape of the data, and pays for that generality with a wide interval. Assuming a normal model tightens the bound. If $X_i \sim \mathcal{N}(\mu, \sigma^2)$, then $\bar{X}_n \sim \mathcal{N}(\mu, \sigma^2/n)$ and:
+
+\begin{equation}
+Z_n = \sqrt{n}\frac{\bar{X}_n - \mu}{\sigma} \sim \mathcal{N}(0, 1)
+\end{equation}
+
+The standard normal puts $75\%$ of its mass between $-1.15$ and $1.15$:
+\begin{equation}
+P(-1.15 \leq Z_n \leq 1.15) = \Phi(1.15) - \Phi(-1.15) = 0.75
+\end{equation}
+
+where $-1.15 = q_{0.125}$ and $1.15 = q_{0.875}$ are the critical values for achieving 75\% probability. Rewriting the event in terms of $\bar{X}_n$ turns this into a probability statement about $\mu$:
+\begin{equation}
+P(-1.15 \leq \sqrt{n}\frac{\bar{X}_n - \mu}{\sigma} \leq 1.15) = P(\bar{X}_n - 1.15\frac{\sigma}{\sqrt{n}} \leq \mu \leq \bar{X}_n + 1.15\frac{\sigma}{\sqrt{n}}) = 0.75
+\end{equation}
+
+For the example with $n = 100$, $\sigma = 100$, and point estimate $\bar{x}_n = 299,852.4$:
+\begin{equation}
+\mu \in (\bar{x}_n - 1.15\frac{100}{\sqrt{100}}, \bar{x}_n + 1.15\frac{100}{\sqrt{100}}) = (\bar{x}_n - 11.5, \bar{x}_n + 11.5) = (299,840.9, 299,863.9)
+\end{equation}
+
+This interval is narrower than the Chebyshev one, $(299,832.4, 299,872.4)$, at the same $75\%$ confidence. A smaller interval pins the parameter down more tightly, so the normal assumption has bought real precision.
+
+\subsubsection{Formal Definition of Confidence Intervals}
+
+\begin{definition}
+Given a dataset $x_1,\ldots,x_n$ modeled as realization of random variables $X_1,\ldots,X_n$, and a parameter $\theta$ of interest and $\gamma \in [0,1]$, if there exist sample statistics $L_n = g(X_1,\ldots,X_n)$ and $U_n = h(X_1,\ldots,X_n)$ such that
+\begin{equation}
+P(L_n < \theta < U_n) = \gamma
+\end{equation}
+for every value of $\theta$, then $(l_n, u_n)$, where $l_n = g(x_1,\ldots,x_n)$ and $u_n = h(x_1,\ldots,x_n)$, is called a $100\gamma\%$ confidence interval for $\theta$. The number $\gamma$ is called the confidence level.
+\end{definition}
+
+When the coverage can only be bounded from below, $P(L_n < \theta < U_n) \geq \gamma$, the result is a conservative $100\gamma\%$ confidence interval; the Chebyshev interval above is one such case. Whether a particular realized interval $(l_n, u_n)$ actually contains $\theta$ can never be known: all the construction guarantees is probability $\gamma$ of covering $\theta$.
+
+The confidence level is often written $\gamma = 1 - \alpha$, where $\alpha$ is the \textbf{significance level}:
+\begin{itemize}
+\item $100\gamma = 95\%$ confidence level, i.e., probability that interval includes the parameter
+\item $\alpha = 0.05$ significance level, i.e., probability that interval does not include the parameter
+\end{itemize}
+
+\subsubsection{Critical Values}
+
+\begin{definition}
+The (right) critical value $z_p$ of $Z \sim \mathcal{N}(0, 1)$ is the number with right tail probability $p$:
+\begin{equation}
+P(Z \geq z_p) = p
+\end{equation}
+\end{definition}
+
+The right tail expands as $P(Z \geq z_p) = 1 - P(Z \leq z_p) = 1 - \Phi(z_p)$, so setting $1 - \Phi(z_p) = p$ gives $\Phi(z_p) = 1 - p$: the critical value $z_p$ is just the $(1 - p)$th quantile. Symmetry of the standard normal ties the two tails together, since $P(Z \geq z_p) = P(Z \leq -z_p) = p$ forces $z_{1-p} = -z_p$. As an example, $z_{0.975} = -z_{0.025} = -1.96$ and $z_{0.025} = -z_{0.975} = 1.96$.
+
+\subsubsection{Confidence Intervals for the Mean: Summary}
+
+For a dataset $x_1, \ldots, x_n$ which are realizations of $X_1, \ldots, X_n \sim F$ with $E[X_i] = \mu$ and $Var(X_i) = \sigma^2$, we can construct confidence intervals for $\mu$ in different scenarios:
+
+\begin{itemize}
+\item Normal data $F = \mathcal{N}(\mu, \sigma^2)$
+\begin{itemize}
+\item With known variance: $Z = \frac{\bar{X}_n-\mu}{\sigma/\sqrt{n}} \sim \mathcal{N}(0,1)$
+\item With unknown variance: $T = \frac{\bar{X}_n-\mu}{S_n/\sqrt{n}} \sim t(n-1)$
+\end{itemize}
+
+\item General data (with unknown variance)
+\begin{itemize}
+\item Large sample, i.e., large $n$: $T = \frac{\bar{X}_n-\mu}{S_n/\sqrt{n}} \sim \mathcal{N}(0,1)$ approximately
+\item Bootstrap (covered in the next lesson)
+\end{itemize}
+
+\item Bernoulli data $F = Ber(\mu)$
+\begin{itemize}
+\item Confidence interval for proportions: $T = \frac{\bar{X}_n-\mu}{\sqrt{\bar{X}_n(1-\bar{X}_n)/n}}$
+\end{itemize}
+\end{itemize}
+
+\subsection{Specific Confidence Intervals}
+
+\subsubsection{CI for the Mean: Normal Data with Known Variance}
+
+Take a dataset $x_1, \ldots, x_n$ that realizes a random sample $X_1, \ldots, X_n \sim \mathcal{N}(\mu, \sigma^2)$. The estimator $\bar{X}_n \sim \mathcal{N}(\mu, \sigma^2/n)$, and standardizing it yields the scaled mean
+\begin{equation}
+Z = \frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \sim \mathcal{N}(0, 1) \label{scaled_mean_CI_Mean}
+\end{equation}
+which is the pivot the whole construction rests on. A confidence interval with level $\gamma$ splits the missing probability $\alpha = 1 - \gamma$ between the two tails:
+\begin{equation}
+P(c_l \leq Z \leq c_u) = \gamma \quad \text{or} \quad P(Z \leq c_l) + P(Z \geq c_u) = \alpha = 1 - \gamma
+\end{equation}
+
+Splitting it symmetrically puts $\alpha/2$ in each tail:
+\begin{equation}
+P(Z \leq c_l) = P(Z \geq c_u) = \alpha/2
+\end{equation}
+
+Hence $c_u = -c_l = z_{\alpha/2}$, and by \ref{scaled_mean_CI_Mean}:
+\begin{equation}
+P(\bar{X}_n - z_{\alpha/2}\frac{\sigma}{\sqrt{n}} \leq \mu \leq \bar{X}_n + z_{\alpha/2}\frac{\sigma}{\sqrt{n}}) = 1 - \alpha = \gamma
+\end{equation}
+
+Therefore, $(\bar{x}_n - z_{\alpha/2}\frac{\sigma}{\sqrt{n}}, \bar{x}_n + z_{\alpha/2}\frac{\sigma}{\sqrt{n}})$ is a $100\gamma\%$ or $100(1-\alpha)\%$ confidence interval for $\mu$.
+
+\subsubsection{One-Sided Confidence Intervals}
+
+Not every question needs two bounds. When only a lower bound on $\theta$ is meaningful, a one-sided (greater-than) interval keeps all of $\alpha$ in a single tail:
+\begin{equation}
+P(L_n < \theta) = \gamma
+\end{equation}
+
+Then $(l_n, \infty)$ is a $100\gamma\%$ or $100(1-\alpha)\%$ one-sided confidence interval, and $l_n$ is called the lower confidence bound. For normal data with known variance the pivot gives
+\begin{equation}
+P(\bar{X}_n - z_{\alpha}\frac{\sigma}{\sqrt{n}} \leq \mu) = 1 - \alpha = \gamma
+\end{equation}
+
+so $(\bar{x}_n - z_{\alpha}\frac{\sigma}{\sqrt{n}}, \infty)$ is a $100\gamma\%$ or $100(1-\alpha)\%$ one-sided confidence interval for $\mu$. The critical value here is $z_{\alpha}$ rather than $z_{\alpha/2}$, because the whole error budget sits on one side. That is why a one-sided interval gives a tighter bound in its direction of interest than a two-sided interval at the same confidence level: two-sided when both an upper and a lower bound matter, upper one-sided $(-\infty, u_n)$ when only a ceiling is meaningful, lower one-sided $(l_n, \infty)$ when only a floor is.
+
+\subsubsection{CI for the Mean: Normal Data with Unknown Variance}
+
+When $\sigma^2$ is unknown, it must be estimated from the data. The unbiased estimator and its estimate are
+\begin{equation}
+S_n^2 = \frac{1}{n-1}\sum_{i=1}^{n}(X_i - \bar{X}_n)^2 \quad \text{and} \quad s_n^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x}_n)^2
+\end{equation}
+so that $S_n^2/n$ is an unbiased estimator of $Var(\bar{X}_n) = \sigma^2/n$. Replacing $\sigma$ by $S_n$ in the pivot changes its distribution: the \textbf{studentized mean}
+\begin{equation}
+T = \frac{\bar{X}_n - \mu}{S_n/\sqrt{n}} \sim t(n-1)
+\end{equation}
+follows the Student (Gosset) $t$-distribution with $n-1$ degrees of freedom rather than the standard normal. For $X \sim t(m)$:
+\begin{itemize}
+\item $E[X] = 0$ for $m \geq 2$
+\item $Var(X) = \frac{m}{m-2}$ for $m \geq 3$
+\item For $m \rightarrow \infty$, $X \rightarrow \mathcal{N}(0, 1)$
+\end{itemize}
+
+\begin{definition}[Studentized mean]
+\begin{equation}
+    T = \frac{\bar X_n - \mu}{S_n/\sqrt n} \sim t(n-1)
+\end{equation}
+
+A continuous random variable has a $t$\nobreakdash-distribution with parameter $m$, where $m \ge 1$ is an integer, if its probability density is given by
+\[
+f(x)
+= k_m \Bigl(1 + \frac{x^2}{m}\Bigr)^{-\frac{m+1}{2}},
+\qquad -\infty < x < \infty,
+\]
+where
+\[
+k_m
+= \frac{\Gamma\!\bigl(\frac{m+1}{2}\bigr)}
+       {\Gamma\!\bigl(\frac{m}{2}\bigr)\,\sqrt{m\pi}}.
+\]
+This distribution is denoted by $t(m)$ and is referred to as the $t$\nobreakdash-distribution with $m$ degrees of freedom.
+\end{definition}
+
+
+\begin{definition}
+The (right) critical value $t_{m,p}$ of $T \sim t(m)$ is the number with right tail probability $p$:
+\begin{equation}
+P(T \geq t_{m,p}) = p
+\end{equation}
+\end{definition}
+
+The same tail argument as before, now with $t$ critical values, gives the confidence interval:
+\begin{equation}
+P(\bar{X}_n - t_{n-1,\alpha/2}\frac{S_n}{\sqrt{n}} \leq \mu \leq \bar{X}_n + t_{n-1,\alpha/2}\frac{S_n}{\sqrt{n}}) = 1 - \alpha = \gamma
+\end{equation}
+
+Therefore, $(\bar{x}_n - t_{n-1,\alpha/2}\frac{s_n}{\sqrt{n}}, \bar{x}_n + t_{n-1,\alpha/2}\frac{s_n}{\sqrt{n}})$ is a $100\gamma\%$ or $100(1-\alpha)\%$ confidence interval for $\mu$.
+
+\subsubsection{CI for the Mean: General Data with Unknown Variance}
+
+Dropping the normality assumption entirely, let $x_1, \ldots, x_n$ realize a random sample $X_1, \ldots, X_n$ from any distribution. A variant of the Central Limit Theorem rescues the pivot in the limit:
+\begin{equation}
+T = \frac{\bar{X}_n - \mu}{S_n/\sqrt{n}} \rightarrow \mathcal{N}(0, 1)
+\end{equation}
+
+For large $n$ this justifies the approximation
+\begin{equation}
+T = \frac{\bar{X}_n - \mu}{S_n/\sqrt{n}} \approx \mathcal{N}(0, 1)
+\end{equation}
+from which the confidence interval follows:
+\begin{equation}
+P(\bar{X}_n - z_{\alpha/2}\frac{S_n}{\sqrt{n}} \leq \mu \leq \bar{X}_n + z_{\alpha/2}\frac{S_n}{\sqrt{n}}) \approx 1 - \alpha = \gamma
+\end{equation}
+
+Therefore, $(\bar{x}_n - z_{\alpha/2}\frac{s_n}{\sqrt{n}}, \bar{x}_n + z_{\alpha/2}\frac{s_n}{\sqrt{n}})$ is a $100\gamma\%$ or $100(1-\alpha)\%$ confidence interval for $\mu$.
+
+Note: For the approximation to be valid, $n$ should be large enough, typically $n \geq 30$ or more depending on the distribution's skewness.
+
+\subsubsection{Determining Sample Size}
+
+At a fixed $\alpha$, a narrower interval is better, since it reports smaller variability. The design question runs the other way: given an accuracy requirement, a maximal width $w$, how large must $n$ be to guarantee a $100(1-\alpha)\%$ interval $(l_n, u_n)$ with $u_n - l_n \leq w$? For normal data with known variance $\sigma^2$ the interval is $(\bar{X}_n - z_{\alpha/2}\frac{\sigma}{\sqrt{n}}, \bar{X}_n + z_{\alpha/2}\frac{\sigma}{\sqrt{n}})$, so its width is $2z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$. Requiring this to stay under $w$ and solving for $n$ gives
+\begin{equation}
+n \geq \left(2z_{\alpha/2}\frac{\sigma}{w}\right)^2
+\end{equation}
+
+\subsubsection{General Form of Wald Confidence Intervals}
+
+All the intervals so far share one template. \textbf{Wald confidence intervals} have the general form
+\begin{equation}
+\theta \in \hat{\theta} \pm z_{\alpha/2}se(\hat{\theta}) \quad \text{or} \quad \theta \in \hat{\theta} \pm t_{\alpha/2}se(\hat{\theta})
+\end{equation}
+built around the Wald test statistic
+\begin{equation}
+T = \frac{\hat{\theta} - \theta}{\sqrt{Var(\hat{\theta})}} = \frac{\hat{\theta} - \theta}{se(\hat{\theta})}
+\end{equation}
+which is why the standard error $se(\hat{\theta})$ of an estimator matters so much: it sets the width. The template has two limits worth keeping in mind, both visible in the formula: the intervals are asymptotic, resting on a large-sample normal or $t$ approximation, and they are forced to be symmetric about $\hat{\theta}$.
+
+\subsubsection{CI for Proportions (e.g., Classifier Accuracy)}
+
+A concrete instance is estimating a classifier's accuracy. Let $x_1, \ldots, x_n$ realize a random sample $X_1, \ldots, X_n \sim Ber(p)$, where $x_i = \mathbb{1}_{y_{\theta}^{+}(w_i)=c_i}$ is $1$ for a correct classification and $0$ otherwise over a test set, and $p$ is the unknown accuracy of the classifier $y_{\theta}^{+}()$. Summing the indicators counts the successes, $B = \sum_{i=1}^{n} X_i \sim Bin(n, p)$, and the sample mean $\bar{X}_n = B/n$ is the observed accuracy.
+
+\[
+B = \sum_{i=1}^n X_i \sim \mathrm{Bin}(n,p),
+\qquad
+b = \sum_{i=1}^n x_i
+\]
+be the number of observed successes. 
+
+For small $n$, construct the exact Clopper–Pearson confidence limits $l_B$ and $u_B$ such that
+\[
+l_B 
+= \min_{\theta}\Bigl\{\sum_{x=B}^n \binom{n}{x}\,\theta^x(1-\theta)^{n-x}\ge \tfrac{\alpha}{2}\Bigr\},
+\qquad
+u_B 
+= \max_{\theta}\Bigl\{\sum_{x=0}^B \binom{n}{x}\,\theta^x(1-\theta)^{n-x}\ge \tfrac{\alpha}{2}\Bigr\}.
+\]
+Here $l_B$ is the smallest $\theta$ for which the upper tail
+$\;P(X \ge B)\ge \tfrac{\alpha}{2}$ for $X\sim\mathrm{Bin}(n,\theta)$,
+and $u_B$ is the largest $\theta$ for which the lower tail
+$\;P(X \le B)\ge \tfrac{\alpha}{2}$. It follows that
+\[
+P\bigl(l_B \le p \le u_B\bigr) = 1-\alpha = \gamma,
+\]
+so $(l_B,u_B)$ is a $100\gamma\%$ (or $100(1-\alpha)\%$) confidence interval for $p$.
+
+
+For large $n$ the De Moivre--Laplace theorem gives $Bin(n, p) \approx \mathcal{N}(np, np(1-p))$ whenever $0 \ll p \ll 1$, so the sample mean is approximately normal, $\bar{X}_n = B/n \approx \mathcal{N}(p, p(1-p)/n)$. Its standard error follows from this variance, and since $p$ itself is unknown it is estimated by plugging in $\bar{X}_n$:
+\[
+se(\bar{X}_n) = \sqrt{np(1-p)/n^2} = \sqrt{p(1-p)/n} \approx \sqrt{\bar{X}_n(1-\bar{X}_n)/n}
+\]
+Standardizing gives $T = (\bar{X}_n - p)/se(\bar{X}_n) \approx \mathcal{N}(0, 1)$, and $P(-z_{\alpha/2} \leq T \leq z_{\alpha/2}) = \gamma$ then implies:
+\begin{equation}
+P(\bar{X}_n - z_{\alpha/2}\sqrt{\frac{\bar{X}_n(1-\bar{X}_n)}{n}} \leq p \leq \bar{X}_n + z_{\alpha/2}\sqrt{\frac{\bar{X}_n(1-\bar{X}_n)}{n}}) = 1 - \alpha = \gamma
+\end{equation}
+
+Therefore, $(\bar{x}_n - z_{\alpha/2}\sqrt{\frac{\bar{x}_n(1-\bar{x}_n)}{n}}, \bar{x}_n + z_{\alpha/2}\sqrt{\frac{\bar{x}_n(1-\bar{x}_n)}{n}})$ is a $100\gamma\%$ or $100(1-\alpha)\%$ confidence interval for $p$.
+
+For small $n$, we can build exact bounds (Clopper-Pearson interval) as well.
+
+\subsubsection{Confidence Intervals for Simple Linear Regression Coefficients}
+
+In the simple linear regression model $Y_i = \alpha + \beta x_i + U_i$ with $U_i \sim \mathcal{N}(0, \sigma^2)$ and $i = 1, \ldots, n$, the slope estimator is normal, $\hat{\beta} \sim \mathcal{N}(\beta, Var(\hat{\beta}))$, with variance $Var(\hat{\beta}) = \sigma^2/S_{XX}$ that is unknown because $\sigma^2$ is. Estimating that variance turns the Wald statistic into a $t(n-2)$ variable:
+\begin{equation}
+\frac{\hat{\beta} - \beta}{\sqrt{Var(\hat{\beta})}} \sim t(n-2)
+\end{equation}
+
+A 95\% (\emph{i.e. $\gamma = 0.95$}) confidence interval keeps $2.5\%$ in each tail:
+\begin{equation}
+P(-t_{n-2,0.025} \leq \frac{\hat{\beta} - \beta}{\sqrt{Var(\hat{\beta})}} \leq t_{n-2,0.025}) = 0.95
+\end{equation}
+
+Therefore, a 95\% confidence interval for the slope is $\hat{\beta} \pm t_{n-2,0.025}se(\hat{\beta})$ with $se(\hat{\beta}) = \hat{\sigma}/\sqrt{S_{XX}}$, and the intercept follows the same pattern, $\hat{\alpha} \pm t_{n-2,0.025}se(\hat{\alpha})$.
+
+\subsubsection{Confidence Intervals of Fitted Values}
+
+The same model $Y_i = \alpha + \beta x_i + U_i$ with $U_i \sim \mathcal{N}(0, \sigma^2)$ also lets us bound the fitted value $\hat{y} = \hat{\alpha} + \hat{\beta}x_0$ at a point $x_0$. A 95\% confidence interval for the expected response at $x_0$ is
+\begin{equation}
+\hat{y} \pm t_{n-2,0.025}se(\hat{y})
+\end{equation}
+with $se(\hat{y}) = \hat{\sigma}\sqrt{(\frac{1}{n} + \frac{(\bar{x}_n-x_0)^2}{S_{XX}})}$. This interval covers the expectation of the fitted value at $x_0$, the mean of the responses there, and not any individual new observation.
+
+\subsubsection{Prediction Intervals of Fitted Values}
+
+Predicting a single new observation, rather than its mean, adds the error term $U$ back in:
+\begin{equation}
+\hat{V} = \hat{\alpha} + \hat{\beta}x_0 + U
+\end{equation}
+
+With $U \sim \mathcal{N}(0, \sigma^2)$, the extra variance carries through:
+\begin{equation}
+Var(\hat{V}) = \sigma^2(1 + \frac{1}{n} + \frac{(\bar{x}_n - x_0)^2}{S_{XX}})
+\end{equation}
+
+The resulting 95\% prediction interval is
+\begin{equation}
+\hat{y} \pm t_{n-2,0.025}se(\hat{v})
+\end{equation}
+with $se(\hat{v}) = \hat{\sigma}\sqrt{(1 + \frac{1}{n} + \frac{(\bar{x}_n-x_0)^2}{S_{XX}})}$.
+
+A predicted value at $x_0$ is in $[\hat{y} - t_{n-2,0.025}se(\hat{v}), \hat{y} + t_{n-2,0.025}se(\hat{v})]$. This is wider than the confidence interval for the mean response at $x_0$, as it accounts for the individual error.
+
+\subsection{Advanced Topics in Confidence Intervals}
+
+\subsubsection{Exact Methods for Small Samples}
+
+When $n$ is small the normal approximation for a proportion breaks down, and an exact method is needed instead. For a dataset $x_1, \ldots, x_n$ from $X_1, \ldots, X_n \sim Ber(p)$ with $B = \sum_{i=1}^{n} X_i \sim Bin(n, p)$ and observed value $b$, the exact Clopper-Pearson bounds $(l_B, u_B)$ are defined by inverting the binomial tails:
+\begin{equation}
+l_B = \min_{\theta} \left\{ \sum_{x=B}^{n} \binom{n}{x} \theta^x (1-\theta)^{n-x} \geq \alpha/2 \right\}
+\end{equation}
+
+\begin{equation}
+u_B = \max_{\theta} \left\{ \sum_{x=0}^{B} \binom{n}{x} \theta^x (1-\theta)^{n-x} \geq \alpha/2 \right\}
+\end{equation}
+
+Here $l_B$ is the smallest $\theta$ whose right tail $P(B \leq X) \geq \alpha/2$ for $X \sim Bin(n, \theta)$ (the left critical value), and $u_B$ is the greatest $\theta$ whose left tail $P(X \leq B) \geq \alpha/2$ (the right critical value). By construction these bounds satisfy
+\begin{equation}
+P(l_B \leq p \leq u_B) = 1 - \alpha = \gamma
+\end{equation}
+
+\subsubsection{Wilson Score Interval}
+
+The Wald confidence interval for proportions has drawbacks: it's symmetric, requires large samples, and doesn't account for skewness. The Wilson score interval addresses these issues:
+
+\begin{equation}
+\frac{\bar{x}_n + \frac{z_{\alpha/2}^2}{2n} \pm z_{\alpha/2}\sqrt{\frac{\bar{x}_n(1-\bar{x}_n)}{n} + \frac{z_{\alpha/2}^2}{4n^2}}}{1 + \frac{z_{\alpha/2}^2}{n}}
+\end{equation}
+
+The Wilson score interval has better coverage properties, especially for small samples or when $p$ is close to 0 or 1.
+
+\subsubsection{Sample Size Determination for Proportions}
+
+For estimating a proportion $p$ with a margin of error $e$ at confidence level $1-\alpha$:
+\begin{equation}
+n \geq \frac{z_{\alpha/2}^2 p(1-p)}{e^2}
+\end{equation}
+
+The formula needs $p$, which is exactly the unknown being estimated. Three ways around this circularity are available:
+\begin{itemize}
+\item \textbf{Pilot study}: run a small preliminary sample to estimate $p$.
+\item \textbf{Conservative bound}: set $p = 0.5$, which maximizes $p(1-p)$ and so gives the largest (safest) $n$.
+\item \textbf{Prior knowledge}: use an externally known approximate value of $p$.
+\end{itemize}
+
+\subsubsection{Bootstrap Confidence Intervals}
+
+For non-parametric confidence intervals or when distributional assumptions are questionable, bootstrap methods can be used:
+
+\begin{enumerate}
+\item Generate $B$ bootstrap samples (sampling with replacement from the original data)
+\item Compute the statistic of interest $\hat{\theta}^*_b$ for each bootstrap sample $b = 1,\ldots,B$
+\item Percentile bootstrap interval: use empirical quantiles of the bootstrap distribution
+\begin{equation}
+[\hat{\theta}^*_{(\alpha/2 \cdot B)}, \hat{\theta}^*_{((1-\alpha/2) \cdot B)}]
+\end{equation}
+\item Basic (pivotal) bootstrap interval: reflect the bootstrap quantiles about the estimate
+\begin{equation}
+[2\hat{\theta} - \hat{\theta}^*_{((1-\alpha/2) \cdot B)}, 2\hat{\theta} - \hat{\theta}^*_{(\alpha/2 \cdot B)}]
+\end{equation}
+\item BCa (bias-corrected and accelerated) bootstrap: further refinements for better coverage
+\end{enumerate}
+
+\subsubsection{Relationship Between Confidence Intervals and Hypothesis Testing}
+
+Confidence intervals and hypothesis tests are two views of the same computation. A parameter value $\theta_0$ lies in the $(1-\alpha)$ confidence interval if and only if the null hypothesis $H_0: \theta = \theta_0$ is not rejected at significance level $\alpha$; equivalently, the bounds of the interval are exactly the values of $\theta_0$ at which the test statistic hits its critical value. Testing $H_0: \mu = \mu_0$ with the t-test makes this concrete, since the test statistic is
+\begin{equation}
+t = \frac{\bar{x}_n - \mu_0}{s_n/\sqrt{n}}
+\end{equation}
+
+We fail to reject $H_0$ at level $\alpha$ if $|t| \leq t_{n-1,\alpha/2}$, which is equivalent to $\mu_0$ being in the interval:
+\begin{equation}
+[\bar{x}_n - t_{n-1,\alpha/2}\frac{s_n}{\sqrt{n}}, \bar{x}_n + t_{n-1,\alpha/2}\frac{s_n}{\sqrt{n}}]
+\end{equation}
+
+\subsubsection{Simultaneous Confidence Intervals}
+
+When making inferences about multiple parameters simultaneously, individual confidence intervals with confidence level $(1-\alpha)$ do not guarantee a joint confidence level of $(1-\alpha)$ for all parameters together.
+
+Several corrections restore the joint level:
+\begin{itemize}
+\item \textbf{Bonferroni correction}: use individual confidence levels of $(1-\alpha/m)$ for $m$ parameters.
+\item \textbf{Scheffé's method}: covers all linear combinations of the parameters.
+\item \textbf{Tukey's method}: covers all pairwise comparisons.
+\end{itemize}
+
+\subsubsection{Confidence Regions for Multiple Parameters}
+
+For multivariate parameters $\boldsymbol{\theta} = (\theta_1, \theta_2, \ldots, \theta_k)$, confidence regions generalize confidence intervals:
+
+For normally distributed estimators $\hat{\boldsymbol{\theta}} \sim \mathcal{N}(\boldsymbol{\theta}, \boldsymbol{\Sigma})$, a $(1-\alpha)$ confidence region has the form:
+\begin{equation}
+\{{\boldsymbol{\theta}}: (\hat{\boldsymbol{\theta}} - \boldsymbol{\theta})^T \boldsymbol{\Sigma}^{-1} (\hat{\boldsymbol{\theta}} - \boldsymbol{\theta}) \leq \chi^2_{k,1-\alpha}\}
+\end{equation}
+
+where $\chi^2_{k,1-\alpha}$ is the $(1-\alpha)$ quantile of the chi-square distribution with $k$ degrees of freedom.
+
+\subsection{Practical Considerations and Interpretation}
+
+\subsubsection{Interpreting Confidence Intervals}
+
+A common misconception reads a $95\%$ confidence interval as ``there is a $95\%$ probability that the parameter lies in this interval.'' The probability belongs to the procedure, not to the realized interval. Over many repetitions of the sampling process, each producing its own interval, about $95\%$ of those intervals would contain the true parameter. Once a specific interval has been computed it either contains the parameter or it does not; the $95\%$ describes how often the recipe succeeds, not the odds for this one case.
+
+The width of the interval is governed by a few factors. It shrinks with the sample size $n$, in proportion to $1/\sqrt{n}$, so more data buys precision at a diminishing rate. It grows with the confidence level $(1-\alpha)$, since demanding more certainty forces a wider net, and it grows with the population variability $\sigma$, since noisier data spreads the plausible values further apart. The sampling method matters too: stratified or cluster designs change the effective variance and so the width.
+
+When reporting an interval, always state the confidence level (for instance ``$95\%$ CI'') and give both bounds rather than only a margin of error. A visualization should use error bars whose meaning is spelled out, and for an asymmetric interval (such as a Wilson or Clopper-Pearson interval) the picture must show that asymmetry instead of forcing a symmetric bar.
+
+\subsection{Conclusion}
+
+Confidence intervals provide a range of plausible values for population parameters based on sample data. They quantify estimation uncertainty and are essential tools in statistical inference. The choice of method depends on the parameter of interest, distributional assumptions, and sample size.
+
+Key points to remember:
+\begin{itemize}
+\item Confidence intervals are random intervals constructed to have a specified probability of containing the true parameter
+\item The width of the interval reflects the precision of the estimate
+\item Different methods are appropriate for different scenarios (normal data, proportions, regression coefficients)
+\item Proper interpretation focuses on the procedure's long-run properties, not the probability of a specific interval containing the parameter
+\end{itemize}
+
+Confidence intervals complement hypothesis testing and provide more informative results by indicating not just statistical significance but also the range of plausible parameter values consistent with the observed data.

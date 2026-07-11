@@ -1,0 +1,232 @@
+\section{Tests and Confidence Intervals for Classifier Performance}
+
+\subsection{The Caret Package}
+
+The Caret package in R provides a unified interface for training and evaluating machine learning models. Training a model follows a systematic loop over candidate parameter values, resampling each one before settling on the best:
+
+\begin{algorithm}
+\caption{Caret Model Training Process}
+\begin{algorithmic}[1]
+\State Define sets of model parameter values to evaluate
+\For{each parameter set}
+    \For{each resampling iteration}
+        \State Hold-out specific samples
+        \State [Optional] Pre-process the data
+        \State Fit the model on the remainder
+        \State Predict the hold-out samples
+    \EndFor
+    \State Calculate the average performance across hold-out predictions
+\EndFor
+\State Determine the optimal parameter set
+\State Fit the final model to all the training data using the optimal parameter set
+\end{algorithmic}
+\end{algorithm}
+
+Note: For more details on resampling methods, refer to Lesson 28.
+
+\subsection{Binary Classifier Performance Metrics}
+
+\subsubsection{Confusion Matrix}
+
+The confusion matrix provides a tabular representation of classifier predictions versus actual values: rows for the actual condition (positive/negative), columns for the predicted condition (positive/negative), with the derived metrics read off its four cells. In R packages, the confusion matrix is typically transposed compared to this conventional presentation.
+
+Its four cells name the four ways a prediction can land:
+\begin{itemize}
+\item \textbf{True Positive (TP)}: Correctly predicted positive instances
+\item \textbf{False Negative (FN)}: Type II error, miss, underestimation
+\item \textbf{False Positive (FP)}: Type I error, false alarm, overestimation
+\item \textbf{True Negative (TN)}: Correctly predicted negative instances
+\end{itemize}
+
+\subsubsection{Performance Metrics}
+
+Metrics computed on a test set are intended to estimate parameters over the general distribution. If we define:
+\begin{equation}
+X = (W, C) \sim F
+\end{equation}
+where $F$ is the unknown multivariate distribution of predictive features and class.
+
+\begin{definition}
+\textbf{Accuracy (ACC)} of a classifier $y_{\theta}^+$ is a point estimate of:
+\begin{equation}
+E_F[1_{y_{\theta}^+(W)=C}] = P_F(y_{\theta}^+(W) = C) = \frac{TP + TN}{P + N}
+\end{equation}
+\end{definition}
+
+The remaining metrics all read off the same four cells. The basic rates come in complementary pairs, and the first pair splits the positives.
+
+\begin{definition}
+\textbf{True Positive Rate (TPR)}, also known as recall or sensitivity:
+\begin{equation}
+TPR = \frac{TP}{P} = 1 - FNR
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{False Negative Rate (FNR)}, also known as miss rate:
+\begin{equation}
+FNR = \frac{FN}{P} = 1 - TPR
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{False Positive Rate (FPR)}, probability of false alarm:
+\begin{equation}
+FPR = \frac{FP}{N} = 1 - TNR
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{True Negative Rate (TNR)}, also known as specificity:
+\begin{equation}
+TNR = \frac{TN}{N} = 1 - FPR
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Positive Predictive Value (PPV)}, also known as precision:
+\begin{equation}
+PPV = \frac{TP}{PP} = 1 - FDR
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{False Discovery Rate (FDR)}:
+\begin{equation}
+FDR = \frac{FP}{PP} = 1 - PPV
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Negative Predictive Value (NPV)}:
+\begin{equation}
+NPV = \frac{TN}{PN} = 1 - FOR
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{False Omission Rate (FOR)}:
+\begin{equation}
+FOR = \frac{FN}{PN} = 1 - NPV
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Balanced Accuracy (BA)}:
+\begin{equation}
+BA = \frac{TPR + TNR}{2}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{F$_1$ Score}:
+\begin{equation}
+F_1 = \frac{2PPV \times TPR}{PPV + TPR} = \frac{2TP}{2TP + FP + FN}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Informedness}, also known as bookmaker informedness (BM):
+\begin{equation}
+BM = TPR + TNR - 1
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Markedness (MK)}, also known as deltaP ($\Delta$p):
+\begin{equation}
+MK = PPV + NPV - 1
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Matthews Correlation Coefficient (MCC)}:
+\begin{equation}
+MCC = \sqrt{TPR \times TNR \times PPV \times NPV} - \sqrt{FNR \times FPR \times FOR \times FDR}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Fowlkes--Mallows Index (FM)}:
+\begin{equation}
+FM = \sqrt{PPV \times TPR}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Prevalence Threshold (PT)}:
+\begin{equation}
+PT = \frac{\sqrt{TPR \times FPR} - FPR}{TPR - FPR}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Jaccard Index}:
+\begin{equation}
+\text{Jaccard index} = \frac{TP}{TP + FN + FP}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Positive Likelihood Ratio (LR+)}:
+\begin{equation}
+LR+ = \frac{TPR}{FPR}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Negative Likelihood Ratio (LR-)}:
+\begin{equation}
+LR- = \frac{FNR}{TNR}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+\textbf{Diagnostic Odds Ratio (DOR)}:
+\begin{equation}
+DOR = \frac{LR+}{LR-}
+\end{equation}
+\end{definition}
+
+\subsection{Probabilistic Binary Classifier Performance Metrics}
+
+In probabilistic classification, a binary classifier produces a score $s_\theta(w) \in [0, 1]$ which estimates $\eta(w) = P_{\theta_{TRUE}}(C = 1|W = w)$.
+
+\subsubsection{ROC Curve}
+
+\begin{definition}
+\textbf{Receiver Operating Characteristic (ROC) Curve}:
+\begin{itemize}
+\item $TPR(p) = P(s_\theta(w) \geq p|C = 1)$ and $FPR(p) = P(s_\theta(w) \geq p|C = 0)$
+\item ROC Curve is the scatter plot of $TPR(p)$ over $FPR(p)$ for $p$ ranging from 1 down to 0
+\item AUC-ROC is the area below the curve
+\end{itemize}
+\end{definition}
+
+\subsubsection{Error Metrics}
+
+\begin{definition}
+\textbf{Squared Error Loss} (L$_2$ loss or Brier score):
+\begin{equation}
+\frac{1}{n}\sum_i(s_\theta(w_i) - c_i)^2
+\end{equation}
+\end{definition}
+
+\subsubsection{Calibration}
+
+A classifier is calibrated if $P(C = 1|s_\theta(w) = p) = p$.
+
+\begin{definition}
+\textbf{Binary Expected Calibration Error (binary-ECE)}:
+\begin{equation}
+\sum_b \frac{|B_b|}{n}|Y_b - S_b|
+\end{equation}
+where:
+\begin{itemize}
+\item $B_b$ is the set of instances $i$ in the $b^{th}$ bin
+\item $Y_b = |\{i | i \in B_b, c_i = 1\}|/|B_b|$
+\item $S_b = (\sum_{i \in B_b}s_\theta(w_i))/|B_b|$
+\end{itemize}
+\end{definition}
+
+For more information on classifier calibration: classifier-calibration.github.io

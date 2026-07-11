@@ -1,0 +1,223 @@
+\section{Issues with Linear Regression and Logistic Regression}
+
+\subsection{Omitted Variable Bias}
+
+When we omit a variable that belongs to the true model, we face bias in our estimators. Consider the true model:
+
+\begin{equation}
+Y_i = \alpha + \beta_1 x_i + \beta_2 z_i + U_i
+\end{equation}
+
+where $\beta_2 \neq 0$, so $Z$ genuinely determines part of $Y$. Under-specification of this kind usually comes from missing data on $Z$.
+
+Suppose we drop $Z$ and fit the shorter model instead:
+
+\begin{equation}
+Y_i = \alpha + \beta_1 x_i + U'_i
+\end{equation}
+
+The new error absorbs the omitted term, and its expectation is no longer zero:
+\begin{equation}
+E[U'_i] = E[\beta_2 z_i + U_i] = \beta_2 z_i + E[U_i] = \beta_2 z_i \neq 0
+\end{equation}
+
+Since the fitting relies on $E[U'_i] = 0$, that broken assumption feeds directly into biased estimators.
+
+Let $\hat{\alpha}$ and $\hat{\beta}_1$ be the LSE estimators of the fitted model. The bias of $\hat{\beta}_1$ is:
+
+\begin{equation}
+E[\hat{\beta}_1] = \beta_1 + \beta_2\delta \quad \text{and} \quad \text{Bias}(\hat{\beta}_1) = \beta_2\delta
+\end{equation}
+
+where $\delta$ is the slope of the regression $Z_i = \gamma + \delta x_i + U''_i$, given by:
+
+\begin{equation}
+\delta = r_{xz}\frac{s_z}{s_x}
+\end{equation}
+
+The bias vanishes only when $X$ and $Z$ are uncorrelated: as soon as $r_{xz} \neq 0$, dropping $Z$ distorts the estimate of $\beta_1$.
+
+\subsubsection{Multi-collinearity and Variance Inflation Factors}
+
+Multicollinearity arises when two or more independent variables are strongly correlated. Take the two-regressor model:
+
+\begin{equation}
+Y_i = \alpha + \beta_1 x_{1i} + \beta_2 x_{2i} + U_i
+\end{equation}
+
+For $j \in \{1, 2\}$, the variance of the estimator is:
+
+\begin{equation}
+\text{Var}(\hat{\beta}_j) = \frac{1}{(1-r^2)} \cdot \frac{\sigma^2}{SXX_j}
+\end{equation}
+
+where $r = \text{cor}(x_1, x_2)$, $\sigma^2 = \text{Var}(U_i)$, and $SXX_j = \sum_{i=1}^n (x_{ji} - \bar{x}_j)^2$. As the regressors grow more correlated, $r^2$ approaches one, the factor $\frac{1}{1-r^2}$ blows up, and the variance of the estimators inflates with it.
+
+The same pattern extends to models with more than two variables:
+
+\begin{equation}
+\text{Var}(\hat{\beta}_j) = \frac{1}{(1-R^2_j)} \cdot \frac{\sigma^2}{SXX_j}
+\end{equation}
+
+where $R^2_j$ is the coefficient of determination when $x_j$ is regressed on all other $x_i$ variables. The multiplier $\frac{1}{(1-R^2_j)}$ is the \textbf{variance inflation factor}, and it measures exactly how much the collinearity among predictors enlarges the variance of $\hat{\beta}_j$.
+
+\subsubsection{Variable Selection}
+
+When $U_i \sim N(0, \sigma^2)$, the response is Gaussian too, $Y_i \sim N(x_i \cdot \beta, \sigma^2)$, so we can estimate $\beta$ by Maximum Likelihood Estimation (MLE) with log-likelihood:
+
+\begin{equation}
+\ell(\beta) = \sum_{i=1}^n \log\left(\frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{1}{2}\frac{(y_i - x_i \cdot \beta)^2}{\sigma^2}}\right)
+\end{equation}
+
+A higher likelihood alone would always favour more variables, so we penalise size. The \textbf{Akaike Information Criterion} (AIC) trades fit against simplicity by adding the number of parameters $|\beta|$ to the negative log-likelihood:
+
+\begin{equation}
+\text{AIC}(\beta) = 2|\beta| - 2\ell(\beta)
+\end{equation}
+
+Lower AIC is better, and the greedy \texttt{stepAIC} search below drops one variable at a time whenever doing so lowers the criterion.
+
+\begin{algorithm}
+\caption{stepAIC Algorithm}
+\begin{algorithmic}[1]
+\State $S = \{x_1, \ldots, x_k\}$
+\State $b = \text{AIC}(S)$
+\Repeat
+    \State $x = \arg\min_{x \in S} \text{AIC}(S \setminus \{x\})$
+    \State $v = \text{AIC}(S \setminus \{x\})$
+    \If{$v < b$}
+        \State $S = S \setminus \{x\}$
+        \State $b = v$
+    \EndIf
+\Until{no change in $S$}
+\State \Return $S$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Regularization Methods}
+
+Every regularization method chooses the coefficients that minimise some objective $S(\beta)$:
+
+\begin{equation}
+\hat{\beta} = \arg\min_{\beta} S(\beta)
+\end{equation}
+
+What separates the methods is the shape of $S$. \textbf{Ordinary Least Squares} (OLS) keeps only the fit term,
+
+\begin{equation}
+S(\beta) = \|y - X \cdot \beta\|^2
+\end{equation}
+
+where $\|(v_1, \ldots, v_n)\| = \sqrt{\sum_{i=1}^n v_i^2}$ is the Euclidean norm. With nothing to restrain the coefficients, OLS overfits and offers little interpretability once the number of variables grows.
+
+\textbf{Ridge regression} adds a squared-norm penalty to the fit,
+
+\begin{equation}
+S(\beta) = \|y - X \cdot \beta\|^2 + \lambda_2\|\beta\|^2
+\end{equation}
+
+where $\|\beta\| = \sqrt{\alpha^2 + \sum_{i=1}^k \beta_i^2}$. The penalty shrinks weakly contributing variables toward zero, which trades a little bias for a large drop in variance and so improves prediction error; it never sets a coefficient exactly to zero, so it is not parsimonious and keeps every feature.
+
+\textbf{Lasso regression} instead penalises the absolute norm,
+
+\begin{equation}
+S(\beta) = \|y - X \cdot \beta\|^2 + \lambda_1\|\beta\|_1
+\end{equation}
+
+where $\|\beta\|_1 = |\alpha| + \sum_{i=1}^k |\beta_i|$. It earns the same bias-variance improvement as Ridge, but the $\ell_1$ penalty drives the coefficients of weak variables exactly to zero, so Lasso is parsimonious and reduces the feature set.
+
+Combining the two penalties gives \textbf{penalized linear regression}:
+
+\begin{equation}
+S(\beta) = \|y - X \cdot \beta\|^2 + \lambda_2\|\beta\|^2 + \lambda_1\|\beta\|_1
+\end{equation}
+
+which inherits both the Ridge and the Lasso parameters. The optimal values of $\lambda_1$ and $\lambda_2$ are usually chosen by cross-validation.
+
+\subsection{Logistic Regression}
+
+\subsubsection{From Linear to Logistic Regression}
+
+Take a bivariate dataset $(x_1, y_1), \ldots, (x_n, y_n)$ where each $y_i \in \{0, 1\}$, so the response $Y_i$ is binary. Fitting a line to it directly,
+
+\begin{equation}
+Y_i = \alpha + \beta x_i + U_i
+\end{equation}
+
+usually performs poorly and yields a low $R^2$, because a straight line cannot fit points that are pinned at $0$ or $1$.
+
+A first fix is to group the data by the value of $x$. Collecting the observations into $(d_1, f_1), \ldots, (d_m, f_m)$, where $d_1, \ldots, d_m$ are the distinct values of $x_1, \ldots, x_n$ and $f_i$ is the fraction of ones at $d_i$,
+
+\begin{equation}
+f_i = \frac{|\{j \in [1, n] | x_j = d_i \wedge y_j = 1\}|}{|\{j \in [1, n] | x_j = d_i\}|}
+\end{equation}
+
+turns the binary target into a proportion. The linear model now predicts that proportion:
+
+\begin{equation}
+F_i = \alpha + \beta x_i + U_i
+\end{equation}
+
+where $F_i = P(Y_i = 1)$.
+
+\subsubsection{Logit Transformation}
+
+Modelling $F_i$ directly still forces a bounded quantity onto an unbounded line. Instead we model the log odds of $F_i$, called the \textbf{logit}:
+
+\begin{equation}
+\text{logit}(F_i) = \alpha + \beta x_i + U_i
+\end{equation}
+
+The logit and its inverse, the logistic function, are:
+
+\begin{equation}
+\text{logit}(p) = \log\frac{p}{1-p} \quad \text{and} \quad \text{inv.logit}(x) = \frac{e^x}{1+e^x} = \frac{1}{1+e^{-x}}
+\end{equation}
+
+The transformation fixes both mismatches at once. A probability lives in $F_i \in [0, 1]$, whereas the linear term $\alpha + \beta x_i + U_i$ ranges over all of $\mathbb{R}$; the logit maps the bounded scale onto the whole real line, and its inverse bends the line back into a sigmoid, matching the S-shaped relation that ties $x_i$ to $F_i$. The logistic function is one convenient choice of sigmoid among several.
+
+\subsubsection{Logistic Regression Model}
+
+Since $F_i = P(Y_i = 1)$, treating $Y_i \sim \text{Ber}(p_i)$ turns the task into estimating each success probability $p_i$, and the error term $U_i$ drops out:
+
+\begin{equation}
+p_i = \text{inv.logit}(\alpha + \beta x_i) = \frac{e^{\alpha+\beta x_i}}{1 + e^{\alpha+\beta x_i}}
+\end{equation}
+
+The parameters $\alpha$ and $\beta$ then follow from Maximum Likelihood Estimation (MLE), with log-likelihood:
+
+\begin{equation}
+\ell(\alpha, \beta) = \sum_{i=1}^n [y_i \log(\text{inv.logit}(\alpha + \beta x_i)) + (1-y_i)\log(1-\text{inv.logit}(\alpha + \beta x_i))]
+\end{equation}
+
+This expression is just the log of the Bernoulli probability mass function $p_i^a \cdot (1-p_i)^{(1-a)}$ summed over the sample.
+
+\subsubsection{Interpretation of Parameters}
+
+Because $\frac{p_i}{1-p_i} = e^{\alpha+\beta x_i}$, the coefficient $e^\beta$ reads as the multiplicative change in odds produced by a one-unit rise in $x_i$. Predicting heart disease from smoking, for instance, a value $\beta = 0.38$ gives $e^\beta = 1.46$, so the smoking group ($x = 1$) carries $1.46$ times the odds of disease of the non-smoking group ($x = 0$).
+
+Setting $x_i = 0$ isolates the intercept, and $\frac{e^\alpha}{1+e^\alpha}$ becomes the base probability. With $\alpha = -1.93$, a non-smoker has probability $\frac{e^\alpha}{1+e^\alpha} = 0.13$ of heart disease.
+
+\subsubsection{Generalized Linear Models}
+
+A \textbf{generalized linear model} is built from two ingredients: a distribution family for the response and a link function that connects its mean to the linear predictor. Logistic regression is one instance of this template:
+\begin{itemize}
+\item \textbf{Logistic regression}: Binomial distribution with a logit link function.
+\item \textbf{Binary logistic regression}: Bernoulli distribution with a logit link function.
+\end{itemize}
+
+\subsubsection{Elastic Net Logistic Regression}
+
+Penalized linear regression minimises a squared-error loss with the two penalties attached,
+
+\begin{equation}
+\|y - X \cdot \beta\|^2 + \lambda_2\|\beta\|^2 + \lambda_1\|\beta\|_1
+\end{equation}
+
+and elastic net carries the same idea over to logistic regression by penalising the negative log-likelihood instead of the squared error:
+
+\begin{equation}
+-\ell(\beta) + \lambda\left((1-\alpha)\frac{\|\beta\|^2}{2} + \alpha\|\beta\|_1\right)
+\end{equation}
+
+Here a single mixing parameter $\alpha$ interpolates between the two classic penalties: $\alpha = 0$ recovers the Ridge penalty, $\alpha = 1$ recovers the Lasso penalty, and intermediate values blend them. The overall strength $\lambda$ is again set by cross-validation.

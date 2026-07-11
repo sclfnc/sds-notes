@@ -1,0 +1,216 @@
+\section{Large Numbers and Central Limit}
+The limit theorems rest on one bridge between expectation and probability: the indicator function $1_\phi$, which turns an event into a $0/1$ random variable whose expectation is the event's probability.
+\begin{equation}
+1_{\phi}(x) =
+\begin{cases}
+1 & \text{if $\phi(x)$} \\
+0 & \text{otherwise}
+\end{cases}
+\end{equation}
+
+We can connect expectation to probability of events through:
+\begin{equation}
+E[1_{X \geq \alpha}] = \sum_a 1_{X \geq \alpha}(a)p_X(a) = \sum_{a \geq \alpha} p_X(a) = P_X(X \geq \alpha)
+\end{equation}
+
+A key question is: how much probability mass is near the expectation?
+
+\begin{definition}[Markov's inequality]
+For a non-negative random variable $X \geq 0$ and $\alpha > 0$:
+\begin{equation}
+P(X \geq \alpha) \leq \frac{E[X]}{\alpha}
+\end{equation}
+\emph{Proof}: Take expectations of $\alpha 1_{X \geq \alpha} \leq X$.
+\end{definition}
+
+
+This shows that for a non-negative random variable, the probability of observing a large value is inversely proportional to that value.
+\begin{corollary}
+
+if $X \geq 0$, $E[X] > 0$, and $k > 0$, then:
+\begin{equation}
+P(X \geq kE[X]) \leq \frac{1}{k}
+\end{equation}
+
+\end{corollary}
+
+Chebyshev's inequality addresses how much probability mass is near the expectation.
+
+\begin{definition}[Chebyshev's inequality]
+\textbf{Chebyshev's inequality} states that for any random variable $Y$ with finite variance and $a > 0$:
+\begin{equation}
+P(|Y - E[Y]| \geq a) \leq \frac{Var(Y)}{a^2}
+\end{equation}
+
+\emph{Proof}: Let $X = (Y - E[Y])^2$ and $\alpha = a^2$. By Markov's inequality:
+\begin{equation}
+P(|Y - E[Y]| \geq a) = P((Y - E[Y])^2 \geq a^2) \leq \frac{E[(Y - E[Y])^2]}{a^2} = \frac{1}{a^2}Var(Y)
+\end{equation}
+
+This establishes the ``$\mu \pm$ a few $\sigma$'' rule: most of the probability mass of a random variable is within a few standard deviations from its expectation.
+
+If we let $\mu = E[Y]$ and $\sigma^2 = Var(Y) > 0$, then for $k > 0$ (implying $a = k\sigma > 0$):
+\begin{equation}
+P(|Y - \mu| < k\sigma) = 1 - P(|Y - \mu| \geq k\sigma) \geq 1 - \frac{Var(Y)}{k^2\sigma^2} = 1 - \frac{1}{k^2}
+\end{equation}
+
+For $k = 2, 3, 4$, the right-hand side equals $3/4, 8/9, 15/16$ respectively.
+
+\end{definition}
+Chebyshev's inequality provides a general bound when nothing is known about the distribution, but it is often a loose bound in practice.
+
+The expected value $E[X]$ serves as a key summary of a distribution. This connects to concepts like ``the wisdom of crowds'' and the tendency for averages to vary less than individual measurements.
+
+
+Let $X_1, X_2, \ldots, X_n$ be independent random variables with $E[X_i] = \mu$ and $Var(X_i) = \sigma^2$. Define the sample mean as:
+\begin{equation}
+\bar{X}_n = \frac{X_1 + X_2 + \ldots + X_n}{n}
+\end{equation}
+
+Then:
+\begin{equation}
+E[\bar{X}_n] = \mu \qquad
+Var(\bar{X}_n) = \frac{\sigma^2}{n}
+\end{equation}
+
+\emph{Note:} $X_1, \ldots, X_n$ are not required to be identically distributed for these properties to hold.
+
+\subsection{The Law of Large Numbers}
+
+\begin{theorem}[weak law of large numbers]
+
+The \textbf{weak law of large numbers} states that for independent random variables with common mean $\mu$ and finite variance $\sigma^2$, the sample mean converges in probability to the expected value as the sample size increases.
+\end{theorem}
+
+Applying Chebyshev's inequality to $\bar{X}_n$:
+\begin{equation}
+P(|\bar{X}_n - \mu| > \epsilon) \leq \frac{1}{\epsilon^2}Var(\bar{X}_n) = \frac{\sigma^2}{n\epsilon^2}
+\end{equation}
+
+As $n \rightarrow \infty$, $\frac{\sigma^2}{n\epsilon^2} \rightarrow 0$, meaning the probability that $\bar{X}_n$ is far from $\mu$ tends to zero. This demonstrates convergence in probability.
+
+The law holds even if $\sigma^2$ is infinite (proof not included in the slides). Here too, $X_1, \ldots, X_n$ need not be identically distributed.
+
+\begin{example}[Recovering Probability of an Event]
+
+If we want to know $p = P(a < X \leq b)$, we can:
+\begin{enumerate}
+    \item Run $n$ independent measurements
+    \item Model the results as random variables $X_1, \ldots, X_n$
+\item Define indicator variables for $i = 1, \ldots, n$:
+\begin{equation}
+Y_i = 1_{a<X_i\leq b} =
+\begin{cases}
+1 & \text{if $a < X_i \leq b$} \\
+0 & \text{otherwise}
+\end{cases}
+\end{equation}
+\end{enumerate}
+
+The $Y_i$'s are independent by propagation of independence, with $E[Y_i] = P(a < X \leq b) = p$ and $Var(Y_i) = p(1-p)$.
+
+Defining $\bar{Y}_n = \frac{Y_1+\ldots+Y_n}{n}$, by the law of large numbers:
+\begin{equation}
+\lim_{n\rightarrow\infty} P(|\bar{Y}_n - p| > \epsilon) = 0
+\end{equation}
+
+This shows that frequency counting of values (as in histograms) is a probability estimation method.
+\end{example}
+
+\begin{example}[Estimating Conditional Probability]
+
+To estimate $p = P(C = c|A = a) = \frac{P(A = a, C = c)}{P(A = a)} = \frac{p_{ac}}{p_a}$:
+\begin{enumerate}
+    \item Run $n$ independent measurements
+    \item Model the results as pairs $(A_1, C_1), \ldots, (A_n, C_n)$
+    \item Using the approach from the previous section with the strong LLN:
+   \begin{itemize}
+       \item    For $Y_i = 1_{A_i=a,C_i=c}$: $P(\lim_{n\rightarrow\infty} \bar{Y}_n = p_{ac}) = 1$ where $p_{ac} = P(A = a, C = c)$
+       \item For $Z_i = 1_{A_i=a}$: $P(\lim_{n\rightarrow\infty} \bar{Z}_n = p_a) = 1$ where $p_a = P(A = a)$
+   \end{itemize}
+\end{enumerate}
+
+If $\bar{Z}_n \neq 0$, from these two statements (the limit of a ratio is the ratio of the limits):
+\begin{equation}
+P(\lim_{n\rightarrow\infty}\frac{\bar{Y}_n}{\bar{Z}_n} = \frac{p_{ac}}{p_a}) = 1
+\end{equation}
+
+This approach is used extensively in machine learning but faces issues when $n$ is small (e.g., with rare values).
+\end{example}
+
+\begin{definition}[Hoeffding bound]
+
+The \textbf{Hoeffding bound} states that if $\bar{X}_n$ is the average of $n$ independent random variables with expectation $\mu$ and $P(a \leq X_i \leq b) = 1$, then for any $\epsilon > 0$:
+\begin{equation}
+P(|\bar{X}_n - \mu| \geq \epsilon) \leq 2e^{-2n\epsilon^2/(b-a)^2}
+\end{equation}
+
+This provides a tight upper bound for bounded support. When $a = 0$ and $b = 1$ (e.g., Bernoulli trials):
+\begin{equation}
+P(|\bar{X}_n - \mu| \geq \epsilon) \leq 2e^{-2n\epsilon^2}
+\end{equation}
+\end{definition}
+
+\subsection{The Central Limit Theorem}
+
+Let $X_1, X_2, \ldots, X_n$ be independent random variables with $E[X_i] = \mu$ and $Var(X_i) = \sigma^2$, then:
+\begin{align}
+\bar{X}_n &= \frac{X_1 + X_2 + \ldots + X_n}{n}
+\\
+E[\bar{X}_n] &= \mu
+\\
+Var(\bar{X}_n) &= \frac{\sigma^2}{n}
+\end{align}
+
+Can we derive the distribution of $\bar{X}_n$? If $X_1, \ldots, X_n \sim N(\mu, \sigma^2)$ with $\mu$ and $\sigma^2$ known, then:
+\begin{align}
+\bar{X}_n &\sim N(\mu, \frac{\sigma^2}{n})
+\\
+Z_n &= \frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \sim N(0, 1)
+\end{align}
+
+\begin{theorem}[Central limit (CLT)]
+
+The distribution of the standardized sample mean approaches the standard normal distribution as the sample size increases, regardless of the original distribution of the data (provided it has finite variance).
+\end{theorem}
+
+The CLT extends to non-identically distributed random variables under Lindeberg's condition. This explains why normal distributions are so frequently observed in practice: a normal often represents the averaged or summed effect of many other variables, as in ``noise'', which justifies using it to model the effect of unobserved variables.
+
+\begin{example}[Applications: Approximating Probabilities]
+
+
+Consider $X_1, \ldots, X_n \sim Exp(2)$, for $n = 100$, with $\mu = \sigma = 1/2$.
+
+Suppose we observe realizations $x_1, \ldots, x_n$ such that $\bar{x}_n = \frac{1}{n}\sum_{i=1}^n x_i = 0.6$. What is the probability $P(\bar{X}_n \geq 0.6)$ of observing such a value or greater?
+
+One route computes the exact distribution, which requires knowing that $X_1, \ldots, X_n \sim Exp(2)$:
+\begin{equation}
+S_n = X_1 + \ldots + X_n \sim Erl(n, 2)
+\end{equation}
+
+Since $\bar{X}_n = S_n/n$, by change-of-units transformation:
+\begin{align*}
+F_{\bar{X}_n}(x) &= F_{S_n}(n \cdot x)
+\\
+f_{\bar{X}_n}(x) &= n \cdot f_{S_n}(n \cdot x)
+\end{align*}
+
+Therefore:
+\begin{equation}
+P(\bar{X}_n \geq 0.6) = 1 - F_{\bar{X}_n}(0.6) = 1 - F_{S_n}(n \cdot 0.6) = 1 - \texttt{pgamma}(60, n, 2) = 0.0279
+\end{equation}
+
+The other route approximates via the CLT, which requires knowing only $\mu$ and $\sigma$. Since $Z_n = \frac{\bar{X}_n-\mu}{\sigma/\sqrt{n}} \sim N(0, 1)$ for $n \rightarrow \infty$:
+\begin{equation}
+P(\bar{X}_n \geq 0.6) = P(\frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \geq \frac{0.6 - \mu}{\sigma/\sqrt{n}}) = P(Z_n \geq \frac{0.6 - 0.5}{0.5/10}) \approx 1 - \Phi(2) = 0.0228
+\end{equation}
+
+Also note that $X_1 + \ldots + X_n = \sqrt{n}\sigma Z_n + n\mu \sim N(n\mu, n\sigma^2)$.
+
+\end{example}
+The remaining question is how large $n$ must be, that is, how fast $Z_n$ converges to $N(0, 1)$. The CLT approximation might be poor when:
+\begin{itemize}
+    \item $n$ is small (contrary to the myth that $n \geq 30$ is always sufficient)
+    \item $X_i$ has an asymmetric, bimodal, or discrete distribution
+    \item The value being tested (0.6 in our example) is far from $\mu$
+\end{itemize}

@@ -1,0 +1,474 @@
+\section{Statistical Decision Theory}
+
+\subsection{Maximum A Posteriori (MAP)}
+
+The MAP approach addresses one question: which hypothesis is the most probable given the observed data? Two methods answer it, one frequentist and one Bayesian.
+
+\textbf{Maximum Likelihood Estimation (MLE)} is the frequentist choice. It picks the parameter that makes the observed sample most likely,
+\begin{equation}
+\theta_{MLE} = \arg\max_{\theta} P(X_1 = x_1, \ldots, X_n = x_n|\theta) = \arg\max_{\theta} \prod_{i=1}^{n} f_{\theta}(x_i)
+\end{equation}
+
+\textbf{Maximum a Posteriori (MAP)} is the Bayesian counterpart, and it requires a prior distribution of $\theta$. It maximizes the posterior probability of the parameter,
+\begin{equation}
+\theta_{MAP} = \arg\max_{\theta} P(\theta|X_1 = x_1, \ldots, X_n = x_n) = \arg\max_{\theta} P(X_1 = x_1, \ldots, X_n = x_n|\theta)P(\theta)
+\end{equation}
+which follows from Bayes' theorem:
+\begin{equation}
+P(\theta|X_1 = x_1, \ldots, X_n = x_n) = \frac{P(X_1 = x_1, \ldots, X_n = x_n|\theta)P(\theta)}{P(X_1 = x_1, \ldots, X_n = x_n)}
+\end{equation}
+The denominator $P(X_1 = x_1, \ldots, X_n = x_n)$ does not depend on $\theta$, so the maximization drops it. When the prior distribution is uniform, the two methods coincide: MAP reduces to MLE.
+
+\subsection{The Classification/Concept Learning Problem}
+
+The classification problem rests on three ingredients. The random variable $X = (W, C)$ splits into predictive features $W$ and a class $C$ with $\text{support}(C) = \{0, 1, \ldots, n_C - 1\}$. The training set is a sequence of observations $x_1, \ldots, x_n$, each of the form $x_i = (w_i, c_i)$ for $i = 1, \ldots, n$. The parameter $\theta$ ranges over a hypothesis space $\Theta$, the parameters of the ML model, and $f_\theta$ denotes the joint density of $W$ and $C$.
+
+Classification, or concept learning, again asks which hypothesis is the most probable given the observed data. Written as an MLE problem, this becomes
+
+\begin{equation}
+\theta_{MLE} = \arg\max_{\theta} \ell(\theta) = \arg\min_{\theta} -\ell(\theta) = \arg\min_{\theta} \sum_{i=1}^{n} -\log f_{\theta}(x_i)
+\end{equation}
+
+Factoring the joint density into a conditional times a marginal,
+\begin{equation}
+f_{\theta}(x_i) = f_{\theta}(w_i, c_i) = f_{\theta}(c_i|w_i)f_{\theta}(w_i)
+\end{equation}
+splits the objective into two sums:
+\begin{equation}
+\theta_{MLE} = \arg\min_{\theta} \sum_{i=1}^{n} -\log f_{\theta}(c_i|w_i) - \sum_{i=1}^{n} \log f_{\theta}(w_i)
+\end{equation}
+Assuming $\theta \perp\!\!\!\perp W$ makes the marginal independent of the parameter, so $f_{\theta_1}(w_i) = f_{\theta_2}(w_i)$ and the second sum is constant in $\theta$. Only the conditional term survives:
+\begin{equation}
+\theta_{MLE} = \arg\min_{\theta} \sum_{i=1}^{n} -\log f_{\theta}(c_i|w_i)
+\end{equation}
+The surviving function $f_{\theta}(c|w) = P(C = c|W = w, \theta)$ is a probabilistic classifier, learned from $x_1, \ldots, x_n$.
+
+\subsection{Probabilistic Classifiers: Examples}
+
+Many familiar models are probabilistic classifiers:
+\begin{itemize}
+\item Logistic regression
+\item k-Nearest Neighbors (k-NN)
+\item Decision trees
+\item Neural networks
+\item Naive Bayes: $P(C = c_0|W = w) = P(C = c_0)\prod_i P(W_i = w_i|C = c_0)/P(W = w)$\\
+      assuming $P(W = w|C = c_0) = \prod_i P(W_i = w_i|C = c_0)$
+\item Ensembles
+\item Gradient boosting
+\end{itemize}
+
+\subsection{MLE and KL Divergence/Cross-Entropy}
+
+Start again from the MLE objective for classification,
+\begin{equation}
+\theta_{MLE} = \arg\min_{\theta} \sum_{i=1}^{n} -\log f_{\theta}(c_i|w_i)
+\end{equation}
+and assume the data is generated from a true model $f_{\theta_{TRUE}}$, so that $(W, C) \sim f_{\theta_{TRUE}}$. Adding and subtracting the true log-density leaves the minimizer unchanged, since the added term does not depend on $\theta$, and dividing by $n$ turns the sum into an average that the law of large numbers sends to an expectation:
+\begin{align}
+\theta_{MLE} &= \arg\min_{\theta} \sum_{i=1}^{n} (-\log f_{\theta}(c_i|w_i) + \log f_{\theta_{TRUE}}(c_i|w_i))\\
+&= \arg\min_{\theta} \frac{1}{n} \sum_{i=1}^{n} \log \frac{f_{\theta_{TRUE}}(c_i|w_i)}{f_{\theta}(c_i|w_i)} \\
+\stackrel{n\rightarrow\infty}{\longrightarrow}_{LLN} &\arg\min_{\theta} E_{(W,C)\sim f_{\theta_{TRUE}}}\left[\log \frac{f_{\theta_{TRUE}}(C|W)}{f_{\theta}(C|W)}\right]\\
+&= \arg\min_{\theta} D_{KL}(\theta_{TRUE} \parallel \theta) = \arg\min_{\theta} H(\theta_{TRUE}; \theta)
+\end{align}
+
+Asymptotically, then, maximizing the likelihood is the same as minimizing the KL divergence $D_{KL}(\theta_{TRUE} \parallel \theta)$ from the true model to the fitted one, which is in turn the same as minimizing the cross-entropy $H(\theta_{TRUE}; \theta)$.
+
+\subsection{The Classification/Concept Prediction Problem}
+
+The prediction problem asks which class value is most probable given both the features $w$ and a fixed parameter $\theta$. Given $\theta \in \Theta$ and $W = w$, the most probable $C = c$ is the one maximizing the joint probability,
+\begin{equation}
+\arg\max_{c} P(C = c, W = w|\theta)
+\end{equation}
+and under $\theta \perp\!\!\!\perp W$ the marginal factor $P(W = w|\theta)$ is constant in $c$, so it drops out of the maximization:
+\begin{equation}
+\arg\max_{c} P(C = c|W = w, \theta) \cdot P(W = w|\theta) = \arg\max_{c} f_{\theta}(c|w)
+\end{equation}
+The rule that returns this maximizer, $y^*_{\theta}(w) = \arg\max_{c} f_{\theta}(c|w)$, is the \textbf{Bayes decision rule}.
+
+\begin{theorem}[Bayes decision rule is optimal]
+Fix $\theta \in \Theta$. For any decision rule $y^+_{\theta}: \mathbb{R}^{|W|} \rightarrow \{0, \ldots, n_C - 1\}$:
+\begin{equation}
+P(y^*_{\theta}(W) \neq C) \leq P(y^+_{\theta}(W) \neq C)
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\begin{align}
+P(y^*_{\theta}(W) = C) &= E[\mathbb{1}_{y^*_{\theta}(W)=C}] = E[E_C[\mathbb{1}_{y^*_{\theta}(W)=C}|W = w]] \\
+&\geq E[E_C[\mathbb{1}_{y^+_{\theta}(W)=C}|W = w]] = E[\mathbb{1}_{y^+_{\theta}(W)=C}] = P(y^+_{\theta}(W) = C)
+\end{align}
+\end{proof}
+
+\subsection{Decision Boundary}
+
+The \textbf{decision boundary} of a decision rule $y^+_{\theta}()$ is the region of feature space $w \in \mathbb{R}^{|W|}$ where $y^+_{\theta}(w)$ could return two or more classes as possible answers. For the Bayes rule $y^*_{\theta}$ this is the region where $\arg\max_{c} f_{\theta}(c|w)$ is not unique, and in the binary case $n_C = 2$ it collapses to the level set where the two classes are equally likely, $f_{\theta}(1|w) = 0.5$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{img/decision_bounday_example.png}
+    \caption{Three classification methods (logistic regression, $k$-NN with $k=1$, and a decision tree) and their decision boundaries on the same dataset.}
+    \label{fig:decision-boundaries}
+\end{figure}
+
+\subsection{Bayes Optimal Predictions}
+
+A harder question is which class value is most probable given the features $w$ alone, without fixing the parameters. One natural answer is to trust the most probable model and predict $\arg\max_{c} P(C = c|W = w, \theta_{MAP})$, but this can be improved on.
+
+A small example shows why. Take $\Theta = \{\theta_1, \theta_2, \theta_3\}$ with posterior probabilities
+\begin{itemize}
+\item $P(\theta_1|X_1 = x_1, \ldots, X_n = x_n) = 0.4$
+\item $P(\theta_2|X_1 = x_1, \ldots, X_n = x_n) = P(\theta_3|X_1 = x_1, \ldots, X_n = x_n) = 0.3$
+\end{itemize}
+so that $\theta_{MAP} = \theta_1$. Suppose $f_{\theta_1}(1|w) = 1$ while $f_{\theta_2}(0|w) = f_{\theta_3}(0|w) = 1$. Summed over the hypothesis space, class $0$ carries probability $0.6$ against $0.4$ for class $1$, yet $\theta_{MAP}$ alone predicts $1$. The single most probable model disagrees with the most probable class.
+
+The fix is to average over the whole hypothesis space. Given $W = w$, the most probable $C = c$ maximizes the posterior predictive probability
+\begin{equation}
+\arg\max_{c} P(C = c|W = w, X_1 = x_1, \ldots, X_n = x_n)
+\end{equation}
+
+\begin{definition}[Bayes optimal prediction]
+\begin{equation}
+\arg\max_{c} \sum_{\theta\in\Theta} f_{\theta}(c|w)P(\theta|X_1 = x_1, \ldots, X_n = x_n)
+\end{equation}
+\end{definition}
+
+\subsection{No-Free-Lunch Theorem}
+
+A \textbf{learner} $\mathcal{A}$ is a computable function that maps a training set $x_1, \ldots, x_n$ into a decision rule $y_\theta()$. The question is whether some learner $\mathcal{A}$ always produces a decision rule with zero error.
+
+\begin{theorem}[No-Free-Lunch (Wolpert, 1996)]
+Consider binary classification, i.e., $n_C = 2$, and a finite domain $dom(W) < \infty$. For any learner $\mathcal{A}$, there exists a distribution $F$ with $(W, C) \sim F$ such that:
+\begin{itemize}
+\item for at least 1/7 of the training sets $x_1, \ldots, x_n$ (realizations of $F^n$) with $n < |dom(W)|/2$, the decision rule $y^+_{\theta}$ output by $\mathcal{A}$ has an error of at least 1/8, i.e.: $P_F(y^+_{\theta}(W) \neq C) \geq 1/8$
+\item and there exists an error-free decision rule $y^{\star}_{\theta}$ s.t. $P_F(y^{\star}_{\theta}(W) \neq C) = 0$.
+\end{itemize}
+\end{theorem}
+
+The theorem rules out a universal learner. No single learner succeeds on every learning task: for any $\mathcal{A}$ there is a distribution $F$ on which its output $y^+_{\theta}$ carries large error, even though an error-free rule $y^{\star}_{\theta}$ exists and some other learner would find it. Every learner has tasks it fails and others solve.
+
+\subsection{Probabilistic Classifiers}
+
+A \textbf{probabilistic classifier} outputs $f_{\theta}(c|w) \in [0, 1]$ with $\sum_{c} f_{\theta}(c|w) = 1$, learned from the training set $x_1, \ldots, x_n$. From it three derived quantities follow:
+\begin{itemize}
+\item \textbf{predicted probabilities}: $(p_0, \ldots, p_{n_C-1})$ with $p_i = f_{\theta}(i|w)$
+\item \textbf{most probable class}: $y^*_{\theta} = \arg\max_{c} f_{\theta}(c|w)$
+\item \textbf{confidence} of the most probable class: $p^*_{\theta} = \max_{c} f_{\theta}(c|w)$
+\end{itemize}
+
+An \textbf{unnormalized classifier} instead outputs real-valued scores $uc_{\theta}(c|w) \in \mathbb{R}$, giving a vector $(v_0, \ldots, v_{n_C-1})$ with $v_i = uc_{\theta}(i|w)$. The softmax turns these scores into a probability vector,
+\begin{equation}
+\text{softmax}((v_0, \ldots, v_{n_C-1})) = \left( \frac{e^{v_0}}{\sum_{i} e^{v_i}}, \ldots, \frac{e^{v_{n_C-1}}}{\sum_{i} e^{v_i}} \right)
+\end{equation}
+and for two classes, fixing $v_0 = 0$, it reduces to the sigmoid:
+\begin{equation}
+\text{softmax}((0, v_1)) = (1 - z, z) \text{ where } z = \text{sigmoid}(v_1) = \text{inv.logit}(v_1) = \frac{1}{1 + e^{-v_1}}
+\end{equation}
+Two properties are worth keeping in mind. Softmax is shift-invariant, $\text{softmax}(v + c) = \text{softmax}(v)$, so adding a constant to every score leaves the output unchanged. In the binary case, the sigmoid has the clean derivative
+$\frac{d}{dv}\text{sigmoid}(v) = \text{sigmoid}(v)(1 - \text{sigmoid}(v))$.
+
+\subsection{Example: Perceptron with Sigmoid Activation}
+
+A perceptron takes an input layer of features $w_1, w_2, \ldots, w_d$ together with a bias term $1$, forms the weighted sum with weights $\alpha_0, \alpha_1, \ldots, \alpha_d$ at a summation node, and passes it through a sigmoid activation to produce the output $z$.
+
+\begin{itemize}
+\item $\theta = (\alpha_0, \alpha_1, \ldots, \alpha_d)$ 
+\item $w = (w_1, \ldots, w_d)$
+\item $z = \text{sigmoid}(\theta \cdot (1,w)^T) = \text{sigmoid}(\alpha_0 + \sum_{i=1}^{d} \alpha_i \cdot w_i)$
+\item $y^*_{\theta} = \arg\max (1 - z, z)$
+\end{itemize}
+
+The perceptron and logistic regression differ mainly in how the weights are fit.
+The perceptron applies an error-driven update rule, whereas logistic regression maximizes the likelihood. The perceptron is also parametric in its activation function, and choosing a sigmoid activation makes it coincide with logistic regression.
+
+\subsection{Binary Classification/Concept Learning}
+
+Binary classification is the special case where $X = (W, C)$ has predictive features $W$ and a class $C$ with $\text{support}(C) = \{0, 1\}$, learned from observations $x_1, \ldots, x_n$ of the form $x_i = (w_i, c_i)$.
+
+\begin{definition}
+Score function: $s_{\theta}(w) = f_{\theta}(1|w) = P(C = 1|W = w, \theta)$
+\end{definition}
+
+The score determines everything else. Predicted probabilities are $(1 - s_{\theta}(w), s_{\theta}(w))$, the confidence of the most probable class is $\max\{1 - s_{\theta}(w), s_{\theta}(w)\}$, and the two cases $c_i \in \{0, 1\}$ collapse into the single expression $f_{\theta}(c_i|w_i) = s_{\theta}(w_i)^{c_i}(1 - s_{\theta}(w_i))^{(1-c_i)}$.
+
+Substituting this into the MLE objective gives
+\begin{align}
+\theta_{MLE} &= \arg\min_{\theta} \sum_{i=1}^{n} -\log f_{\theta}(c_i|w_i)\\
+&= \arg\min_{\theta} \frac{1}{n} \sum_{i=1}^{n} -c_i\log s_{\theta}(w_i) - (1 - c_i) \log (1 - s_{\theta}(w_i))
+\end{align}
+
+Each summand is the \textbf{cross-entropy loss}, or log-loss,
+\begin{equation}
+\ell_{\theta}(c,w) =
+\begin{cases}
+-\log s_{\theta}(w) & \text{if } c = 1 \\
+-\log (1 - s_{\theta}(w)) & \text{if } c = 0
+\end{cases}
+\end{equation}
+so maximizing the likelihood is exactly minimizing the average log-loss:
+\begin{equation}
+\theta_{MLE} = \arg\min_{\theta} \frac{1}{n} \sum_{i=1}^{n} \ell_{\theta}(c_i, w_i)
+\end{equation}
+
+\subsection{MLE and ERM for Classification/Concept Learning}
+
+\begin{definition}[Empirical risk minimization]
+Let $\ell_{\theta}: \{0, \ldots, n_C - 1\} \times \mathbb{R}^{|W|} \rightarrow \mathbb{R}_{\geq 0}$ be a loss function.
+\begin{equation}
+\theta_{ERM} = \arg\min_{\theta} \frac{1}{n} \sum_{i=1}^{n} \ell_{\theta}(c_i, w_i)
+\end{equation}
+\end{definition}
+
+MLE is itself a case of ERM: it is ERM with the log-loss $\ell_{\theta}(c, w) = -\log f_{\theta}(c|w) = \log \frac{1}{P(c|w,\theta)}$. Other losses give other learners:
+\begin{itemize}
+\item \textbf{0-1 loss}: $\ell_{\theta}(c, w) = \mathbb{1}_{y^+_{\theta}(w)\neq c}$, where $y^+_{\theta}(w) \in \{0, \ldots, n_C - 1\}$ is a decision rule. It is neither convex nor differentiable, and minimizing it is NP-hard.
+\item \textbf{$L_p$ error loss} for binary classifiers: $\ell_{\theta}(c, w) = |s_{\theta}(w) - c|^p$, giving the absolute error ($L_1$) $|s_{\theta}(w) - c|$ and the squared error ($L_2$, or Brier score) $(s_{\theta}(w) - c)^2$.
+\end{itemize}
+
+\subsection{Loss Functions and Classifiers}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{img/forward_backward_pass_NN.png}
+    \caption{Backpropagation in a neural network: the forward pass from inputs through the weights to the output, the error computed by a loss function, and the backward pass that updates the weights along the gradient of the loss.}
+    \label{fig:nn-forward-backward}
+\end{figure}
+The gradient of the loss drives the updates of the weights $\alpha_0, \ldots, \alpha_d$ in the direction that improves the loss, which is what backpropagation does in a neural network. The same idea reappears in ensembles of decision trees, where each tree improves on the error of the previous one: this is gradient boosting.
+
+\subsection{MSE and the Bias-Variance Trade-Off}
+
+Squared error loss $\theta_{ERM} = \arg\min_{\theta} MSE$, where the Mean Squared Error is:
+\begin{equation}
+MSE = \frac{1}{n} \sum_{i=1}^{n} (s_{\theta}(w_i) - c_i)^2
+\end{equation}
+
+The name is earned in the limit: by the law of large numbers $MSE \stackrel{n\rightarrow\infty}{\longrightarrow}_{LLN} E_{(W,C)\sim f_{\theta_{TRUE}}}[(s_{\theta}(W) - C)^2]$, so the training MSE approximates the mean squared-error over the population. One difference from MSE for estimators is that there $C$ was a constant parameter, whereas here it is a random label.
+
+The setup assumes noisy labels, $C = D + \epsilon$ with $E[\epsilon] = 0$: each observed class label $c_i$ is a clean label $d_i$ plus noise, $c_i = d_i + \epsilon_i$. Under this assumption the population MSE splits into three terms,
+\begin{equation}
+E_{(W,C)\sim f_{\theta_{TRUE}}}[(s_{\theta}(W) - C)^2] = Var(s_{\theta}(W)) + E[s_{\theta}(W) - C]^2 + Var(\epsilon)
+\end{equation}
+each with its own meaning and its own way of being made small:
+\begin{itemize}
+\item \textbf{Irreducible error} $Var(\epsilon)$: the label noise, removable only by better-curated class values in the training set.
+\item \textbf{Squared bias} $E[s_{\theta}(W) - C]^2$: minimized by interpolating the training data, at the cost of high variance.
+\item \textbf{Variance of the scores} $Var(s_{\theta}(W))$: minimized by a constant score, at the cost of high bias.
+\end{itemize}
+The last two pull against each other, which is the bias-variance trade-off.
+
+\subsection{Loss Functions and Risk}
+
+Squared error loss minimization on training set generalizes to the population:
+\begin{equation}
+\theta_{ERM} = \arg\min_{\theta} \frac{1}{n} \sum_{i=1}^{n} (s_{\theta}(w) - c_i)^2 \stackrel{n\rightarrow\infty}{\longrightarrow}_{LLN} \arg\min_{\theta} E_{(W,C)\sim f_{\theta_{TRUE}}}[(s_{\theta}(W) - C)^2]
+\end{equation}
+
+\begin{definition}[Risk or Expected Prediction Error (EPE)]
+The risk w.r.t. a loss function $\ell_{\theta}$ is $R(\theta_{TRUE}, \theta) = E_{(W,C)\sim f_{\theta_{TRUE}}}[\ell_{\theta}(C, W)]$.
+\end{definition}
+
+\begin{definition}
+A loss function is a proper scoring rule if:
+\begin{equation}
+\theta_{TRUE} = \arg\min_{\theta} R(\theta_{TRUE}, \theta)
+\end{equation}
+\end{definition}
+
+The log-loss is a proper scoring rule. Its risk is the cross-entropy $R(\theta_{TRUE}, \theta) = H(\theta_{TRUE}) + D_{KL}(\theta_{TRUE} \parallel \theta)$, and since $H(\theta_{TRUE})$ is constant in $\theta$ while $D_{KL}(\theta_{TRUE} \parallel \theta) \geq 0$ with equality iff $\theta = \theta_{TRUE}$, the risk is minimized exactly at $\theta = \theta_{TRUE}$. Log-loss, squared error ($L_2$) and 0-1 loss are all proper scoring rules; $L_1$ is not. For a proper scoring rule the empirical minimizer converges to the truth, $\theta_{ERM} \stackrel{n\rightarrow\infty}{\longrightarrow} \theta_{TRUE}$, assuming such a $(W, C) \sim f_{\theta_{TRUE}}$ exists. The 0-1 loss qualifies but is discontinuous, which can make it harmful to optimize with.
+
+\subsection{Best Classifier for 0-1 Loss}
+
+Which decision rule has the smallest 0-1 risk? The question asks for
+\[
+\arg\min_{y^+_{\theta}} E_{(W,C)\sim f_{\theta_{TRUE}}}[\mathbb{1}_{y^+_{\theta}(W)\neq C}].
+\]
+
+\begin{definition}[Binary class Bayes optimal classifier (or Bayes rule)]
+\begin{equation}
+y^*_{\theta_{TRUE}}(w) = 
+\begin{cases} 
+1 & \text{if } \eta(w) \geq 1/2 \\
+0 & \text{if } \eta(w) < 1/2
+\end{cases}
+\end{equation}
+where $\eta(w) = P_{\theta_{TRUE}}(C = 1|W = w)$.
+\end{definition}
+\begin{align}
+E_{(W,C)\sim f_{\theta_{TRUE}}}[\mathbb{1}_{y^+_{\theta}(W)\neq C}] &= E_W[E_C[\mathbb{1}_{y^+_{\theta}(W)\neq C}|W]]\\
+&= E_W[P(C = 1|W) \cdot \mathbb{1}_{y^+_{\theta}(W)\neq 1} + P(C = 0|W) \cdot \mathbb{1}_{y^+_{\theta}(W)\neq 0}]\\
+&= E_W[\eta(W) \cdot \mathbb{1}_{y^+_{\theta}(W)=0} + (1 - \eta(W)) \cdot \mathbb{1}_{y^+_{\theta}(W)=1}]\\
+&\geq E_W[\min \{\eta(W), 1 - \eta(W)\}]\\
+&= E_W[\eta(W) \cdot \mathbb{1}_{y^*_{\theta_{TRUE}}(W)=0} + (1 - \eta(W)) \cdot \mathbb{1}_{y^*_{\theta_{TRUE}}(W)=1}]\\
+&= E_{(W,C)\sim f_{\theta_{TRUE}}}[\mathbb{1}_{y^*_{\theta_{TRUE}}(W)\neq C}] \quad \text{Bayes error rate}
+\end{align}
+
+\subsection{Bayes Optimal Classifier}
+
+The Bayes optimal classifier depends on $\eta(w) = P_{\theta_{TRUE}}(C = 1|W = w)$, which is unknown unless the data-generating process is under control. A practical answer is the \textbf{plug-in rule}: replace $\eta$ by an estimate $\hat{\eta}(w) = f_{\theta}(c|w) = P_{\theta}(C = 1|W = w)$ produced by a fitted classifier.
+
+Naive Bayes is one such estimate,
+\[ P(C = c_0|W = w) = P(C = c_0)\prod_i P(W_i = w_i|C = c_0)/P(W = w), \]
+obtained under the assumption $P(W = w|C = c_0) = \prod_i P(W_i = w_i|C = c_0)$: it estimates $\eta(w)$ from the empirical distribution of $x_1, \ldots, x_n$ while assuming the features are independent given the class.
+
+A different estimator, 1-NN, has a risk that asymptotically ($|\theta| \to \infty$) is squeezed between the Bayes error rate and twice it,
+\begin{equation}
+r \leq E_{(W,C)\sim f_{\theta_{TRUE}}}[\mathbb{1}_{y^{1-NN}_{\theta}(W)\neq C}] \leq 2r(1 - r) \leq 2r
+\end{equation}
+where $r$ is the Bayes error rate. The Bayes optimal classifier is optimal not only for 0-1 loss but also for squared loss, and squared loss has the practical advantage of being convex and differentiable, hence easy to optimize.
+
+\subsection{Maximum and Bayes Risks}
+
+\begin{definition}[Maximum risk]
+The maximum risk is
+\begin{equation}
+\bar{R}(\theta) = \sup_{\theta_{TRUE}} R(\theta_{TRUE}, \theta)
+\end{equation}
+\end{definition}
+
+A classifier $f_{\theta'}$ such that $\bar{R}(\theta') = \inf_{\theta} \bar{R}(\theta)$ is called a minimax rule.
+
+\begin{definition}[Bayes risk]
+Let $f(\theta_{TRUE})$ be a prior for $\theta_{TRUE}$. The Bayes risk is
+\begin{equation}
+r(\theta) = \int R(\theta_{TRUE}, \theta)f(\theta_{TRUE})d\theta_{TRUE}
+\end{equation}
+\end{definition}
+
+A classifier $f_{\theta'}$ such that $r(\theta') = \inf_{\theta} r(\theta)$ is called a Bayes rule.
+
+\subsection{Loss Functions and Margin}
+
+Encode the binary classes as $C = \{-1, 1\}$ and use unnormalized real scores $s_{\theta}(w) \in \mathbb{R}$. The Bayes decision rule then reads off the sign of the score, $y^*_{\theta} = \text{sgn}(s_{\theta}(w))$.
+
+\begin{definition}[Margin]
+Margin for $(w, c)$ defined as
+\begin{equation}
+m = c \cdot s_{\theta}(w)
+\end{equation}
+\end{definition}
+
+The margin is nonnegative exactly when the prediction is correct: $s_{\theta}(w) \geq 0$ with $c = 1$, or $s_{\theta}(w) < 0$ with $c = -1$, while the boundary case $s_\theta(w) = 0$ gives margin $0$. Because a large positive margin means a confident correct prediction, minimizing loss is equivalent to maximizing margin.
+
+\begin{definition}[Margin-based loss]
+Loss function $\ell_{\theta}(c,w)$ that can be written as $\phi(m)$:
+\begin{itemize}
+\item 0-1 loss: $\phi(m) = \mathbb{1}_{m\leq 0}$
+\item Logistic log-loss: $\phi(m) = \log_2(1 + e^{-m})$
+\item $L_2$ loss: $\phi(m) = (1 - m)^2$
+\item SVM/Hinge loss: $\phi(m) = \max\{0, 1 - m\}$
+\item AdaBoost/Exponential loss: $\phi(m) = e^{-m}$
+\end{itemize}
+\end{definition}
+
+For a convex margin-based loss there are methods that maximize the margin, that at the same time bound the 0-1 loss, and that let regularization be encoded directly in the margin-based loss.
+
+\subsection{Classifiers in R: Libraries}
+
+Several R packages implement the classifiers discussed here:
+
+\begin{itemize}
+\item Caret (Classification And REgression Training)
+\item rpart (Recursive PARTitioning for classification, regression and survival trees)
+\item randomForest (Breiman and Cutler's Random Forests for classification and regression)
+\item lightgbm (LIGHT Gradient Boosting Machine)
+\item fastai (Fast and accurate neural networks training)
+\item kernlab (KERNel-Based Machine Learning LAB)
+\item rminer (Data mining classification and regression methods)
+\end{itemize}
+
+\subsection{Reject Option in Binary Classification}
+
+$\eta(w) = P_{\theta_{TRUE}}(C = 1|W = w)$
+
+\begin{definition}[Bayes optimal classifier (or Bayes rule)]
+\begin{equation}
+y^*_{\theta_{TRUE}}(w) = 
+\begin{cases} 
+1 & \text{if } \eta(w) \geq 1/2 \\
+0 & \text{if } \eta(w) < 1/2
+\end{cases}
+\end{equation}
+\end{definition}
+
+When $\eta(w) \approx 1/2$ the two classes are almost equally likely, and committing to either is little better than tossing a coin. This motivates a \textbf{reject option}: the classifier may abstain, expressing doubt or uncertainty instead of guessing. Abstention matters in practice, for instance to flag the cases where a classifier performs poorly, and it matters ethically in socially sensitive decisions such as credit scoring, disease prediction, or CV screening.
+
+\begin{definition}[Bayes optimal classifier with reject option]
+\begin{equation}
+y^{*,d}_{\theta_{TRUE}}(w) = 
+\begin{cases} 
+1 & \text{if } \eta(w) > 1 - d \\
+0 & \text{if } \eta(w) < d \\
+\text{abstain} & \text{otherwise, i.e., } d \leq \min\{\eta(w), 1 - \eta(w)\}
+\end{cases}
+\end{equation}
+where $d \in [0, 1/2]$ is the reject cost.
+\end{definition}
+
+Whenever the rule does not abstain, $y^{*,d}_{\theta_{TRUE}}(w) \neq \text{abstain}$, the reject cost exceeds the local misclassification probability, $d > \min \{\eta(w), 1 - \eta(w)\} = P_{\theta_{TRUE}}(y^*_{\theta}(w) \neq C)$, so $d$ acts as an upper bound on the misclassification error over the accepted region.
+
+\begin{theorem}[Chow 1970]
+\begin{equation}
+\arg \min_{y^+_{\theta}} E_{(W,C)\sim f_{\theta_{TRUE}}}[d\cdot \mathbb{1}_{y^+_{\theta}(W)=\text{abstain}} + \mathbb{1}_{y^+_{\theta}(W)\neq C, y^+_{\theta}(W)\neq \text{abstain}}] = y^{*,d}_{\theta_{TRUE}}
+\end{equation}
+\end{theorem}
+
+\subsection{Selective Binary Classification}
+
+\begin{definition}[Selective binary classifier]
+A selective binary classifier (score) is a pair $(s_{\theta}, g_{\theta})$, where $s_{\theta}()$ is a classifier (score) and $g_{\theta}: \mathbb{R}^{|W|} \rightarrow \{0, 1\}$ is a selection function, which determines when to accept/abstain from using $s_{\theta}$:
+\begin{equation}
+(s_{\theta}, g_{\theta})(w) = 
+\begin{cases}
+s_{\theta}(w) & \text{if } g_{\theta}(w) = 1 \\
+\text{abstain} & \text{otherwise}
+\end{cases}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Coverage]
+The coverage of a selective classifier is $\phi(g_{\theta}) = E_{(W,C)\sim f_{\theta_{TRUE}}}[g_{\theta}(W)]$, i.e., the expected probability of the accepted region.
+\end{definition}
+
+\begin{definition}[Risk]
+The risk w.r.t. a loss function $\ell_{\theta}$ is
+\[
+R(s_{\theta}, g_{\theta}) = E_{(W,C)\sim f_{\theta_{TRUE}}}[\ell_{\theta}(C, W)g_{\theta}(W)]/\phi(g_{\theta}).
+\]
+\end{definition}
+
+On a finite sample, the coverage and the selective risk are estimated by their empirical counterparts,
+\begin{equation}
+\hat{\phi}(g_{\theta}) = \frac{\sum_{i=1}^{n} g_{\theta}(w_i)}{n}
+\end{equation}
+\begin{equation}
+\hat{r}(s_{\theta}, g_{\theta}) = \frac{1}{n} \frac{\sum_{i=1}^{n} \ell_{\theta}(c_i, w_i)g_{\theta}(w_i)}{\hat{\phi}(g_{\theta})}
+\end{equation}
+
+\begin{definition}[Selective classification problem]
+Minimize risk while guaranteeing a minimum support $c$:
+\begin{equation}
+\arg \min_{\theta} R(s_{\theta}, g_{\theta}) \text{ subject to } \phi(g_{\theta}) \geq c
+\end{equation}
+\end{definition}
+
+\subsection{Soft Selective Binary Classification}
+
+\begin{definition}[Soft selective binary classifier]
+\begin{equation}
+(s_{\theta}, g_{\theta})(w) = 
+\begin{cases}
+s_{\theta}(w) & \text{if } k_{\theta}(w) \geq \tau \\
+\text{abstain} & \text{otherwise}
+\end{cases}
+\end{equation}
+\end{definition}
+
+Here $k_{\theta}(w)$ is the \textbf{confidence function}, and the threshold $\tau$ decides how much confidence is required before the classifier commits. A good confidence function ranks instances by descending expected loss: if $k(w) \leq k(w')$ then $E[\ell_{\theta}(C,w)] \geq E[\ell_{\theta}(C,w')]$, so lower confidence goes with higher expected loss. A natural choice takes the confidence of the classifier itself, with $\tau \in [1/2, 1]$,
+\begin{equation}
+k_{\theta}(w) = \max\{s_{\theta}(w), 1 - s_{\theta}(w)\}
+\end{equation}
+Lowering $\tau$ accepts more instances but admits riskier ones, so risk and coverage trade off against each other. The risk-coverage curve summarizes that trade-off.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/curve_risk_coverage.png}
+    \caption{Risk-coverage curve: coverage (from $0.2$ to $1.0$) on the $x$-axis against misclassification risk (from $0.00$ to $0.25$) on the $y$-axis, with the confidence thresholds ($0.95$, $0.9$, $0.85$, and so on) marked along it. Risk rises as coverage grows, showing the trade-off between how much of the data is classified and how accurately.}
+    \label{fig:risk-coverage}
+\end{figure}

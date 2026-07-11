@@ -1,0 +1,60 @@
+% ============================================================
+% COURSE-SPECIFIC — Statistics for Data Science.
+% Loaded by the shared main.tex after housestyle + common-preamble.
+% Special case: this course carries its math macros in amd.sty, loaded here.
+% ============================================================
+
+% --- Title-block metadata (consumed by main.tex) ---
+\newcommand{\coursetitle}{Statistics for Data Science}
+\newcommand{\coursesubtitle}{Probability, estimation, regression, hypothesis testing}
+\newcommand{\courseyear}{2024/2025}
+
+% --- Course package: amd.sty (math alphabet \A..\ZZ, \expo/\lno, tkz-tab, dsfont,
+%     subfiles, makecell, ...). Loaded after housestyle/common so those win on
+%     style; amd's conflicting geometry/biblatex/hyperref were already removed. ---
+\usepackage{subfiles} % (was amd.sty: only \subfile was used; 51 dead macros + 6 unused pkgs dropped)
+
+% --- Figures ---
+\graphicspath{{img/}{../img/}}
+\setkeys{Gin}{width=0.85\textwidth}
+
+% --- Course list spacing (overrides housestyle's generic \setlist for this course) ---
+\setlist[itemize]{itemsep=1pt, topsep=4pt, parsep=0pt, partopsep=0pt}
+\setlist[enumerate]{itemsep=1pt, topsep=4pt, parsep=0pt, partopsep=0pt}
+
+% --- Bibliography resource (biblatex backend loaded in common-preamble) ---
+\addbibresource{References.bib}
+
+% --- tcolorbox libraries used by amd.sty bodies (tcolorbox from common-preamble) ---
+\tcbuselibrary{listings}
+\tcbuselibrary{theorems,skins,breakable}
+
+% --- csquotes wants inputenc first (loaded by common-preamble) ---
+\usepackage{csquotes}
+
+% --- Links (hyperref last, after biblatex from common-preamble) ---
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks,
+  linkcolor=accent,
+  urlcolor=accent,
+  citecolor=accent,
+  linktoc=all,
+  pdftitle={Statistics for Data Science},
+  pdfauthor={Francesco Secoli}
+}
+
+% --- Document body: 26 sections in reading order + seminars (expanded by main.tex) ---
+% The \part groupings were removed: the sections carry the structure in reading order.
+\newcommand{\coursebody}{%
+  \subfile{sec/01}\subfile{sec/03}\subfile{sec/06}%
+  \subfile{sec/04}\subfile{sec/08}\subfile{sec/13}%
+  \subfile{sec/09}\subfile{sec/10}\subfile{sec/11}%
+  \subfile{sec/12}\subfile{sec/14}\subfile{sec/15}\subfile{sec/16}%
+  \subfile{sec/18}\subfile{sec/19}\subfile{sec/26}\subfile{sec/27}%
+  \subfile{sec/20}\subfile{sec/21}\subfile{sec/22}\subfile{sec/23}%
+  \subfile{sec/29}\subfile{sec/30}\subfile{sec/31}\subfile{sec/32}%
+  \subfile{sec/33}%
+  \subfile{sec/_seminaryA}%
+  \subfile{sec/_seminaryB}%
+}

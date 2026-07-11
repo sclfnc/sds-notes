@@ -1,0 +1,200 @@
+\section{Hypothesis Testing}
+
+\subsection{Introduction to Hypothesis Testing}
+
+\textbf{Hypothesis testing} is a statistical method that turns data into a decision between two conflicting hypotheses. The idea is to measure how likely the observed data is under one specific model, called the null hypothesis. When the data would be very unlikely under that model, we reject it in favor of an alternative.
+
+\begin{definition}
+Hypothesis testing consists of contrasting two conflicting hypotheses based on observed data:
+\begin{itemize}
+\item $H_0$ (null hypothesis): The statement we are testing
+\item $H_1$ (alternative hypothesis): The statement we consider when rejecting $H_0$
+\end{itemize}
+\end{definition}
+
+The German tank problem gives a concrete setting. Here $H_0$ is the claim of military intelligence that $N = 350$ tanks were produced, while $H_1$ is either $N < 350$ (a one-tailed or one-sided test) or $N \neq 350$ (a two-tailed or two-sided test). The observed data are the captured serial tank IDs: 61, 19, 56, 24, 16.
+
+One point of language matters throughout. When the data do not warrant rejection, we say that ``we cannot reject the null hypothesis'' rather than ``we accept the null hypothesis'', because neighboring hypotheses such as $N = 349$ or $N = 351$ would survive the same test, and a test that clears many rival claims at once cannot single out one of them as true.
+
+\subsection{Test Statistics}
+
+\begin{definition}
+A test statistic is any sample statistic $T = h(X_1, X_2, \ldots, X_n)$, whose numerical value is used to decide whether we reject $H_0$.
+\end{definition}
+
+Returning to the tank problem, we take as test statistic the largest observed serial, $T = \max\{X_1, X_2, X_3, X_4, X_5\}$. If $H_0$ holds, that is $N = 350$, then $E[T] = \frac{5}{6}(N+1) = \frac{5}{6}(351) = 292.5$, and the probability of a maximum as small as the one we saw is
+
+\begin{equation}
+P(T \leq 61) = P(\max\{X_1, X_2, X_3, X_4, X_5\} \leq 61) = \frac{61}{350} \cdot \frac{60}{349} \cdot \ldots \cdot \frac{57}{346} = 0.00014
+\end{equation}
+
+That probability is tiny, so either the sample is extraordinarily unlucky or $H_0$ should be rejected.
+
+\subsection{Statistical Test of Hypothesis: One-Tailed Tests}
+
+A one-tailed test fixes a parameter value under the null hypothesis and looks for departures in a single direction. The ingredients are the following:
+\begin{itemize}
+\item $H_0: \theta = v$ (Null hypothesis)
+\item $H_1: \theta < v$ or $H_1: \theta > v$ (Left-tailed or Right-tailed test)
+\item Confidence level: $100(1-\alpha)\%$ (e.g., 95\% or 99\% or 99.9\%)
+\item Significance level: $\alpha$ (e.g., 0.05 or 0.01 or 0.001)
+\item Test statistic: $T = h(X_1, \ldots, X_n)$ when $H_0$ is true
+\item Observed value: $t = h(x_1, \ldots, x_n)$ (t-value)
+\item Critical values: $c_l$ such that $P(T \leq c_l) = \alpha$ or $c_u$ such that $P(T \geq c_u) = \alpha$
+\end{itemize}
+
+There are two equivalent ways to reach the decision. Using the \textbf{critical region}, at confidence level $100(1-\alpha)\%$ we reject $H_0$ when $t \leq c_l$ (or $t \geq c_u$), the observed value falling inside the critical region, and otherwise we cannot reject it.
+
+The second route uses the \textbf{p-value} $p = P(T \leq t)$ or $p = P(T \geq t)$, the probability of a statistic at least as extreme as the one observed. It measures evidence against $H_0$: the smaller it is, the stronger that evidence. At confidence level $100(1-\alpha)\%$ we reject $H_0$ when $p \leq \alpha$, and otherwise we cannot reject it.
+
+\subsection{Statistical Test of Hypothesis: Two-Tailed Tests}
+
+A two-tailed test allows departures on either side of $v$, so the significance $\alpha$ is split between the two tails. Its ingredients are $H_0: \theta = v$, the alternative $H_1: \theta \neq v$, and now two critical values: $c_l$ with $P(T \leq c_l) = \alpha/2$ and $c_u$ with $P(T \geq c_u) = \alpha/2$. We reject $H_0$ when $t \leq c_l$ or $t \geq c_u$, that is when $t$ lands in either tail of the critical region, and otherwise we cannot reject it.
+
+\subsection{Example: Speed Limit}
+
+A speed limit of 120 Km/h is enforced by a device that takes three measurements $X_1, X_2, X_3 \sim N(\mu, 4)$, each the true speed plus a normal measurement error. The device averages them into $T = \bar{X}_3 = (X_1 + X_2 + X_3)/3 \sim N(\mu, 4/3)$ and fines the driver when $T > c_u$. The design question is where to place $c_u$ so that only 5\% of law-abiding drivers are fined unjustly, which is exactly the Type I error rate.
+
+Phrased as a one-tailed test, this reads $H_0: \mu = 120$ against $H_1: \mu > 120$, at significance level $\alpha = 0.05$, with test statistic $T = \bar{X}_3$. Assuming $H_0$ is true, we find $c_u$ such that $P(T \geq c_u) = 0.05$:
+
+\begin{equation}
+Z = \frac{T-120}{2/\sqrt{3}} \sim N(0,1)
+\end{equation}
+
+\begin{equation}
+P(T \geq c_u) = P\left(\frac{T-120}{2/\sqrt{3}} \geq \frac{c_u-120}{2/\sqrt{3}}\right) = P\left(Z \geq \frac{c_u-120}{2/\sqrt{3}}\right)
+\end{equation}
+
+Right critical value: $P(Z \geq z_\alpha) = \alpha$
+
+Hence $\frac{c_u-120}{2/\sqrt{3}} = z_{0.05}$, i.e., $c_u = 120 + z_{0.05}\frac{2}{\sqrt{3}} = 121.9$
+
+In summary, for $\alpha = 0.05$ we should reject $H_0: \mu = 120$ in favor of $H_1: \mu > 120$ if the observed (average) speed $t$ is $t \geq 121.9$.
+
+\subsection{Critical Values and p-values}
+
+The two decision routes seen above rest on three objects, which we now state precisely.
+
+\begin{definition}
+Critical region $K$: the set of values that reject $H_0$ in favor of $H_1$ at significance level $\alpha$
+\end{definition}
+
+\begin{definition}
+Critical values: values on the boundary of the critical region
+\end{definition}
+
+\begin{definition}
+p-value: the probability of obtaining test results at least as extreme as the results actually observed, under the assumption that $H_0$ is true
+\end{definition}
+
+The two routes agree exactly, since $t \in K$ if and only if the p-value is $\leq \alpha$.
+
+\subsection{Type I and Type II Errors}
+
+\begin{definition}
+Type I error: falsely rejecting $H_0$ when it is true
+\end{definition}
+
+\begin{equation}
+P(\text{Reject } H_0 | H_0 \text{ is true}) = \alpha
+\end{equation}
+
+This is also called the $\alpha$-risk or false positive rate; the unjust speed-limit fine is one instance. Since we reject $H_0$ precisely when $p < \alpha$, the error happens with probability $100\alpha\%$, and we control it by fixing $\alpha$ at the largest rate we are willing to tolerate.
+
+\begin{definition}
+Type II error: falsely not rejecting $H_0$ when it is false
+\end{definition}
+
+\begin{equation}
+P(\text{Not Reject } H_0 | H_1 \text{ is true}) = \beta
+\end{equation}
+
+This is also called the $\beta$-risk or false negative rate; the failure to sanction a genuine speeder is one instance. The complementary quantity $1-\beta = P(\text{Reject } H_0 | H_1 \text{ is true})$ is the \textbf{power} of the test.
+
+Back to the speed limit, the Type II error is the probability of escaping a fine even though $\mu > 120$, which happens when $t < 121.9$. Its size depends on how far the true mean sits above the limit. If $\mu = 125$, then $T = \bar{X}_3 \sim N(125, 4/3)$ and
+\begin{equation}
+\text{Type II error} = P(T < 121.9|\mu = 125) = P\left(\frac{T-125}{2/\sqrt{3}} < \frac{121.9-125}{2/\sqrt{3}}\right) = \Phi(-2.68) = 0.0036
+\end{equation}
+so a fast driver almost always gets caught. If instead $\mu = 123$, only a little above the limit, then $T = \bar{X}_3 \sim N(123, 4/3)$ and
+\begin{equation}
+\text{Type II error} = P(T < 121.9|\mu = 123) = P\left(\frac{T-123}{2/\sqrt{3}} < \frac{121.9-123}{2/\sqrt{3}}\right) = \Phi(-0.95) = 0.1711
+\end{equation}
+so nearly one such driver in six is missed. As the true mean approaches the limit, the Type II error grows arbitrarily close to $1-\alpha$.
+
+\subsection{Relation with Confidence Intervals}
+
+The speed limit example again, now with $H_0: \mu = 120$ against $H_1: \mu > 120$ at $\alpha = 0.05$ and critical value $c_u = 120 + z_{0.05}\frac{2}{\sqrt{3}} = 121.9$. Rejection of $H_0$ can be rewritten step by step:
+\begin{align}
+t = \bar{x}_3 \geq c_u \\
+\Leftrightarrow \bar{x}_3 \geq 120 + z_{0.05}\frac{2}{\sqrt{3}} \\
+\Leftrightarrow 120 \leq \bar{x}_3 - z_{0.05}\frac{2}{\sqrt{3}}
+\end{align}
+
+This is equivalent to saying that 120 is not in the 95\% one-tailed confidence interval for $\mu$, which is $(\bar{x}_3 - z_{0.05}\frac{2}{\sqrt{3}}, \infty)$.
+
+\subsection{One Sample Tests for the Mean: Summary}
+
+Given a dataset $x_1, \ldots, x_n$ realization of $X_1, \ldots, X_n \sim F$ with $E[X_i] = \mu$ and $Var(X_i) = \sigma^2$, we test how consistent the data are with the null hypothesis $H_0: \mu = \mu_0$, against $H_1: \mu \neq \mu_0$ (or one of the one-sided forms $H_1: \mu > \mu_0$, $H_1: \mu < \mu_0$). Which test statistic to use depends on what we can assume about $F$ and $\sigma^2$, so the following cases run through the possibilities from the most restrictive to the least.
+
+\textbf{Normal data with known $\sigma^2$} calls for the \textbf{z-test}. When $X_1, \ldots, X_n \sim N(\mu, \sigma^2)$ with $\sigma^2$ given, the standardized mean
+\begin{equation}
+Z = \frac{\bar{X}_n-\mu_0}{\sigma/\sqrt{n}} \sim N(0,1)
+\end{equation}
+is exactly normal, and a two-tailed test at level $\alpha$ rejects $H_0$ when $|z| \geq z_{\alpha/2}$.
+
+\textbf{Normal data with unknown $\sigma^2$} calls for the \textbf{t-test}. Estimating the variance costs a degree of freedom, so with $X_1, \ldots, X_n \sim N(\mu, \sigma^2)$ the statistic
+\begin{equation}
+T = \frac{\bar{X}_n-\mu_0}{S_n/\sqrt{n}} \sim t(n-1)
+\end{equation}
+follows a $t$ distribution with $n-1$ degrees of freedom, where $S_n^2 = \frac{1}{n-1}\sum_{i=1}^{n}(X_i - \bar{X})^2$. Here a two-tailed test at level $\alpha$ rejects $H_0$ when $|t| \geq t_{\alpha/2,n-1}$.
+
+\textbf{General data with a large sample} lets us fall back on the same \textbf{t-test} through the central limit theorem, since
+\begin{equation}
+T = \frac{\bar{X}_n-\mu_0}{S_n/\sqrt{n}} \rightarrow N(0,1) \text{ for } n \rightarrow \infty
+\end{equation}
+whatever $F$ is. In practice we may run a z-test with $\sigma^2 = s_n^2$ or the t-test directly, the two agreeing because $t(n) \rightarrow N(0,1)$ as $n \rightarrow \infty$.
+
+\textbf{General data from a symmetric distribution} admits the \textbf{Wilcoxon signed-rank test}. When $X_1, \ldots, X_n \sim F$ with $f(\mu-x) = f(\mu+x)$, we rank the observations by $|x_i - \mu_0|$ and form
+\begin{equation}
+W = \min\{\sum\text{rank}^+, \sum\text{rank}^-\}
+\end{equation}
+the smaller of the summed ranks of the positive and negative deviations.
+
+\textbf{General data} with no such structure can be handled by a \textbf{bootstrap test}, which reuses the bootstrap machinery for confidence intervals. We compute the observed t-value $t_0 = \frac{\bar{x}_n-\mu_0}{s_n/\sqrt{n}}$ and estimate the two-sided p-value $P(|T| \geq |t_0|)$ by resampling.
+
+\textbf{Bernoulli data} calls for the \textbf{binomial test}. For $X_1, \ldots, X_n \sim Ber(\theta)$ the count of successes
+\begin{equation}
+B = \sum_{i=1}^{n} X_i \sim Bin(n, \theta_0)
+\end{equation}
+is binomial under $H_0$, and for a large sample we may standardize it into the normal approximation
+\begin{equation}
+B^* = \frac{B - n\theta_0}{\sqrt{n\theta_0(1-\theta_0)}} \sim N(0,1)
+\end{equation}
+
+\subsection{Hypothesis Testing in Linear Regression}
+
+In simple linear regression $Y_i = \alpha + \beta x_i + U_i$ with $U_i \sim N(0, \sigma^2)$, the slope estimator is normal, $\hat{\beta} \sim N(\beta, Var(\hat{\beta}))$ with $Var(\hat{\beta}) = \sigma^2/SXX$.
+Since $\sigma^2$ is unknown, we replace it by its estimate and studentize, so dividing by the estimated standard error gives a $t$ statistic:
+\begin{equation}
+T = \frac{\hat{\beta} - \beta}{se(\hat{\beta})} \sim t(n-2), \qquad se(\hat{\beta}) = \sqrt{s^2/SXX}, \quad s^2 = \frac{SSE}{n-2}
+\end{equation}
+To test whether the predictor matters at all, $H_0: \beta = 0$ against $H_1: \beta \neq 0$, the p-value is $p = P(|T| > |t|) = 2 \cdot P\left(T > \left|\frac{\hat{\beta}-0}{se(\hat{\beta})}\right|\right)$, and we reject $H_0$ at level $\alpha$ when $p < \alpha$, equivalently when $|t| > t_{n-2,\alpha/2}$.
+
+\subsection{Misuses of p-values}
+
+Four misconceptions recur often enough to warrant stating each alongside its correction:
+\begin{itemize}
+\item \emph{The p-value is the probability that the null hypothesis is true.} A p-value instead indicates the degree of compatibility between a dataset and a particular hypothetical explanation.
+\item \emph{The 0.05 significance level is the one to be used.} It is merely a convention. There is no reason to treat results on opposite sides of any threshold as qualitatively different.
+\item \emph{A large p-value is evidence in favor of the test hypothesis.} A p-value cannot be said to favor the test hypothesis except in relation to those hypotheses with smaller p-values.
+\item \emph{Rejecting the test hypothesis because $p \leq 0.05$ carries a 5\% chance of error.} The chance is either 100\% or 0\%. The 5\% refers only to how often the hypothesis would be rejected, and the rejection would therefore be in error.
+\end{itemize}
+
+\subsection{S-values}
+
+The \textbf{s-value}, or Shannon information value or surprisal value, is $-\log_2 p$, measured in bits. It reads a p-value as a number of coin tosses that would be equally surprising:
+\begin{itemize}
+\item $p = 0.5 \Rightarrow s = 1$ (as surprising as getting one head on 1 fair coin toss)
+\item $p = 0.001 \Rightarrow s = 9.97$ (as surprising as getting all heads on 10 fair coin tosses)
+\end{itemize}
+On this logarithmic scale the strength of evidence against the null hypothesis is easier to feel than on the raw p-value scale, where small differences hide large changes in surprise.

@@ -1,0 +1,79 @@
+\section{Simulation}
+
+Not all statistical problems can be solved analytically using calculus, especially when dealing with complex interactions between random variables. \emph{Simulation} offers an alternative approach by generating realizations of random variables to model and analyze complex systems. A generated value drawn from a random variable is called a \textbf{realization}, and a collection of such realizations reveals how a complicated probabilistic system behaves without any closed-form solution. The remaining question is a practical one: how to generate these realizations effectively, which is what the rest of this section addresses.
+
+\subsection{Bernoulli and binomial distributions (discrete)}
+
+For i.i.d.  $X_1, \ldots, X_n \sim \text{Ber}(p)$, their sum follows a binomial distribution:
+\begin{equation}
+\sum_{i=1}^n X_i \sim \text{Binom}(n, p)
+\end{equation}
+
+The Bernoulli distribution itself can be written compactly through its probability mass function:
+\begin{equation}
+p_X(a) = p^a \cdot (1-p)^{1-a} \text{ for } a \in \{0, 1\}
+\end{equation}
+
+Since a Bernoulli variable admits only two outcomes, the natural generalization allows $n_C \geq 2$ possible values, which is exactly what the categorical distribution provides.
+
+\begin{definition}[Categorical distribution]
+
+A discrete random variable $X$ has a \textbf{categorical distribution} with parameters $p_0, \ldots, p_{n_C-1}$ where $\sum_i p_i = 1$ and $p_i \in [0, 1]$ if its p.m.f. is:
+\begin{equation}
+p_X(i) = P(X = i) = p_i \text{ for } i = 0, \ldots, n_C-1
+\end{equation}
+An alternative definition uses \textbf{indicator functions}:
+\begin{equation}
+p_X(a) = \prod_i p_i^{1_{a=i}} \text{ for } a \in \{0, \ldots, n_C-1\}
+\qquad
+\overbrace{
+1_\phi(x)}^{\textbf{indicator function}} = 
+\begin{cases} 
+1 & \text{if } \phi(x) \\
+0 & \text{otherwise}
+\end{cases}
+\end{equation}
+
+\end{definition}
+\subsection{Multinomial distribution (discrete)}
+Just as the binomial distribution models the number of successes in Bernoulli trials, the \textbf{multinomial distribution} models the counts of different categories in multiple categorical trials. For $X_1, X_2, \ldots, X_n$ that are i.i.d. with $X_i \sim \text{Cat}(p)$, we define:
+\begin{equation}
+Y_1 = \sum_{i=1}^n 1_{X_i=0} \sim \text{Bin}(n, p_0), \ldots, Y_{n_C} = \sum_{i=1}^n 1_{X_i=n_C-1} \sim \text{Bin}(n, p_{n_C-1})
+\end{equation}
+
+Then, $X = (Y_1, \ldots, Y_{n_C}) \sim \text{Mult}(n, p)$
+
+\begin{definition}[Multinomial distribution]
+
+A discrete random variable $X = (Y_1, \ldots, Y_{n_C})$ has a \textbf{Multinomial distribution} with parameters $p_0, \ldots, p_{n_C-1}$ where $\sum_i p_i = 1$, $p_i \in [0, 1]$ if its probability mass function is:
+\begin{equation}
+p_X(i_0, \ldots, i_{n_C-1}) = P(X = (i_0, \ldots, i_{n_C-1})) = \frac{n!}{i_0!i_1! \ldots i_{n_C-1}!} p_0^{i_0} p_1^{i_1} \ldots p_{n_C-1}^{i_{n_C-1}}
+\end{equation}
+\end{definition}
+\begin{example}[student population]
+
+ Consider student selection from a population with $n_C = 3$ categories: $p_0 = 60\%$ undergraduates, $p_1 = 30\%$ graduate students, $p_2 = 10\%$ PhD students
+
+If $n = 20$ students are randomly selected, we have $X \sim (Y_1, Y_2, Y_3)$, the probability of selecting exactly 10 undergraduate ($Y_1$), 6 graduate ($Y_2$), and 4 PhD ($Y_3$) students is:
+\begin{equation}
+P(X = (10, 6, 4)) = \frac{20!}{10!6!4!} (0.6)^{10}(0.3)^6(0.1)^4 = 1.71\%
+\end{equation}
+
+\end{example}
+\subsection{Simulating continuous distributions}
+For continuous distributions, the \emph{inverse transform method} does the work. Let $F(x) = P_X(X \leq x)$ be the cumulative distribution function (CDF). When $F$ is strictly increasing, it is invertible as $F^{-1}: [0,1] \rightarrow \mathbb{R}$, and this inverse is what turns a uniform draw into a draw from the target law. For $Y \sim U(0,1)$ (uniform distribution) and $0 \leq b \leq 1$:
+\begin{align}
+P_Y(Y \leq b) = b   & \xRightarrow{b=F(x)} && P_Y(Y \leq F(x)) = F(x)
+\\                  & \xRightarrow{X = F^{-1}(Y)} && P_X(X \leq x) = P_Y(F^{-1}(Y) \leq x) = F(x)
+ \\                 & \xRightarrow{} && X = F^{-1}(Y) \sim F \text{ for } Y \sim U(0,1)
+\end{align}
+
+\begin{example}[Exponential distribution]
+For an exponential distribution with parameter $\lambda$, the CDF is $F(x) = 1 - e^{-\lambda x}$.
+    
+The inverse CDF is:
+\begin{equation}
+F^{-1}(y) = -\frac{1}{\lambda} \log(1-y)
+\end{equation}
+\end{example}
+ 

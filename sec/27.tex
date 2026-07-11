@@ -1,0 +1,193 @@
+\section{Bootstrap and Resampling Methods}
+
+\subsection{Bootstrap Principle}
+
+The bootstrap is a powerful statistical technique used to estimate the sampling distribution of a statistic when the underlying distribution is unknown.
+
+\begin{definition}
+Let $X_1, \ldots, X_n \sim F$ be a random sample with unknown distribution $F$.
+\end{definition}
+
+Consider an estimator $T = h(X_1, \ldots, X_n)$, such as the sample mean $\bar{X}_n = (X_1 + \ldots + X_n)/n$. The distribution of this estimator is typically unknown.
+
+From a single dataset $x_1, \ldots, x_n$, we can derive a point estimate $\hat{\theta} = h(x_1, \ldots, x_n)$. Ideally, if we had many datasets $\{x^i_1, \ldots, x^i_n\}_{i=1}^m$, we could derive many point estimates $\hat{\theta}^i = h(x^i_1, \ldots, x^i_n)$ and use their empirical distribution to approximate the distribution of $T$ (by the Glivenko--Cantelli Theorem).
+
+The problem is that typically we only have one dataset. Bootstrap solves this by:
+\begin{enumerate}
+\item Using the dataset $x_1, \ldots, x_n$ to derive an estimate $\hat{F}$ of the true distribution $F$
+\item From $\hat{F}$, generating bootstrap samples $x^*_1, \ldots, x^*_n$ as realizations of $X^*_1, \ldots, X^*_n \sim \hat{F}$
+\item Computing bootstrap point estimates $\hat{\theta}^* = h(x^*_1, \ldots, x^*_n)$
+\end{enumerate}
+
+\subsection{Empirical Bootstrap}
+
+To derive $\hat{F}$ from $x_1, \ldots, x_n$ when nothing is known about $F$, we use the empirical distribution:
+
+\begin{equation}
+\hat{F}(a) = F_n(a) = \frac{|\{i \in 1,...,n \, | \, x_i \leq a\}|}{n}
+\end{equation}
+
+Generating a bootstrap sample involves choosing $x^*_i$ randomly from $\hat{F}$, which means selecting each $x^*_i$ randomly from $x_1, \ldots, x_n$ (with replacement). Thus, a bootstrap dataset is obtained by random sampling with replacement from the original dataset.
+
+The bootstrap approximation improves if we shift $T$ by relating it to a corresponding feature of the true distribution. Rather than approximating the distribution of $\bar{X}_n$ by the distribution of $\bar{X}^*_n$, it's better to approximate $\Delta = \bar{X}_n - \mu$ by $\Delta^* = \bar{X}^*_n - \mu^*$, where $\mu^* = E[\hat{F}] = \bar{x}_n = (x_1 + \ldots + x_n)/n$.
+
+We use the empirical distribution of $\delta^* = \bar{x}^*_n - \bar{x}_n$ (realizations of $\Delta^* = \bar{X}^*_n - \bar{x}_n$) for estimating the distribution of $\Delta = \bar{X}_n - \mu$, and in particular:
+
+\begin{equation}
+E[\Delta] = E[\bar{X}_n] - \mu \approx E[\Delta^*] \approx \text{mean}(\delta^*)
+\end{equation}
+
+Then we estimate $\mu$ as:
+
+\begin{equation}
+\hat{\mu} = E[\bar{X}_n] - \text{mean}(\delta^*) \approx \bar{x}_n - \text{mean}(\delta^*)
+\end{equation}
+
+Here, $\text{mean}(\delta^*)$ is the estimated bias.
+
+For the standard error:
+
+\begin{equation}
+\text{se}(\bar{X}_n) = \sqrt{\text{Var}(\bar{X}_n)} = \sqrt{\text{Var}(\bar{X}_n - \mu)} \approx \sqrt{\text{Var}(\bar{X}^*_n - \bar{x}_n)} \approx \text{sd}(\delta^*)
+\end{equation}
+
+The same empirical distribution gives a confidence interval. The interval for $\delta = \bar{x}_n - \mu$ is $(q_{\alpha/2}, q_{1-\alpha/2})$, the corresponding quantiles of the empirical distribution of $\delta^*$. Reading $q_{\alpha/2} \leq \delta = \bar{x}_n - \mu \leq q_{1-\alpha/2}$ as a statement about $\mu$ and solving for it, we obtain the confidence interval for $\mu$ as $(\bar{x}_n - q_{1-\alpha/2}, \bar{x}_n - q_{\alpha/2})$.
+
+In practice, the \texttt{boot.ci} function in R implements several methods for these intervals:
+
+\begin{itemize}
+\item \texttt{type='basic'}: $(\bar{x}_n - q_{1-\alpha/2}, \bar{x}_n - q_{\alpha/2})$ with quantiles from the distribution of $\delta^*$
+\item \texttt{type='perc'}: $(q_{\alpha/2}, q_{1-\alpha/2})$ with quantiles from the distribution of $\bar{x}^*_n$ (without shift)
+\item \texttt{type='norm'}: $(\bar{x}_n - q_{1-\alpha/2}, \bar{x}_n - q_{\alpha/2})$ with quantiles from $N(\text{mean}(\delta^*), \text{var}(\delta^*))$
+\item \texttt{type='stud'}: $(\bar{x}_n - q_{1-\alpha/2}\frac{s_n}{\sqrt{n}}, \bar{x}_n - q_{\alpha/2}\frac{s_n}{\sqrt{n}})$ with quantiles from the distribution of $t^*$
+\item \texttt{type='bca'}: bias (and skewness) correction and acceleration
+\end{itemize}
+
+\subsection{Applications of Bootstrap}
+
+The bootstrap approach applies to any estimator, not only the mean. Two examples make this concrete. In the German Tank problem, the estimator is
+
+\begin{equation}
+T_2 = \frac{n+1}{n}M_n - 1 \quad \text{with} \quad E[T_2] = N
+\end{equation}
+
+where $M_n$ is the maximum serial number observed and $N$ is the total number of tanks. For linear regression coefficients, assuming $U_i \sim N(0, \sigma^2)$, the 95\% confidence intervals are
+
+\begin{equation}
+\hat{\beta} \pm t_{n-2,0.025}\text{se}(\hat{\beta}) \quad \text{and} \quad \hat{\alpha} \pm t_{n-2,0.025}\text{se}(\hat{\alpha})
+\end{equation}
+
+The same principle also estimates the probability of a large error. We approximate $P_F(|\bar{X}_n - \mu| > 1)$ by $P_{\hat{F}}(|\bar{X}^*_n - \bar{x}_n| > 1)$, computed as the fraction of $\delta^* = \bar{x}^*_n - \bar{x}_n$ for which $|\delta^*| > 1$.
+
+\subsection{Practical Considerations}
+
+There are $\binom{2n-1}{n-1}$ distinct bootstrap samples, but we don't need to generate all of them: in practice at least 1000 samples suffice. A related resampling scheme is the jackknife.
+Jackknife resampling uses subsamples of the form $x_1, \ldots, x_{i-1}, x_{i+1}, \ldots, x_n$, for $i = 1, \ldots, n$, leaving one observation out each time.
+
+The bootstrap has limits. The approximation works well when small perturbations to the data-generating process produce small perturbations of the parameter to estimate ($\theta$). Extreme values break this: percentiles, the maximum, and similar quantities are unstable under resampling.
+
+\subsection{Resampling Methods for Classifier Performance Estimation}
+
+For a classifier (decision rule) $y^+_\theta(w)$ or score function $s_\theta(w)$, we define a loss function, e.g., the 0-1 loss $\ell_\theta(c,w) = \mathbb{1}_{y^+_\theta(w)\neq c}$.
+
+\begin{definition}
+The risk (or Expected Prediction Error EPE) with respect to a loss function $\ell_\theta$ is:
+\begin{equation}
+R(\theta_{TRUE}, \theta) = E_{(W,C)\sim f_{\theta_{TRUE}}}[\ell_\theta(C, W)]
+\end{equation}
+\end{definition}
+
+\paragraph{Holdout method.} The holdout method splits the dataset into a training set and a test set. We build the classifier $y^+_\theta()$ on the training set and estimate the risk as the empirical risk on the test set $(w_1, c_1), \ldots, (w_n, c_n)$:
+
+\begin{equation}
+\hat{r} = \frac{1}{n}\sum_{i=1}^n \ell_\theta(c_i, w_i) \quad \text{with standard error} \quad \text{se} = \sqrt{\frac{\hat{r}(1-\hat{r})}{n}}
+\end{equation}
+
+Its drawback is variability: a different train/test split gives a different empirical risk estimate.
+
+\paragraph{Random sampling.} Random sampling repeats the holdout method $k$ times and averages the empirical risks:
+
+\begin{equation}
+\hat{r} = \frac{1}{k}\sum_{j=1}^k \hat{r}^j \quad \text{with} \quad \hat{r}^j = \frac{1}{n_j}\sum_{i=1}^{n_j} \ell_\theta(c^j_i, w^j_i)
+\end{equation}
+
+The standard error is sometimes calculated as:
+\begin{equation}
+\text{se} = \sqrt{\frac{1}{k(k-1)}\sum_{j=1}^k(\hat{r}^j - \hat{r})^2}
+\end{equation}
+
+However, even this is incorrect since the test sets (and thus $\hat{r}^j$'s) are not independent.
+
+\paragraph{$k$-fold cross-validation.} Here we average the empirical risks over $k$ folds:
+
+\begin{equation}
+\hat{r} = \frac{1}{k}\sum_{j=1}^k \hat{r}^j \quad \text{with} \quad \hat{r}^j = \frac{1}{n/k}\sum_{i=1}^{n/k} \ell_\theta(c^j_i, w^j_i)
+\end{equation}
+
+If the classifier is stable over the folds, we can use:
+
+\begin{equation}
+\text{se} = \sqrt{\frac{\hat{r}(1-\hat{r})}{n}}
+\end{equation}
+
+This estimates risk as the holdout method does but uses every data instance, which reduces variability. R/caret implements this approach. Setting $k = n$ gives leave-one-out cross-validation (LOOCV).
+
+\paragraph{Bootstrap method for classifier evaluation.} We now take the training set to be a bootstrap sample $x^*_1, \ldots, x^*_n$, and the test set to be everything left out, $\{x_1, \ldots, x_n\} \setminus \{x^*_1, \ldots, x^*_n\}$. The .632 bootstrap algorithm averages, over $k$ bootstrap runs,
+
+\begin{equation}
+\hat{r} = \frac{1}{k}\sum_j (0.632 \cdot \hat{r}^j + 0.368 \cdot \hat{r}_{tr})
+\end{equation}
+
+where $\hat{r}^j$ is the empirical risk on the $j$-th bootstrap run, and $\hat{r}_{tr}$ is the empirical risk on the dataset.
+
+\paragraph{Recommendations.} Research by Kohavi (1995) and Kim (2009) compares these methods on two axes, bias and variance:
+\begin{itemize}
+\item \textbf{Bootstrap}: low variance but extreme bias.
+\item \textbf{$k$-fold cross-validation}: low bias, and variance can be controlled by averaging multiple $k$-fold runs.
+\end{itemize}
+The recommended approach is repeated (stratified) $k$-fold cross-validation with $k \approx 10$. Vanwinckelen (2012), however, warns against the ``repeated'' variant and recommends plain $k$-fold cross-validation.
+
+\subsection{Parametric Bootstrap}
+
+\begin{definition}
+Let $X_1, \ldots, X_n \sim F(\gamma)$ be a random sample with known family $F$ but unknown parameter $\gamma$.
+\end{definition}
+
+From a dataset $x_1, \ldots, x_n$, we can derive an estimate $\hat{\gamma}$ of $\gamma$. From $F(\hat{\gamma})$, we can generate bootstrap samples $x^*_1, \ldots, x^*_n$ as realizations of $X^*_1, \ldots, X^*_n \sim F(\hat{\gamma})$, which is a form of Monte Carlo simulation. For the parametric bootstrap, we use the empirical distribution of $\delta^* = \bar{x}^*_n - \mu_{\hat{\theta}}$ for estimation, rather than $\bar{x}^*_n - \bar{x}_n$ as in the non-parametric bootstrap.
+
+\subsection{Application: Distribution Fitting}
+
+Consider $x_1, \ldots, x_n$ realizations of a random sample $X_1, \ldots, X_n \sim F$. 
+
+To test if the dataset follows an $\text{Exp}(\lambda)$ distribution for some $\lambda$:
+\begin{enumerate}
+\item Estimate $\hat{\lambda} = 1/\bar{x}_n$ (MLE estimation).
+\item Measure the distance between the dataset and the distribution using the Kolmogorov--Smirnov statistic:
+\begin{equation}
+t_{ks} = \sup_{a \in \mathbb{R}} |F_n(a) - F_{\hat{\lambda}}(a)|
+\end{equation}
+\end{enumerate}
+where:
+\begin{itemize}
+\item $F_n(a)$ is the empirical cumulative distribution function of $x_1, \ldots, x_n$
+\item $F_{\hat{\lambda}}(a) = 1 - e^{-\hat{\lambda}a}$ for $a \geq 0$ is the CDF of $\text{Exp}(\hat{\lambda})$
+\end{itemize}
+
+If $F = \text{Exp}(\lambda)$, then both $F_n \approx F$ and $F_{\hat{\lambda}} \approx F$, thus $F_n \approx F_{\hat{\lambda}}$, resulting in a small $t_{ks}$.
+
+If $F \neq \text{Exp}(\lambda)$, then $F_n \approx F \neq \text{Exp}(\lambda) \approx F_{\hat{\lambda}}$, resulting in a large $t_{ks}$.
+
+To determine if an observed $t_{ks}$ value is expected or extreme, we can study the distribution of the bootstrap estimator:
+
+\begin{equation}
+T_{ks} = \sup_{a \in \mathbb{R}} |F^*_n(a) - F_{\hat{\Lambda}^*}(a)|
+\end{equation}
+
+where:
+\begin{itemize}
+\item $X^*_1, \ldots, X^*_n \sim \text{Exp}(\hat{\lambda})$ is a bootstrap sample
+\item $F^*_n(a)$ is the empirical cumulative distribution of the bootstrap sample
+\item $\hat{\Lambda}^* = 1/\bar{X}^*_n$
+\end{itemize}
+
+For example, with a software dataset where $\hat{\lambda} = 0.0015$ and $t_{ks} = 0.17$, if $P(T_{ks} > 0.17) \approx 0$, it's unlikely that $\text{Exp}(\lambda)$ is the right model.

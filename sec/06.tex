@@ -1,0 +1,147 @@
+\section{Recalls on Calculus}
+
+
+\begin{definition}[Cartesian product]
+$\mathbb{R} \times \mathbb{R} = \{(x, y) \mid x, y \in \mathbb{R}\}$
+\end{definition}
+
+\begin{definition}[Function]
+$f: \mathbb{R} \rightarrow \mathbb{R}$ is a subset $f \subseteq \mathbb{R} \times \mathbb{R}$ such that $(x, y_0), (x, y_1) \in f$ implies $y_0 = y_1$
+\end{definition}
+
+\begin{definition}[Domain or Support]
+$\text{dom}(f) = \{x \in \mathbb{R} \mid \exists y \in \mathbb{R}.(x, y) \in f\}$
+\end{definition}
+
+\begin{definition}[Image (range)]
+$\text{im}(f) = \{y \in \mathbb{R} \mid \exists x \in \mathbb{R}.\,(x, y) \in f\}$
+\end{definition}
+
+\begin{definition}[Inverse function]
+$f^{-1} = \{(y, x) \mid (x, y) \in f\}$ (also denoted $f^{\text{inv}}$)
+\end{definition}
+
+The relation $f^{-1}$ is itself a function exactly when $f$ is injective, since only then does each $y$ come from a single $x$. When it is a function, $f^{-1}(y) = x$ holds if and only if $f(x) = y$, so applying one map and then the other returns the input: $f^{-1}(f(x)) = x$ and $f(f^{-1}(y)) = y$.
+
+\subsection{Powers and Logarithms}
+
+\begin{definition}[Logarithm]
+$\log_a(y) = x \iff a^x = y$ for $a > 0,\ a \neq 1,\ y > 0$
+\end{definition}
+\begin{itemize}
+\item $a^{n/m} \stackrel{\text{def}}{=} \sqrt[m]{a^n}$ \hfill \emph{[Rational exponents]}
+
+\item $e^x = 1 + \frac{x}{1!} + \frac{x^2}{2!} + \ldots = \sum_{n\geq0}\frac{x^n}{n!}$ \hfill \emph{[Exponential series]}
+
+\item $a^x = (e^{\log_e(a)})^x = e^{x \cdot \log_e(a)}$ \hfill \emph{[Irrational exponents]}
+\end{itemize}
+
+\subsection{Limits, Gradient and Derivatives}
+
+\begin{definition}[Limit]
+For a function $f()$ and $a \in \mathbb{R} \cup \{-\infty, \infty\}$, $\lim_{x\to a} f(x) = L$ or $f(x) \to L$ as $x \to a$ if $f(x)$ can be made as close to $L$ as desired by making $x$ close enough, but not equal, to $a$.
+\end{definition}
+
+\begin{definition}[Continuity]
+A function $f()$ is called continuous at $c$ if $\lim_{x\to c} f(x) = f(c)$
+\end{definition}
+
+\begin{definition}[Derivative]
+For a general function $f(x)$, the derivative $f'(a)$ is defined as:
+\begin{equation}
+f'(a) = \lim_{\delta\to0} \frac{f(a+\delta)-f(a)}{\delta}
+\end{equation}
+\end{definition}
+
+The derivative $f'(x)$ is also written as $\frac{df}{dx}$.
+\begin{itemize}
+\item $\frac{d}{dx}[k \cdot f(x)] = k \cdot \frac{df}{dx}(x)$ \hfill \emph{[Constant multiple rule]}
+
+\item $\frac{d}{dx}[f(x) + g(x)] = \frac{df}{dx}(x) + \frac{dg}{dx}(x)$ \hfill \emph{[Sum rule]}
+
+\item $\frac{d}{dx}[f(x) \cdot g(x)] = \frac{df}{dx}(x) \cdot g(x) + f(x) \cdot \frac{dg}{dx}(x)$ \hfill \emph{[Product rule]}
+
+\item $\frac{d}{dx}\left[\frac{f(x)}{g(x)}\right] = \frac{\frac{df}{dx}(x) \cdot g(x) - f(x) \cdot \frac{dg}{dx}(x)}{g(x)^2}$ \hfill \emph{[Quotient rule]}
+
+\item $\frac{d}{dx}[f(g(x))] = \frac{df}{dg}(g(x)) \cdot \frac{dg}{dx}(x)$ \hfill \emph{[Chain rule]}
+
+\item $\frac{d}{dx}[f^{-1}(x)] = \frac{1}{\frac{df}{dx}(f^{-1}(x))}$ \hfill \emph{[Inverse rule]}
+\end{itemize}
+
+The sign of the \textbf{derivative} reads off the local behaviour of a function. A positive value $f'(x) > 0$ means $f()$ is increasing at $x$, a negative value $f'(x) < 0$ means it is decreasing, and a zero value $f'(x) = 0$ marks a \emph{stationary point}, where the slope momentarily vanishes.
+
+The \textbf{second derivative} tells apart the kinds of stationary point. Where $f''(x) < 0$ the function is concave and the stationary point is a maximum; where $f''(x) > 0$ it is convex and the point is a minimum. When $f''(x) = 0$ the test is inconclusive: the point may be a maximum, a minimum, or an inflection.
+
+\subsection{Integration}
+
+\begin{definition}[Indefinite Integral]
+The indefinite integral of $f(x)$ is any antiderivative $F(x)$, i.e. a function with $F'(x) = f(x)$:
+\begin{equation}
+\int f(x)\,dx = F(x) + C, \qquad C \in \mathbb{R}.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Definite Integral]
+Definite integral over an interval $[a, b]$:
+\begin{equation}
+\int_{a}^{b} f(x)dx = [F(x)]_{a}^{b} = F(b) - F(a)
+\end{equation}
+\end{definition}
+\begin{itemize}
+\item $\int[k \cdot f(x)]dx = k \cdot \int f(x)dx$ \hfill \emph{[Constant multiple rule]}
+
+\item $\int[f(x) + g(x)]dx = \int f(x)dx + \int g(x)dx$ \hfill \emph{[Sum rule]}
+
+\item $\int f(x) \cdot g'(x)dx = f(x) \cdot g(x) - \int f'(x) \cdot g(x)dx$ \hfill \emph{[Integration by parts]}
+
+\item $\int f(y)dy = \int f(g(x))g'(x)dx \quad \text{for } y=g(x)$ \hfill \emph{[Change of variable rule]}
+\end{itemize}
+
+\subsection{Functions of Two or More Variables}
+
+\begin{definition}[Schwarz's theorem]
+\begin{equation}
+\frac{d}{dx}\frac{d}{dy} f(x, y) = \frac{d}{dy}\frac{d}{dx} f(x, y)
+\end{equation}
+\end{definition}
+
+\begin{definition}[Leibniz integral rule]
+\begin{equation}
+\frac{d}{dx}\int_{a}^{b} f(x, y)dy = \int_{a}^{b} \frac{d}{dx} f(x, y)dy
+\end{equation}
+\end{definition}
+
+\begin{definition}[Gradient]
+\begin{equation}
+\nabla f(x, y) = \begin{pmatrix} \frac{d}{dx} f(x, y) \\ \frac{d}{dy} f(x, y) \end{pmatrix}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Hessian matrix]
+\begin{equation}
+H_2(x, y) = \begin{pmatrix} 
+\frac{d}{dx}\frac{d}{dx} f(x, y) & \frac{d}{dx}\frac{d}{dy} f(x, y) \\
+\frac{d}{dy}\frac{d}{dx} f(x, y) & \frac{d}{dy}\frac{d}{dy} f(x, y)
+\end{pmatrix}
+\end{equation}
+\end{definition}
+
+\subsection{Feynman's Trick}
+
+Feynman's trick evaluates an awkward integral by differentiating a simpler one under the integral sign, so a family of integrals falls out of a single closed form. Start from the parameter integral $F(t)$, whose value is known, and differentiate both sides in $t$:
+\begin{equation}
+F(t) = \int_{0}^{\infty} e^{-tx} dx = \frac{1}{t}
+\quad \iff \quad
+\frac{d}{dt} F(t) = -\int_{0}^{\infty} xe^{-tx} dx = -\frac{1}{t^2}
+\end{equation}
+
+Each further derivative in $t$ pulls down another factor of $x$ on the left and steepens the power of $t$ on the right, so after $n-1$ steps:
+\begin{equation}
+\int_{0}^{\infty} x^{n-1}e^{-tx} dx = \frac{(n-1)!}{t^n}
+\end{equation}
+
+Setting $t = 1$ collapses the right-hand side to $(n-1)!$, and the resulting integral is precisely the Gamma function, which extends the factorial beyond the integers.
+
+\begin{definition}[Gamma function]
+$\Gamma(n) = \int_{0}^{\infty} x^{n-1}e^{-x} dx = (n-1)!$
+\end{definition}

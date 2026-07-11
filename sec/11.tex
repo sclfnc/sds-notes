@@ -1,0 +1,234 @@
+\section{Distances between distributions}
+
+\begin{definition}[Distance and metric]
+
+A \textbf{distance} over a set $A$ is a function $d: A \times A \rightarrow \mathbb{R}$ that satisfies the following properties:
+\begin{itemize}
+\item $d(x, y) \geq 0$ \hfill \emph{[non-negativity]}
+\item $d(x, y) = 0$ if and only if $x = y$ \hfill \emph{[identity of indiscernibles]}
+\item $d(x, y) = d(y, x)$ \hfill \emph{[symmetry]}
+\end{itemize}
+
+Moreover, $d$ is called a \textbf{metric} if it additionally satisfies:
+\begin{itemize}
+\item $d(x, z) \leq d(x, y) + d(y, z)$ \emph{[triangle inequality]}
+\end{itemize}
+\end{definition}
+\begin{example}[metrics over $A = \mathbb{R}^n$]
+
+\begin{itemize}
+    \item Manhattan or $L_1$ distance: $d_1(x, y) = \|x - y\|_1 = \sum_{i=1}^n |x_i - y_i|$
+    \item Euclidean or $L_2$ distance: $d_2(x, y) = \|x - y\|_2 = \sqrt{\sum_{i=1}^n (x_i - y_i)^2}$
+    \item Chebyshev or $L_\infty$ distance; $d_\infty(x, y) = \|x - y\|_\infty = \max_{i=1}^n |x_i - y_i|$
+\end{itemize}    
+\end{example}
+
+Distribution distances serve numerous purposes in data science:
+\begin{itemize}
+    \item \textbf{Machine Learning Model Application}
+\begin{itemize}
+\item Measuring how far the test data distribution is from the training data distribution (relevant for transfer learning)
+\item Detecting if data changes over time, making models inadequate (dataset shift)
+\end{itemize}
+\item \textbf{Algorithm Performance}
+\begin{itemize}
+\item Determining the best split in a decision tree to distinguish class distributions
+\item Evaluating if models effectively separate positive and negative instances
+\item Assessing if clustering algorithms separate groups with different distributions
+\end{itemize}
+\item \textbf{Data Preprocessing}
+\begin{itemize}
+\item Determining if two features convey the same information
+\item Evaluating if a feature can be predictive to the class feature
+\end{itemize}
+
+\end{itemize}
+
+\subsection{Total Variation and Kolmogorov--Smirnov Distances}
+
+\begin{definition}[Total variation (TV)]
+Given $X,Y$ random variables, the \textbf{TV} distance for discrete and continuous cases is defined as:
+\begin{align}
+d_{TV}(X, Y) &= \frac{1}{2}\sum_i |p_X(a_i) - p_Y(a_i)| && [Discrete~case]
+\\
+d_{TV}(X, Y) &= \frac{1}{2}\int |f_X(x) - f_Y(x)|dx && [Continuous ~case]
+\end{align}
+
+The TV distance is a metric with $d_{TV}(X, Y) \in [0, 1]$.
+\end{definition}
+
+\begin{definition}[Kolmogorov--Smirnov (KS) distance]
+
+The \textbf{KS distance} is defined as:
+\begin{equation}
+d_{KS}(X, Y) = \sup_x |F_X(x) - F_Y(x)|\qquad d_{KS} \in [0,1]
+\end{equation}
+\end{definition}
+\emph{Note:} neither $d_{TV}$ nor $d_{KS}$ has a closed form in general, though $d_{KS}$ can be estimated from samples of the distributions.
+
+\subsection{Entropy}
+
+\begin{definition}[Shannon's information entropy]
+Average level of \emph{information} (or \emph{surprise}, \emph{uncertainty}, \emph{unpredictability}) inherent to a random variable's possible outcomes. It is inversely proportional to probability ($\frac{1}{p(a_i)}$): highly likely events carry less new information, while unlikely events carry more. The \textbf{information content} $ic()$ of two independent events should sum up, such that:
+\begin{itemize}
+\item $ic(p(A \cap B)) = ic(p(A)) + ic(p(B)) = ic(p(A)p(B))$
+\item $ic(p(\Omega)) = ic(1) = 0$
+\item $ic(p(A)) \geq 0$
+\end{itemize}
+
+\begin{equation}
+H(X) = E[-\log p(X)] = 
+\begin{cases}
+-\sum_i p(a_i) \log p(a_i) & \text{Discrete case}
+\\
+-\int_{-\infty}^{\infty} f(x) \log f(x)dx & \text{Continuous case}
+\end{cases}
+\end{equation}
+For discrete $X$, $H(X) \geq 0$ since $-\log p(X) = \log \frac{1}{p(X)} \geq 0$, with zero reached when $p(a_1) = 1$ and $p(a_i) = 0$ for $i \neq 1$. For $X \sim Ber(0.5)$: $H(X) = -2 \cdot \frac{1}{2} \log \frac{1}{2} = 1$ (the unit of entropy is called a bit).
+\end{definition}
+
+\begin{corollary}
+As a corollary of Jensen's inequality, for a concave function $g$ (where $g''(x) \leq 0$): $g(E[X]) \geq E[g(X)]$. Since $\log(x)$ is concave ($\log''(x) = -\frac{1}{x^2} \leq 0$), for a discrete $X$ with finite domain of $n$ elements:
+
+\begin{equation}
+H(X) = E[\log \frac{1}{p(X)}] \leq \log E[\frac{1}{p(X)}]
+\xRightarrow{\text{change of variable}}
+E[\frac{1}{p(X)}] = \sum_i p(a_i)\frac{1}{p(a_i)} = n
+\end{equation}
+
+Therefore, the maximum entropy is:
+\begin{equation}
+H(X) \leq \log n
+\end{equation}
+\end{corollary}
+\begin{example}[Entropy of Bernoulli distribution]
+
+For $X \sim Ber(p)$:
+\begin{equation}
+H(X) = -p \log p - (1-p) \log (1-p)
+\end{equation}
+As a function of $p$, this is the \textbf{binary entropy function}. Maximum entropy (uncertainty) occurs for equiprobable events $p = \frac{1}{2}$.
+\end{example}
+
+\begin{definition}[Cross entropy]
+
+For discrete random variables $X$ and $Y$ with probability mass functions $p_X$ and $p_Y$, the \textbf{cross entropy} of $X$ with respect to $Y$ is:
+\begin{align}
+H(X; Y) &= E_X[-\log p(Y)] = -\sum_i p_X(a_i) \log p_Y(a_i)
+\\
+p_X(a_i) \log p_Y(a_i) &= 
+\begin{cases} 
+0 & \text{if } p_X(a_i) = 0 \\
+-\infty & \text{if } p_X(a_i) > 0 \land p_Y(a_i) = 0
+\end{cases}
+\end{align}
+
+\end{definition}
+Cross entropy represents the \emph{information} or \emph{uncertainty} or \emph{loss} when using $Y$ to encode $X$. The closer $p_X$ and $p_Y$ are, the lower $H(X; Y)$ will be, and it reaches its lower bound when $Y = X$, where $H(X; Y) = H(X)$.
+\subsubsection{Kullback--Leibler Divergence}
+
+\begin{definition}[Kullback--Leibler (KL) divergence]
+
+For discrete random variables $X$ and $Y$ with probability mass functions $p_X$ and $p_Y$, the Kullback--Leibler divergence is:
+\begin{equation}
+D_{KL}(X \parallel Y) = \sum_i p_X(a_i) \log \frac{p_X(a_i)}{p_Y(a_i)} = H(X; Y) - H(X)
+\end{equation}
+\end{definition}
+
+KL divergence measures how the distribution of $Y$ (model) can reconstruct the distribution of $X$ (data). It is also called relative entropy or information gain of $X$ with respect to $Y$. \textbf{Properties of KL divergence:}
+\begin{itemize}
+\item $D_{KL}(X \parallel Y) \geq 0$ (Gibbs' inequality)
+\item $D_{KL}(X \parallel Y) = 0$ if and only if $F_X = F_Y$
+\item $D_{KL}(X \parallel Y) \neq D_{KL}(Y \parallel X)$ (not a distance!)
+\end{itemize}
+
+For continuous random variables:
+\begin{equation}
+D_{KL}(X \parallel Y) = \int_{-\infty}^{\infty} f_X(x) \log \frac{f_X(x)}{f_Y(x)} dx
+\end{equation}
+
+\begin{definition}[Joint Entropy]
+
+For discrete random variables $X$ and $Y$ with probability mass functions $p_X$ and $p_Y$ and joint probability mass function $p_{XY}$:
+
+\begin{equation}
+H((X, Y)) = -\sum_{i,j} p_{XY}(a_i, a_j) \log p_{XY}(a_i, a_j)
+\end{equation}
+
+If $X$ and $Y$ are independent ($X \perp\!\!\!\perp Y$), then:
+\begin{equation}
+\begin{aligned}
+H((X, Y)) &= -\sum_{i,j} p_X(a_i)p_Y(a_j)(\log p_X(a_i) + \log p_Y(a_j)) \\
+&= -(\sum_i p_X(a_i))(\sum_j p_Y(a_j) \log p_Y(a_j)) - (\sum_j p_Y(a_j))(\sum_i p_X(a_i) \log p_X(a_i)) \\
+&= H(X) + H(Y)
+\end{aligned}
+\end{equation}
+\end{definition}
+
+
+\begin{definition}[Mutual Information]
+
+For discrete random variables $X$ and $Y$ with probability mass functions $p_X$ and $p_Y$ and joint probability mass function $p_{XY}$, the \textbf{mutual information} is:
+\begin{equation}
+I(X, Y) = D_{KL}(p_{XY} \parallel p_X p_Y) = \sum_{i,j} p_{XY}(a_i, a_j) \log \frac{p_{XY}(a_i, a_j)}{p_X(a_i)p_Y(a_j)} = H(X) + H(Y) - H((X, Y))
+\end{equation}
+
+For continuous random variables:
+\begin{equation}
+I(X, Y) = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty} f_{XY}(x, y) \log \frac{f_{XY}(x, y)}{f_X(x)f_Y(y)} dxdy
+\end{equation}
+
+Mutual information measures how dependent two distributions are. It measures how well the product of marginals can reconstruct the joint distribution. \textbf{Properties:}
+\begin{itemize}
+\item $I(X, Y) = I(Y, X)$, and $I(X, Y) \geq 0$
+\item $I(X, Y) = 0$ if and only if $X \perp\!\!\!\perp Y$
+\item Normalized mutual information: $NMI = \frac{I(X, Y)}{\min\{H(X), H(Y)\}} \in [0, 1]$
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Data processing inequality]
+Let $X$ be unknown, and assume we observe a noisy version $Y$ of it. Let $Z = f(Y)$ be a data processing to improve the ``quality'' of $Y$. $Z$ does not increase the information about $X$:
+\begin{equation}
+I(X, Y) \geq I(X, Z)
+\end{equation}
+
+If $I(X, Y) = I(X, Z)$ and $Z$ is a summary of $Y$, we call it a sufficient statistic.
+\end{definition}
+
+\begin{example}[Sufficient statistics]
+
+Let $X \sim Ber(\theta)$, and let $Y = (Y_1, \ldots, Y_n) \sim Ber(\theta)^n$ model $n$ i.i.d. observations. Then $Z = \sum_{i=1}^n Y_i \sim Binom(n, \theta)$ is a sufficient statistic for $\theta$.
+
+Proof (sketch): the joint likelihood factorizes so that it depends on the data only through $Z = \sum_i y_i$ (Fisher--Neyman criterion):
+\begin{equation}
+p(Y_1 = y_1, \ldots, Y_n = y_n) = \prod_i \theta^{y_i} (1-\theta)^{(1-y_i)} = \theta^{\sum_i y_i} (1-\theta)^{n-\sum_i y_i}.
+\end{equation}
+Since this depends on $(y_1, \ldots, y_n)$ only through $\sum_i y_i$, the statistic $Z = \sum_i Y_i$ is sufficient for $\theta$.
+\end{example}
+
+\subsection{Earth Mover's Distance / Wasserstein Metric}
+
+\begin{definition}[Earth Mover's Distance (EMD)]
+
+\textbf{EMD} represents the minimum cost to transform one distribution to another. Cost is calculated as the amount of mass to move multiplied by the distance to move it. For discrete random variables $X$ and $Y$:
+\begin{equation}
+EMD(X, Y) = \frac{\sum_{i,j} F_{i,j} \cdot |a_i - a_j|}{\sum_{i,j} F_{i,j}}
+\end{equation}
+where $F$ is the flow which minimizes the numerator (total cost) subject to some constraints.
+\end{definition}
+
+For univariate $X$ and $Y$ the transportation problem has a closed-form solution through the monotone (quantile) coupling:
+\begin{equation}
+EMD(X, Y) = \int_0^1 |F_X^{-1}(p) - F_Y^{-1}(p)| \, dp
+\end{equation}
+For a genuinely multivariate distribution on $\mathbb{R}^d$, no quantile form exists and the EMD is defined as the coupling infimum $EMD(X, Y) = \inf_{\pi \in \Pi(X, Y)} \mathbb{E}_{(x, y) \sim \pi}\|x - y\|$, the minimum expected transport cost over all joint distributions $\pi$ with the given marginals.
+
+\begin{example}[EMD for univariate distributions]
+
+For univariate $X$ and $Y$, the quantile form simplifies to:
+\begin{itemize}
+    \item For discrete variables: $EMD(X, Y) = \sum_i |F_X(a_i) - F_Y(a_i)|$
+    \item For continuous variables: $EMD(X, Y) = \int_{-\infty}^{\infty} |F_X(x) - F_Y(x)| dx$
+    \item For empirical distributions from ordered samples $x_1, \ldots, x_n$ and $y_1, \ldots, y_n$: $EMD(X, Y) = \frac{1}{n} \sum_i |x_i - y_i|$
+\end{itemize}
+\end{example}

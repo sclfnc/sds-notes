@@ -1,0 +1,212 @@
+\section{Seminar: Causal Models and the Do-Calculus}
+
+\subsection{Reichenbach Common Cause Principle}
+
+The Reichenbach common cause principle connects statistical dependence to causal structure. Let $X$ and $Y$ be two variables that are statistically dependent. Then at least one of three things must hold: either $X$ indirectly causes $Y$, or $Y$ indirectly causes $X$, or there is a (possibly unobserved) common cause $Z$ that indirectly causes both. A dependence in the data never floats free; something in the causal picture produces it.
+
+\subsection{Correlation Does Not Imply Causation}
+
+A worn example makes the point. \textbf{Sleeping with shoes on} is strongly correlated with waking up with a headache, yet neither habit causes the other. The common cause is \textbf{drinking the night before}, which makes a person both keep the shoes on and wake up in pain. Shoe-sleepers differ from non-shoe-sleepers in a systematic way, and that difference is exactly what we call \textbf{confounding}.
+
+The lesson generalizes: the total association we read off the data, correlation for instance, is a mixture of a \textbf{causal association} and a \textbf{confounding association}. Untangling the two is the whole task of causal inference.
+
+\subsection{Ingredients of a Statistical Theory of Causality}
+
+A complete statistical theory of causality has to supply four things at once: a working definition of causation, a method for building causal models, a method for linking those models to features of the observed data, and a method for reasoning jointly over model and data. The frameworks that follow each fill in these ingredients differently.
+
+\subsection{Randomized Experiments}
+
+Randomized experiments produce \textbf{interventional data}. To answer a question such as ``which kind of post works better?'' we randomly assign different treatments (Post 1, Post 2, \dots, Post $n$) to subjects, so that the assignment carries no information about the subjects themselves. That randomization is what lets a raw comparison of outcomes read as a causal effect.
+
+The approach has two hard limits. It cannot use historical data, since the treatment was not assigned by us, and it cannot be applied to many situations of interest: long-term effects, selected demographics, or content virality all resist a clean randomized trial. When a randomized experiment is not feasible, we fall back on \textbf{associational data} from historical sources. There, some individual decided where each post went, and that decision opens the door to confounding.
+
+\subsection{Causal Model Frameworks}
+
+Two complementary frameworks dominate causal modeling, each with its own strength:
+
+\begin{itemize}
+\item \textbf{Potential Outcomes (PO)}: suited to estimating individual-level causal effects.
+\item \textbf{Structural Causal Model (SCM)}: suited to complex models with many variables.
+\end{itemize}
+
+Neither is new. Both have antecedents in the econometric literature, in Haavelmo's demand and supply models (1944) and in Wright's path analysis (1934).
+
+\subsection{Potential Outcomes Framework}
+
+The potential outcomes framework asks about the effect of a treatment on some outcome. Picture a single individual who can either ``take a pill'' or ``not take a pill'': the causal effect is the difference the pill makes for that person. To state this precisely we fix a small vocabulary. Write $T$ for the observed treatment and $Y$ for the observed outcome, and let the subscript $i$ pick out a specific individual. The two \textbf{potential outcomes} for that individual are $Y_i(1)$, the outcome under treatment, and $Y_i(0)$, the outcome under no treatment.
+
+Interventions are written with the $do(\cdot)$ operator, which forces the treatment to a value rather than merely observing it:
+\begin{align}
+Y_i|do(T = 1) &= Y_i(1)\\
+Y_i|do(T = 0) &= Y_i(0)
+\end{align}
+
+A few more terms round out the setup. A \textbf{unit} is a single individual, a \textbf{population} is a collection of units, and \textbf{covariates}, denoted $Z$, are the extra characteristics of an individual (age, gender, weight, and so on).
+
+With this in place, the \textbf{Individual Treatment Effect} for the $i$-th unit is the difference between its two potential outcomes:
+\begin{equation}
+\text{ITE}_i = Y_i(1) - Y_i(0)
+\end{equation}
+
+\subsection{The Fundamental Problem of Causal Inference}
+
+The ITE hides a catch that no amount of data removes. For any single individual we can observe the outcome under treatment or the outcome under no treatment, never both, because the person either took the pill or did not. So the causal effect $Y_i(1) - Y_i(0)$ is never directly observable. The potential outcome we do not see is a \textbf{counterfactual}: it runs counter to fact, to what actually happened. This is why the Individual Treatment Effect stays out of reach.
+
+\subsubsection{Average Treatment Effect (ATE)}
+
+If individual effects are unobservable, an average over them is not. The \textbf{Average Treatment Effect} takes the expectation of the ITE across the population:
+\begin{equation}
+\text{ATE} = E[Y_i(1) - Y_i(0)] = E[Y(1) - Y(0)]
+\end{equation}
+
+where the expectation is taken over individuals $i$.
+
+\subsubsection{Missing Data Problem}
+
+The fundamental problem of causal inference can be viewed as a \textbf{missing data problem}. Consider the following example:
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$i$ & $T$ & $Y$ & $Y(1)$ & $Y(0)$ & $Y(1) - Y(0)$ \\
+\midrule
+1 & 0 & 0 & ? & 0 & ? \\
+2 & 1 & 1 & 1 & ? & ? \\
+3 & 1 & 0 & 0 & ? & ? \\
+4 & 0 & 0 & ? & 0 & ? \\
+5 & 0 & 1 & ? & 1 & ? \\
+6 & 1 & 1 & 1 & ? & ? \\
+\bottomrule
+\end{tabular}
+\caption{Illustration of the missing data problem in causal inference.}
+\label{tab:missing-data-causal}
+\end{table}
+
+The question marks mark the values we cannot observe. What we can compute is the associational comparison:
+\begin{equation}
+E[Y_i(1) - Y_i(0)] = E[Y(1)] - E[Y(0)] = E[Y|T=1] - E[Y|T=0]
+\end{equation}
+
+Reading the example data off the table gives
+\begin{align}
+E[Y|T=1] &= \frac{2}{3}\\
+E[Y|T=0] &= \frac{1}{3}\\
+E[Y|T=1] - E[Y|T=0] &= \frac{1}{3}
+\end{align}
+
+The equality above, however, holds only when treatment and outcome are not confounded. In general $E[Y_i(1) - Y_i(0)] \neq E[Y|T=1] - E[Y|T=0]$, and the gap between the two is precisely the \textbf{confounding} association. That is the whole warning restated as an inequality: \textbf{causation is not simply association}.
+
+\subsection{Assumptions for Causal Inference}
+
+Recovering a causal effect from associational data is only possible under a handful of assumptions. They are what let the equality between the causal contrast and the observed contrast go through.
+
+\subsubsection{Ignorability (Unconfoundedness)}
+
+Ignorability, also called unconfoundedness, is the assumption that
+\begin{equation}
+(Y(1), Y(0)) \perp T \mid X
+\end{equation}
+
+that is, conditional on the covariates $X$, the potential outcomes are independent of treatment assignment. Once we hold $X$ fixed, no non-causal association between $T$ and $Y$ survives, and the causal contrast collapses onto the observed one:
+\begin{equation}
+E[Y_i(1)] - E[Y_i(0)] = E[Y(1)|T=1] - E[Y(0)|T=0] = E[Y|T=1] - E[Y|T=0]
+\end{equation}
+
+The catch is that ignorability is untestable and, in observational data, usually unrealistic. It holds by design in a randomized experiment, where treatment is assigned independently of everything. In observational data it can fail silently: some confounder outside $X$ was never measured, and its influence leaks into the estimate.
+
+\subsubsection{Positivity}
+
+Positivity requires every covariate profile in the population to have a genuine chance of either treatment. Formally, for all values $x$ of $X$ present in the population of interest (those $x$ with $P(X = x) > 0$),
+\begin{equation}
+0 < P(T = 1 \mid X = x) < 1
+\end{equation}
+
+so that every subgroup, whatever its covariate values, could in principle have received any treatment value. The assumption can hold to different degrees. A \textbf{severe positivity violation} means no overlap between the treatment groups: some subgroup is always treated or never treated. Complete overlap between the groups is the \textbf{no positivity violation} case, where every subgroup contains both treated and untreated units.
+
+\subsubsection{No Interference}
+
+No interference says that one unit's outcome does not depend on any other unit's treatment. The outcome $Y_i$ of unit $i$ is unaffected by every $T_j$ with $j \neq i$:
+\begin{equation}
+Y_i(t_1, t_2, \ldots, t_{i-1}, t_{i+1}, \ldots, t_{n-1}, t_n) = Y_i(t_i)
+\end{equation}
+
+In a study of happiness, for instance, whether my friends get dogs should leave my own happiness outcome untouched.
+
+\subsubsection{Consistency}
+
+Consistency ties the observed outcome to the potential outcomes: if the treatment actually received is $T = t$, then the observed $Y$ equals the potential outcome under $t$,
+\begin{equation}
+T = t \Rightarrow Y = Y(t)
+\end{equation}
+
+Consistency and no interference together make up \textbf{SUTVA}, the Stable Unit Treatment Value Assumption: a unit's potential outcomes depend only on its own treatment, not on the treatments handed to anyone else.
+
+\subsection{Application Example: Propensity Score Matching}
+
+Propensity Score Matching (PSM) puts these assumptions to work. It pairs $T=0$ and $T=1$ observations by their estimated probability of being treated, the propensity score, so that matched units are comparable on their covariates. The scores themselves are typically estimated with a machine learning model. Matching on them approximates the balance a randomized experiment would have produced by design.
+
+\subsection{Potential Outcomes: Limitations and Recap}
+
+The potential outcomes framework buys its rigor at a price. Applying it well demands specialized expertise, and an expert in the field really should check that every assumption holds. It works without causal diagrams, which keeps it lean but also removes a visual aid for reasoning, and in practice it is used mostly for the average effect of a binary treatment. Against these limits stand two clear strengths: the framework has a track record of convincing empirical applications, and it gives an unambiguous definition of individual-level causal effects.
+
+\subsection{Structural Causal Models}
+
+A Structural Causal Model (SCM) is built from three pieces: a set of \textbf{endogenous variables} $V$, whose values the model explains; a set of \textbf{exogenous variables} $U$, the outside sources of noise; and a set of \textbf{functions} $F$ that fix each variable in $V$ from the variables in $U$. Every SCM comes with a graphical model in which each node is a variable of $V$ and each edge is one of the functions $f$, so the diagram reads the causal structure straight off the equations.
+
+\subsubsection{Graph Terminology}
+
+Three basic graph types recur. A \textbf{directed graph} has edges with a direction; an \textbf{undirected graph} has edges without one; a \textbf{directed acyclic graph (DAG)} is a directed graph with no cycles, the structure causal models rely on.
+
+The nodes of a DAG stand in the usual family relationships:
+\begin{itemize}
+\item \textbf{Parent}: A node with a directed edge to another node
+\item \textbf{Child}: A node receiving a directed edge from another node
+\item \textbf{Ancestor}: A node that can reach another through a directed path
+\item \textbf{Descendant}: A node reachable from another through a directed path
+\item \textbf{Adjacent}: Nodes directly connected by an edge
+\item \textbf{Path}: A sequence of nodes connected by edges
+\end{itemize}
+
+\subsubsection{SCM Example}
+
+A small example makes the pieces concrete. Take a DAG with three variables $X = \{X_1, X_2, X_3\}$ and the structural equations
+\begin{align}
+X_1 &:= \text{Uniform}(0, 1)\\
+X_2 &:= \sin(X_1) + \text{Normal}(0, 1)\\
+X_3 &:= 2 \cdot X_1 + \text{Normal}(0, 1)
+\end{align}
+
+Here $X_1$ is drawn from noise alone, while $X_2$ and $X_3$ each read off $X_1$ and add their own independent normal term.
+
+\subsubsection{Common Causal Structures}
+
+Almost every DAG is assembled from three elementary three-node motifs, and each one behaves differently when we condition on the middle variable:
+
+\begin{itemize}
+\item \textbf{Chain}: $X_1 \rightarrow X_2 \rightarrow X_3$, where $X_1$ influences $X_3$ only through $X_2$.
+\item \textbf{Confounder}: $X_1 \leftarrow X_2 \rightarrow X_3$, where a common cause $X_2$ makes $X_1$ and $X_3$ dependent without either causing the other.
+\item \textbf{Collider}: $X_1 \rightarrow X_2 \leftarrow X_3$, where $X_2$ is a common effect of two otherwise independent causes.
+\end{itemize}
+
+\subsection{Levels of Investigation}
+
+Two distinct problems sit on top of an SCM. \textbf{Causal discovery} starts from a set of variables and tries to recover the causal relationships among them from observational data, that is, to find the graph. \textbf{Causal inference} takes the causal model as given and asks how manipulating one variable would affect the others. Discovery builds the model; inference reasons with it.
+
+\subsection{Causal Discovery Methods}
+
+Three families of methods attack the discovery problem. \textbf{Constraint-based} methods run conditional independence tests and read the structure off the pattern of dependencies, typically recovering a Markov equivalence class and its V-structures rather than a single graph. \textbf{Score-based} methods instead optimize a scoring function, searching for the structure that best fits the data. \textbf{Functional causal models} lean on stronger assumptions about the form of the equations, and in exchange they can pin down the true DAG uniquely; this family includes linear non-Gaussian models, additive noise models, and post-nonlinear models.
+
+\subsection{Interventions and the Do-Operator}
+
+An intervention forces a variable to a value from outside the model. The notation $do(\text{Sprinkler} := \text{ON})$ means we set Sprinkler to ON by hand, which cuts it off from whatever normally causes it. Graphically this has a clean picture: the intervention deletes every incoming edge to the intervened variable, since its usual causes no longer decide its value. What is left is the graph in which that node has become a root.
+
+\subsection{Back-door Criterion}
+
+The back-door criterion tells us which variables to condition on so that an observational estimate matches the interventional one. A set $Z$ satisfies the criterion relative to an ordered pair $(X_i, X_j)$ in a DAG $G$ when two conditions hold together: no node in $Z$ is a descendant of $X_i$, and $Z$ blocks every path between $X_i$ and $X_j$ that carries an arrow into $X_i$. The first condition keeps us from conditioning on effects of the treatment; the second is what closes the spurious routes.
+
+Those spurious routes are the back-door paths. Consider $X_1 \leftarrow X_2 \rightarrow X_3$: this path is not causal, yet it makes $X_1$ and $X_3$ correlate, because both move with fluctuations in the common cause $X_2$. Once every open back-door path is closed, the causal effect is identified, and the interventional distribution reduces to a sum over the confounder:
+\begin{equation}
+P(X_3 \mid do(X_1)) = \sum_{X_2} P(X_3 \mid X_1, X_2) P(X_2)
+\end{equation}

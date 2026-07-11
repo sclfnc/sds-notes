@@ -1,0 +1,184 @@
+\section{Two-Sample Tests of the Mean and Applications to Classifier Comparison}
+
+\subsection{Overview of Two-Sample Tests}
+
+A \textbf{two-sample test} decides whether two populations share the same mean, using one sample drawn from each. The setup involves two independent samples with possibly different distributions and variances. The first, $x_1, \ldots, x_n$, are realizations of $X_1, \ldots, X_n \sim F_1$ with $E[X_i] = \mu_1$ and $Var(X_i) = \sigma^2_X$; the second, $y_1, \ldots, y_m$, are realizations of $Y_1, \ldots, Y_m \sim F_2$ with $E[Y_i] = \mu_2$ and $Var(Y_i) = \sigma^2_Y$. The question the test answers is how consistent the observed data are with the null hypothesis $\mu_1 = \mu_2$.
+
+Two settings recur throughout. One is a controlled experiment: blood measurements over $n$ persons split into control and treatment groups. The other, the case that motivates this chapter, is classifier comparison: accuracy over $n$ benchmark datasets for two classifiers. In the standard form the null hypothesis $H_0: \mu_1 = \mu_2$ is tested against the two-tailed alternative $H_1: \mu_1 \neq \mu_2$.
+
+The Wald test statistic is generally formulated as:
+\begin{equation}
+T = \frac{\bar{X}_n - \bar{Y}_m}{\sqrt{Var(\bar{X}_n - \bar{Y}_m)}} = \frac{\bar{X}_n - \bar{Y}_m}{\sqrt{\frac{\sigma^2_X}{n} + \frac{\sigma^2_Y}{m}}}
+\end{equation}
+
+\subsection{Types of Two-Sample Tests}
+
+Which test to use depends on what is assumed about $F_1$ and $F_2$ and about the variances. When both distributions are normal, three cases split by what is known about the variances:
+\begin{itemize}
+    \item \textbf{z-test}: when $\sigma^2_X$ and $\sigma^2_Y$ are known.
+    \item \textbf{t-test}: when $\sigma^2_X$ and $\sigma^2_Y$ are unknown but equal, $\sigma^2_X = \sigma^2_Y$.
+    \item \textbf{Welch test}: when $\sigma^2_X$ and $\sigma^2_Y$ are unknown and unequal, $\sigma^2_X \neq \sigma^2_Y$.
+\end{itemize}
+
+When $F_1$ and $F_2$ are general non-normal distributions, three further options apply:
+\begin{itemize}
+    \item \textbf{Large-sample t-test}: for large $n$ and $m$, where the central limit theorem takes over.
+    \item \textbf{Wilcoxon test}: under the location-shift model $F_1(x - \Delta) = F_2(x)$.
+    \item \textbf{Bootstrap two-sample test}: a nonparametric approach built on resampling.
+\end{itemize}
+
+Two special cases sit outside this grid: the \textbf{test of proportions} for Bernoulli data, and the \textbf{paired t-test} when the two samples are paired rather than independent.
+
+\subsection{Z-Test for Normal Data with Known Variances}
+
+\begin{definition}
+The z-test applies when $X_1, \ldots, X_n \sim N(\mu_1, \sigma^2_X)$ and $Y_1, \ldots, Y_m \sim N(\mu_2, \sigma^2_Y)$, with both $\sigma^2_X$ and $\sigma^2_Y$ known.
+\end{definition}
+
+The test pits the null hypothesis $H_0: \mu_1 = \mu_2$ against the two-tailed alternative $H_1: \mu_1 \neq \mu_2$, at a chosen confidence level $100(1-\alpha)\%$ (typically 95\%, 99\%, or 99.9\%) and its matching significance level $\alpha$ (0.05, 0.01, or 0.001). Under $H_0$ the test statistic follows a standard normal distribution:
+\begin{equation}
+Z = \frac{\bar{X}_n - \bar{Y}_m}{\sqrt{\frac{\sigma^2_X}{n} + \frac{\sigma^2_Y}{m}}} \sim N(0,1)
+\end{equation}
+
+Given a concrete sample, the observed z-value is $z = \frac{\bar{x}_n - \bar{y}_m}{\sqrt{\frac{\sigma^2_X}{n} + \frac{\sigma^2_Y}{m}}}$, and its p-value is the probability of a value at least as extreme in either tail, $p = P(|Z| \geq |z|) = 2(1-\Phi(|z|))$, where $\Phi$ is the CDF of the standard normal distribution. The two-tailed critical value $z_{\alpha/2}$ splits the rejection mass evenly, with $P(Z \leq -z_{\alpha/2}) = \alpha/2$ and $P(Z \geq z_{\alpha/2}) = \alpha/2$. The decision then reduces to a comparison: if $|z| \geq z_{\alpha/2}$ the statistic falls in the critical region and $H_0$ is rejected, otherwise $H_0$ cannot be rejected.
+
+\subsection{Pooled Variance for Equal Variance Tests}
+
+When the two variances are equal, $\sigma^2_X = \sigma^2_Y = \sigma^2$, but unknown, the quantity $Var(\bar{X}_n - \bar{Y}_m) = \sigma^2(\frac{1}{n} + \frac{1}{m})$ has to be estimated from the data. The building blocks are the two sample variances, each an unbiased estimator of $\sigma^2$:
+\begin{equation}
+S^2_X = \frac{1}{n-1}\sum_{i=1}^{n}(X_i - \bar{X}_n)^2 \text{ and } S^2_Y = \frac{1}{m-1}\sum_{i=1}^{m}(Y_i - \bar{Y}_m)^2
+\end{equation}
+
+Combining them by their degrees of freedom gives the \textbf{pooled variance}:
+\begin{equation}
+S^2_p = \frac{(n-1)S^2_X + (m-1)S^2_Y}{n+m-2}\left(\frac{1}{n} + \frac{1}{m}\right) = \frac{\sum_{i=1}^{n}(X_i - \bar{X}_n)^2 + \sum_{i=1}^{m}(Y_i - \bar{Y}_m)^2}{n+m-2}\left(\frac{1}{n} + \frac{1}{m}\right)
+\end{equation}
+
+This is an unbiased estimator of $\sigma^2(\frac{1}{n} + \frac{1}{m})$.
+
+\subsection{F-Test for Testing Equal Variances}
+
+A pooled-variance t-test rests on the assumption that the two variances are equal, so that assumption should be checked first. The \textbf{F-test} does exactly this, comparing the two variances directly before the mean test is run.
+
+\begin{definition}
+The F-test for variances applies when $X_1, \ldots, X_n \sim N(\mu_1, \sigma^2_X)$ and $Y_1, \ldots, Y_m \sim N(\mu_2, \sigma^2_Y)$.
+\end{definition}
+
+Here the null hypothesis $H_0: \sigma^2_X = \sigma^2_Y$ is tested against the two-tailed alternative $H_1: \sigma^2_X \neq \sigma^2_Y$, at confidence level $100(1-\alpha)\%$ and significance level $\alpha$. Under $H_0$ the ratio of the two sample variances follows an F-distribution:
+\begin{equation}
+F = \frac{S^2_X}{S^2_Y} \sim F(n-1, m-1) \text{ (Fisher-Snedecor distribution)}
+\end{equation}
+
+The observed f-value is $f = \frac{s^2_X}{s^2_Y}$. Because the F-distribution is not symmetric, the p-value takes the smaller tail and doubles it, $p = 2 \min\{P(F \leq f), 1-P(F \leq f)\}$, and the two critical values are placed separately: $P(F \leq l) = \alpha/2$ in the lower tail and $P(F \geq u) = \alpha/2$ in the upper. The variances are declared unequal, rejecting $H_0$, when $f \leq l$ or $f \geq u$; otherwise $H_0$ stands.
+
+\subsection{T-Test for Normal Data with Unknown Equal Variances}
+
+\begin{definition}
+The standard t-test applies when $X_1, \ldots, X_n \sim N(\mu_1, \sigma^2)$ and $Y_1, \ldots, Y_m \sim N(\mu_2, \sigma^2)$, with $\sigma^2$ unknown but equal for both populations.
+\end{definition}
+
+As before, the null hypothesis $H_0: \mu_1 = \mu_2$ faces the two-tailed alternative $H_1: \mu_1 \neq \mu_2$, at confidence level $100(1-\alpha)\%$ and significance level $\alpha$. Replacing the unknown variance with its pooled estimate $S_p$ costs the statistic its normality: under $H_0$ it follows a t-distribution with $n+m-2$ degrees of freedom,
+\begin{equation}
+T_p = \frac{\bar{X}_n - \bar{Y}_m}{S_p} \sim t(n+m-2)
+\end{equation}
+
+The observed t-value is $t = \frac{\bar{x}_n - \bar{y}_m}{\sqrt{\frac{(n-1)s^2_X + (m-1)s^2_Y}{n+m-2}(\frac{1}{n} + \frac{1}{m})}}$, with two-tailed p-value $p = P(|T_p| \geq |t|)$. The symmetric critical value $t_{n+m-2,\alpha/2}$ satisfies $P(T_p \leq -t_{n+m-2,\alpha/2}) = \alpha/2$ and $P(T_p \geq t_{n+m-2,\alpha/2}) = \alpha/2$, so $H_0$ is rejected exactly when $|t| \geq t_{n+m-2,\alpha/2}$ and cannot be rejected otherwise.
+
+\subsection{Welch T-Test for Normal Data with Unknown Unequal Variances}
+
+When the variances are unequal, $\sigma^2_X \neq \sigma^2_Y$, pooling is no longer valid and each sample variance is scaled by its own sample size, giving the non-pooled estimate:
+\begin{equation}
+S^2_d = \frac{S^2_X}{n} + \frac{S^2_Y}{m}
+\end{equation}
+
+This is an unbiased estimator of $Var(\bar{X}_n - \bar{Y}_m) = \frac{\sigma^2_X}{n} + \frac{\sigma^2_Y}{m}$.
+
+\begin{definition}
+The Welch t-test applies when $X_1, \ldots, X_n \sim N(\mu_1, \sigma^2_X)$ and $Y_1, \ldots, Y_m \sim N(\mu_2, \sigma^2_Y)$ with $\sigma^2_X \neq \sigma^2_Y$ and both unknown.
+\end{definition}
+
+Under $H_0$ the statistic only approximately follows a t-distribution:
+\begin{equation}
+T_d = \frac{\bar{X}_n - \bar{Y}_m}{S_d} \approx t(\nu)
+\end{equation}
+
+The degrees of freedom $\nu$ are no longer the integer $n+m-2$ but a data-dependent value (the Welch-Satterthwaite approximation), computed from the variance ratio $u = \frac{s^2_Y}{s^2_X}$:
+\begin{equation}
+\nu = \frac{\left(\frac{1}{n} + \frac{u}{m}\right)^2}{\frac{1}{n^2(n-1)} + \frac{u^2}{m^2(m-1)}} \text{ and } u = \frac{s^2_Y}{s^2_X}
+\end{equation}
+
+The observed t-value is $t = \frac{\bar{x}_n - \bar{y}_m}{\sqrt{\frac{s^2_X}{n} + \frac{s^2_Y}{m}}}$, with p-value $p = P(|T_d| \geq |t|)$. The critical value $t_{\nu,\alpha/2}$ satisfies $P(T_d \leq -t_{\nu,\alpha/2}) = \alpha/2$ and $P(T_d \geq t_{\nu,\alpha/2}) = \alpha/2$, and $H_0$ is rejected when $|t| \geq t_{\nu,\alpha/2}$, retained otherwise.
+
+\subsection{T-Test for General Distributions with Large Samples}
+
+When the distributions are not normal but the samples are large, the central limit theorem makes the sample means approximately normal regardless of $F_1$ and $F_2$, so a mean test can proceed without any normality assumption.
+
+\begin{definition}
+The large-sample t-test applies when $X_1, \ldots, X_n \sim F_1$ and $Y_1, \ldots, Y_m \sim F_2$ for general distributions $F_1$ and $F_2$ with sufficiently large $n$ and $m$.
+\end{definition}
+
+The hypotheses and levels are unchanged: $H_0: \mu_1 = \mu_2$ against $H_1: \mu_1 \neq \mu_2$, at confidence level $100(1-\alpha)\%$ and significance level $\alpha$. For large samples the same non-pooled statistic is approximately standard normal rather than t-distributed:
+\begin{equation}
+T_d = \frac{\bar{X}_n - \bar{Y}_m}{S_d} \approx N(0,1)
+\end{equation}
+
+The observed t-value is $t = \frac{\bar{x}_n - \bar{y}_m}{\sqrt{\frac{s^2_X}{n} + \frac{s^2_Y}{m}}}$ and the p-value is $p = P(|T_d| \geq |t|)$. Because the reference distribution is now normal, the critical value is the standard-normal quantile $z_{\alpha/2}$, with $P(T_d \leq -z_{\alpha/2}) = \alpha/2$ and $P(T_d \geq z_{\alpha/2}) = \alpha/2$, and $H_0$ is rejected when $|t| \geq z_{\alpha/2}$, retained otherwise.
+
+\subsection{Wilcoxon Rank-Sum Test for Location-Shift}
+
+The \textbf{Wilcoxon rank-sum test}, also called the Mann-Whitney U test or Mann-Whitney-Wilcoxon (MWW), replaces the raw values by their ranks and so needs no distributional form at all.
+
+\begin{definition}
+The Wilcoxon rank-sum test applies when $X_1, \ldots, X_n \sim F_1$ and $Y_1, \ldots, Y_m \sim F_2$ under the location-shift model, where $F_1(x - \Delta) = F_2(x)$ with $\Delta = \mu_2 - \mu_1$.
+\end{definition}
+
+Under the location-shift model the test does not compare means directly; it checks whether the two distributions have the same shape, one being the other displaced by a constant $\Delta$. The null hypothesis $\Delta = 0$ therefore means the two samples come from the same distribution. Under $H_0$ the rank-sum statistic follows its own distribution:
+\begin{equation}
+W = \sum_{i=1}^{n} S_i \sim W(n,m)
+\end{equation}
+
+where $S_i$ is the rank of $X_i$ in the sorted combined sample $(X_1, \ldots, X_n, Y_1, \ldots, Y_m)$.
+
+Alternatively, one can calculate $U = W - \frac{n(n+1)}{2}$ (the Mann--Whitney U statistic), where $n$ is the size of the $X$ sample whose ranks are summed in $W$.
+
+For large samples, one can use a normal approximation to the Wilcoxon distribution.
+
+\subsection{Bootstrap Two-Sample Test}
+
+The \textbf{bootstrap two-sample test} is nonparametric: rather than assume a form for the sampling distribution, it resamples the data to approximate it. Each bootstrap replicate recomputes a studentized mean difference, centred on the observed difference so that the resampled statistics behave as if $H_0$ held, and the choice of studentization mirrors the variance assumption.
+
+With equal variances, $\sigma^2_X = \sigma^2_Y$, the pooled version is resampled:
+\begin{equation}
+t^*_p = \frac{(\bar{x}^*_n - \bar{y}^*_m) - (\bar{x}_n - \bar{y}_m)}{s^*_p}
+\end{equation}
+With unequal variances, $\sigma^2_X \neq \sigma^2_Y$, the non-pooled version replaces it:
+\begin{equation}
+t^*_d = \frac{(\bar{x}^*_n - \bar{y}^*_m) - (\bar{x}_n - \bar{y}_m)}{s^*_d}
+\end{equation}
+
+\subsection{Paired Data Tests}
+
+\begin{definition}
+Paired tests apply when datasets $x_1, \ldots, x_n$ and $y_1, \ldots, y_n$ represent measurements for the same experimental units.
+\end{definition}
+
+Paired data arise, for instance, from measurements on the same person before and after a treatment, or from two classifiers evaluated on the same benchmark datasets. In both cases each $x_i$ has a natural partner $y_i$ tied to a common unit. The theory then works on the differences $x_1 - y_1, \ldots, x_n - y_n$, which collapses the two-sample problem into a one-sample test of the null hypothesis $H_0: \mu_1 - \mu_2 = 0$.
+
+Pairing buys statistical power, a lower risk of Type II error than the unpaired test on the same data. The gain is conditional on the within-pair correlation.
+When the paired observations are positively correlated ($\rho > 0$), pairing lowers the variance of the mean difference and raises power, so that $P_{paired}(p \leq \alpha|H_1) \geq P_{unpaired}(p \leq \alpha|H_1)$. The before/after and shared-benchmark examples above are exactly this regime.
+
+\subsection{Two-Sample Tests for Proportions}
+
+\begin{definition}
+Tests for proportions apply when $X_1, \ldots, X_n \sim Ber(\mu_1)$ and $Y_1, \ldots, Y_m \sim Ber(\mu_2)$, i.e., we're comparing proportions from two Bernoulli populations.
+\end{definition}
+
+Here $\mu_1$ and $\mu_2$ are the two success probabilities, so the null hypothesis $H_0: \mu_1 = \mu_2$ against $H_1: \mu_1 \neq \mu_2$ compares proportions. For large samples a normal approximation applies. Under $H_0$ the common proportion is estimated by pooling all $n+m$ observations, $\bar{W}_{n+m} = (X_1 + \ldots + X_n + Y_1 + \ldots + Y_m)/(n+m)$, and this shared estimate enters the variance so that the statistic is standard normal:
+\begin{equation}
+Z = \frac{\bar{X}_n - \bar{Y}_m}{\sqrt{\bar{W}_{n+m}(1-\bar{W}_{n+m})(\frac{1}{n} + \frac{1}{m})}} \sim N(0,1)
+\end{equation}
+The observed z-value substitutes the sample proportions, $z = \frac{\bar{x}_n - \bar{y}_m}{\sqrt{\bar{w}_{n+m}(1-\bar{w}_{n+m})(\frac{1}{n} + \frac{1}{m})}}$, and its two-tailed p-value is $p = P(|Z| \geq |z|) = 2(1-\Phi(|z|))$. When the samples are small the normal approximation breaks down, and Fisher's exact test, based on the odds ratio, is the appropriate choice.
+
+\subsection{Recommended References}
+
+Two texts cover the material in more depth. For confidence intervals and statistical tests with accompanying R code, see Myles Hollander, Douglas A. Wolfe, and Eric Chicken (2014), \emph{Nonparametric Statistical Methods}, 3rd edition, John Wiley \& Sons, Inc. For rates and proportions specifically, see Joseph L. Fleiss, Bruce Levin, and Myunghee Cho Paik (2003), \emph{Statistical Methods for Rates and Proportions}, 3rd edition, John Wiley \& Sons, Inc.

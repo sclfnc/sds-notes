@@ -1,0 +1,236 @@
+\section{Power Laws and Zipf's Law}
+
+Many measurements in science have a typical size or scale around which individual measurements are centered. However, not all measured quantities follow this pattern. Some vary over an enormous dynamic range, leading to \textbf{scale-free distributions}.
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/scaled_example.png}
+        \caption{gaussian distribution}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.46\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/powerlawExample.png}
+        \caption{scale-free distribution}
+        \label{fig:second}
+    \end{minipage}
+\end{figure}
+
+\subsection{Continuous power law}
+\begin{definition}[Power-law distribution]
+
+A continuous random variable $X$ has the \textbf{power-law distribution}, if for some $\alpha > 1$ its density function is given by:
+\begin{equation}
+p(x) = C \cdot x^{-\alpha} \quad \text{for } x \geq x_{\min} \quad C \text{ intercept}, \alpha \text{ exponent}
+\end{equation}
+We denote this distribution by $\text{Pow}(x_{\min}, \alpha)$. Taking logarithms:
+\begin{equation}
+\log p(x) = -\alpha \cdot \log(x) + \log C
+\end{equation}
+
+This shows \textbf{linearity in log-log scale} plots, which is a characteristic feature of power-laws.
+\end{definition}
+
+\begin{theorem}[Scale-free property: $p(bx) = g(b)p(x)$]
+
+This means that measuring in different units (cm, inches, km, or miles) does not change the form of the distribution (up to some constant). For a power-law $p(x) = Cx^{-\alpha}$:
+\begin{equation}
+p(bx) = b^{-\alpha}Cx^{-\alpha} \qquad \Rightarrow \qquad g(b) = b^{-\alpha}
+\end{equation}
+\end{theorem}
+\begin{example}[Find the intercept $C$]
+
+The total probability must equal 1:
+\begin{equation}
+1 = \int_{x_{\min}}^{\infty} C \cdot x^{-\alpha} dx = \frac{C}{-\alpha + 1}[x^{-\alpha+1}]_{x_{\min}}^{\infty} = \frac{C}{\alpha - 1} x_{\min}^{-\alpha+1}
+\end{equation}
+
+Note that this is finite only for $\alpha > 1$, because:
+\begin{itemize}
+\item For $\alpha < 1$: $\lim_{x\to\infty} x^{-\alpha+1} = \infty$
+\item For $\alpha = 1$: The denominator $-\alpha + 1$ is 0
+\end{itemize}
+
+Therefore:
+\begin{equation}
+C = (\alpha - 1)/x_{\min}^{-\alpha+1}
+\end{equation}
+
+And the power-law density function can be written as:
+\begin{equation}
+p(x) = \frac{(\alpha - 1)}{x_{\min}} \left(\frac{x}{x_{\min}}\right)^{-\alpha}
+\end{equation}
+
+\end{example}
+
+\begin{definition}[CCDF of a power-law]
+The CCDF of a power-law is:
+\begin{equation}
+P(X > x) = \int_{x}^{\infty} p(y)dy = C\int_{x}^{\infty} y^{-\alpha}dy = \frac{C}{-\alpha + 1}[y^{-\alpha+1}]_{x}^{\infty} = \frac{C}{\alpha - 1} x^{-\alpha+1}
+\end{equation}
+
+Substituting $C = (\alpha - 1)/x_{\min}^{-\alpha+1}$:
+\begin{equation}
+P(X > x) = \left(\frac{x}{x_{\min}}\right)^{-\alpha+1} = \left(\frac{x}{x_{\min}}\right)^{-(\alpha-1)}
+\end{equation}
+
+This has the same form as the density function but with exponent $(\alpha - 1)$.
+\end{definition}
+
+\begin{definition}[Pareto distribution]
+
+A continuous random variable $X$ has the \textbf{Pareto distribution} ($X \sim \text{Par}(x_{\min}, \beta)$), if for some $\beta > 0$ its density function is given by:
+\begin{equation}
+p(x) = C \cdot x^{-(\beta+1)} \quad \text{for } x \geq x_{\min}
+\end{equation}
+Vilfredo Pareto noticed that the number of people whose income exceeded level $x$ (the CCDF) is well approximated by $C/x^{\beta}$ for some constants $C$ and $\beta > 0$. He observed that for all countries, $\beta \approx 1.5$.
+\end{definition}
+
+The Pareto distribution relates to the power-law distribution as follows:
+\begin{equation}
+\text{Par}(x_{\min}, \beta) = \text{Pow}(x_{\min}, \beta + 1) \quad \text{or} \quad \text{Pow}(x_{\min}, \alpha) = \text{Par}(x_{\min}, \alpha - 1)
+\end{equation}
+
+\begin{definition}[CCDF of Pareto distribution]
+The CCDF of $\text{Par}(x_{\min}, \beta)$ is:
+\begin{equation}
+\left(\frac{x}{x_{\min}}\right)^{-((\beta+1)-1)} = \left(\frac{x}{x_{\min}}\right)^{-\beta}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Expectation and variance of a Power-Law]
+
+The \textbf{expectation} of $X \sim \text{Pow}(x_{\min}, \alpha)$ is:
+\begin{equation}
+E[X] = \int_{x_{\min}}^{\infty} x \cdot p(x)dx = C\int_{x_{\min}}^{\infty} x^{-\alpha+1}dx = \frac{C}{-\alpha + 2}[x^{-\alpha+2}]_{x_{\min}}^{\infty} = \frac{C}{\alpha - 2} x_{\min}^{-\alpha+2}
+\end{equation}
+This is finite only for $\alpha > 2$: for $1 < \alpha < 2$, $\lim_{x\to\infty} x^{-\alpha+2} = \infty$, and at $\alpha = 2$ the integral becomes $\int x^{-1}dx$, which diverges logarithmically. Substituting $C = \frac{(\alpha - 1)}{x_{\min}^{-\alpha+1}}$:
+\begin{equation}
+E[X] = \frac{\alpha - 1}{\alpha - 2} x_{\min}
+\end{equation}
+\begin{itemize}
+\item $1 < \alpha \leq 2$: no expectation, the mean of a dataset has no reliable value
+\item $2 < \alpha \leq 3$: no variance, the empirical variance of a dataset has no reliable value
+\item $\alpha > 3$ the only case where the variance of $X$ is finite 
+\end{itemize}
+\end{definition}
+
+\subsection{Discrete Power-Law}
+
+\begin{definition}[Discrete power law]
+
+A discrete random variable $X$ has the \textbf{power-law distribution} ($X \sim \text{Pow}(k_{\min}, \alpha)$), if for some $\alpha > 1$ its probability mass function is given by:
+\begin{equation}
+p(k) = C \cdot k^{-\alpha} \quad \text{for } k = k_{\min}, k_{\min} + 1, \ldots
+\end{equation}
+
+Since the total probability must equal 1:
+\begin{equation}
+1 = \sum_{k=k_{\min}}^{\infty} C \cdot k^{-\alpha}
+\Longrightarrow
+C = \frac{1}{\sum_{k=k_{\min}}^{\infty} k^{-\alpha}} = \frac{1}{\zeta(\alpha, k_{\min})}
+\end{equation}
+
+where $\zeta(\alpha, k_{\min}) = \sum_{k=k_{\min}}^{\infty} k^{-\alpha}$ is the Hurwitz zeta-function.
+
+A special case is the Riemann zeta-function: $\zeta(\alpha) = \zeta(\alpha, 1) = \sum_{k=1}^{\infty} k^{-\alpha}$.
+\end{definition}
+
+
+\begin{definition}[Rank]
+
+$v_1, \ldots, v_n \in \mathbb R$. The \textbf{rank} $r_i$ of $v_i$ is::
+\begin{equation}
+r_i = 1 + |\{v_j | v_j > v_i\}|
+\end{equation}
+If $v_1, \ldots, v_n$ are in decreasing order, then $r_i = i$.
+
+\textbf{Example:} the ranks of 7, 2, 4, 10 are 2, 4, 3, 1. The ranks of 10, 7, 4, 2 are 1, 2, 3, 4.
+\end{definition}
+
+
+\subsubsection{Zipf's Law}
+
+\begin{definition}[Zipf's law]
+
+A discrete random variable $R$ has the \textbf{Zipf's law} distribution ($R \sim \text{Zipf}(\alpha)$), if for some $\alpha > 1$ its probability mass function is given by:
+\begin{equation}
+p(r) = C \cdot r^{-\alpha} \quad \text{for } r = 1, 2, \ldots, N
+\end{equation}
+Since the total probability must equal 1:
+\begin{equation}
+\sum_{r=1}^{N} C \cdot r^{-\alpha} = 1
+\Longrightarrow
+C = \frac{1}{\sum_{r=1}^{N} r^{-\alpha}} = \frac{1}{\zeta(\alpha) - \zeta(\alpha, N + 1)}
+\end{equation}
+Zipf's law describes the probability of an event based on its rank $r = 1, \ldots, N$.
+\end{definition}
+
+\begin{example}[Zipfs and Power laws]
+
+\begin{itemize}
+\item \textbf{Zipf's:} probability of occurrence of a word in a book given the word rank, or of an inhabitant of a city given the city rank.
+\item \textbf{Power:} the probability of words with a given number of occurrences, or cities with a given number of inhabitants.
+\end{itemize}
+\end{example}
+
+\subsubsection{From Power-Law to Zipf's Law and Vice-Versa}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/zipfs_ccfdPower.png}
+    \caption{Relationship between word frequency and rank (Zipf's law) and the number of words with a given minimum frequency (CCDF of a Power-law). The left graph shows frequency vs. rank, while the right graph shows the CCDF vs. absolute frequency.}
+    \label{fig:zipf-power}
+\end{figure}
+The key relationship in \textbf{Figure \ref{fig:zipf-power}} is: the rank $r$ of a word with frequency $k$ is 1 plus the number of words with frequency larger than $k$:
+\begin{equation}
+r = 1 + N \cdot P(X > k)
+\end{equation}
+
+If $X \sim \text{Pow}(1, \alpha)$ then:
+\begin{equation}
+r = 1 + N \cdot P(X > k) \propto k^{-(\alpha-1)}
+\quad\Rightarrow \quad
+k \propto r^{-\frac{1}{\alpha-1}}
+\end{equation}
+
+This means $R \sim \text{Zipf}(\beta)$ with $\beta = \frac{1}{\alpha-1}$.
+
+\begin{example}[Application to City Populations]
+
+Let's consider a set $\Omega = \{\omega_1, \ldots, \omega_N\}$, where $\omega_i$ is a city with $n_i$ inhabitants, for a total of $N$ cities and $V = \sum_{i=1}^{N} n_i$ inhabitants.
+
+$X(\omega_i) = n_i$ is the population of city $\omega_i$, and $P(X = k)$ is the fraction of cities with population = $k$.
+
+If we assume $X \sim \text{Pow}(1, \alpha)$ for some $\alpha$, then:
+\begin{equation}
+N \cdot P(X > k) \propto N \cdot k^{-(\alpha-1)} \propto k^{-(\alpha-1)}
+\end{equation}
+This represents the number of cities with more than $k$ inhabitants.
+
+Let $R(\omega_i)$ be the rank of $\omega_i$ with respect to city population, then:
+\begin{equation}
+P(R = r) = \frac{X(\omega_{r\text{-th}})}{V}
+\end{equation}
+
+This is the fraction of the world's population in the $r$th largest city. For example, $R(\omega_{\text{Tokyo}}) = 1$ for Tokyo, and $P(R = 1) \approx 0.46\%$ (37M/8B).
+
+By the definition of rank:
+\begin{equation}
+R(\omega_i) = 1 + |\{\omega \in \Omega | X(\omega) > X(\omega_i)\}| = 1 + N \cdot P(X > X(\omega_i))
+\end{equation}
+
+Therefore:
+\begin{equation}
+R(\omega_i) \propto X(\omega_i)^{-(\alpha-1)}
+\qquad \Rightarrow \qquad
+X(\omega_i) \propto R(\omega_i)^{-\frac{1}{\alpha-1}}
+\end{equation}
+
+Thus:
+\begin{equation}
+P(R = r) = \frac{X(\omega_{r\text{-th}})}{V} \propto X(\omega_{r\text{-th}}) \propto r^{-\beta}
+\end{equation}
+
+Where $\beta = \frac{1}{\alpha - 1}$, which means $R \sim \text{Zipf}(\beta)$. This implies that the $r$th most populated city has a population proportional to $r^{-\beta}$.
+\end{example}

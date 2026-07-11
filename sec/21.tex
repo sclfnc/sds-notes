@@ -1,0 +1,231 @@
+\section{Non-linear and Multiple Linear Regression}
+
+\subsection{Simple Linear Regression Review}
+In a simple linear regression model for a bivariate dataset $(x_1,y_1),\dots, (x_n,y_n)$ we assume that $x_1,\dots ,x_n$ are non random and that $y_1,\dots,y_n$ are realization of random variables $Y_1,\dots Y_n$ satisfying:
+\begin{equation}
+    Y_i = \alpha + \beta x_i + U_i \quad \forall i = 1,\dots,n
+\end{equation}
+where $U_1, \dots U_n$ are independent random variables with $E[U_i] = 0$ and $Var(U_i) = \sigma^2$.
+
+The Least Squares Estimators (LSE) $\hat{\alpha}$ and $\hat{\beta}$ are unbiased estimators of the true parameters:
+
+\begin{equation}
+E[\hat{\alpha}] = \alpha, \quad E[\hat{\beta}] = \beta, \quad E[\hat{\sigma}^2] = \sigma^2
+\end{equation}
+
+The standard errors of these estimators quantify their uncertainty:
+
+\begin{equation}
+se(\hat{\alpha}) = \hat{\sigma} \sqrt{\frac{1}{n} + \frac{\bar{x}^2_n}{SXX}}, \quad se(\hat{\beta}) = \frac{\hat{\sigma}}{\sqrt{SXX}}
+\end{equation}
+
+\subsection{Standard Error of Fitted Values}
+
+For a given value $x_0$, the estimator $\hat{Y} = \hat{\alpha} + \hat{\beta}x_0$ has the following properties:
+
+\begin{definition}
+The estimator $\hat{Y}$ is unbiased, as $E[\hat{Y}] = E[\hat{\alpha}] + E[\hat{\beta}]x_0 = \alpha + \beta x_0$.
+\end{definition}
+
+The variance of $\hat{Y}$ is given by:
+
+\begin{equation}
+Var(\hat{Y}) = \sigma^2 \left(\frac{1}{n} + \frac{(\bar{x}_n - x_0)^2}{SXX}\right)
+\end{equation}
+
+where $SXX = \sum_{i=1}^{n} (x_i - \bar{x}_n)^2$.
+
+The standard error of the fitted value is estimated as:
+
+\begin{equation}
+se(\hat{y}) = \hat{\sigma} \sqrt{\frac{1}{n} + \frac{(\bar{x}_n - x_0)^2}{SXX}}
+\end{equation}
+
+where $\hat{\sigma}^2 = \frac{1}{n-2}\sum_{i=1}^{n} (y_i - \hat{\alpha} - \hat{\beta}x_i)^2$.
+
+The uncertainty of the fitted (mean) value at $x_0$ is reported as $\hat{y} \pm se(\hat{y})$, a confidence interval for the mean response. A prediction interval for a new observation would instead use $se_{pred} = \hat{\sigma}\sqrt{1 + \frac{1}{n} + \frac{(\bar{x}_n - x_0)^2}{SXX}}$, with the extra $+1$ for the new error term $U_0$.
+
+\subsection{Weighted Least Squares and Polynomial Regression}
+
+A weighted simple regression attaches a weight $w_i$ to each observation and minimizes
+
+\begin{equation}
+S(\alpha, \beta) = \sum_{i=1}^{n} (y_i - \alpha - \beta x_i)^2 w_i
+\end{equation}
+
+where $w_i$ measures the importance of observation $(x_i, y_i)$. When the weights are natural numbers, weighting is the same as replicating each observation $w_i$ times.
+
+Polynomial regression keeps the model linear in its parameters but adds powers of the predictor:
+
+\begin{equation}
+Y_i = \alpha + \beta_1 x_i + \beta_2 x_i^2 + \ldots + \beta_k x_i^k + U_i \quad \text{for } i = 1, 2, \ldots, n
+\end{equation}
+
+The fit minimizes
+
+\begin{equation}
+S(\alpha, \beta) = \sum_{i=1}^{n} (y_i - \alpha - \beta_1 x_i - \beta_2 x_i^2 - \ldots - \beta_k x_i^k)^2
+\end{equation}
+Because the powers of $x_i$ are strongly correlated with one another, this approach can suffer from collinearity.
+
+\subsection{Non-linear Simple Regression and Transformably Linear Functions}
+
+Non-linear regression considers models of the form:
+
+\begin{equation}
+Y_i = f(\alpha, \beta, x_i) + U_i \quad \text{for } i = 1, 2, \ldots, n
+\end{equation}
+
+where $f()$ is a non-linear function. We minimize:
+
+\begin{equation}
+S(\alpha, \beta) = \sum_{i=1}^{n} (y_i - f(\alpha, \beta, x_i))^2
+\end{equation}
+
+This minimization rarely admits a closed-form solution, so it usually relies on numerical methods such as gradient descent.
+
+A few non-linear functions can be rewritten as linear ones and solved with ordinary least squares. Take the power law $f(\alpha, \beta, x_i) = \alpha x_i^\beta$. Taking logarithms turns the product into a sum:
+\begin{equation}
+\log Y_i = \log \alpha + \beta \log x_i + U_i
+\end{equation}
+
+which is linear in $\log \alpha$ and $\beta$. Once $\log \hat{\alpha}$ and $\hat{\beta}$ have been estimated, exponentiating recovers the original scale:
+\begin{equation}
+Y_i = \hat{\alpha}x_i^{\hat{\beta}} e^{U_i}
+\end{equation}
+
+where the additive error on the log scale reappears as a multiplicative factor $e^{U_i}$.
+
+\subsection{Multiple Linear Regression}
+Multiple linear regression extends the simple model to several independent variables at once. Given a dataset of observations $(x_1^1,x_1^2,\dots,x_1^k;y_1),\dots,(x_n^1,x^2_n,\dots,x_n^k,y_n)$, each response depends on all $k$ predictors:
+
+\begin{equation}
+Y_i = \alpha + \beta_1 x_{i}^1 + \ldots + \beta_k x_{i}^k + U_i
+\end{equation}
+
+In vector notation:
+\begin{equation}
+Y_i = \mathbf{x}_i \cdot \boldsymbol{\beta}^T + U_i
+\end{equation}
+
+where $\boldsymbol{\beta} = (\alpha, \beta_1, \ldots, \beta_k)$ and $\mathbf{x}_i = (1, x_{i}^1, \ldots, x_{i}^k)$ is the $i$-th observation.
+
+The full model in matrix form is:
+
+\begin{equation}
+\mathbf{Y} = \mathbf{X} \cdot \boldsymbol{\beta}^T + \mathbf{U}
+\end{equation}
+
+where:
+\begin{equation}
+\mathbf{Y} = 
+\begin{pmatrix}
+Y_1 \\
+Y_2 \\
+\vdots \\
+Y_n
+\end{pmatrix}, \quad
+\mathbf{X} = 
+\begin{pmatrix}
+1 & x_{1}^1 & x_{1}^2 & \ldots & x_{1}^k \\
+1 & x_{2}^1 & x_{2}^2 & \ldots & x_{2}^k \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & x_{n}^1 & x_{n}^2 & \ldots & x_{n}^k
+\end{pmatrix}, \quad
+\boldsymbol{\beta}^T = 
+\begin{pmatrix}
+\alpha \\
+\beta_1 \\
+\vdots \\
+\beta_k
+\end{pmatrix}, \quad
+\mathbf{U} = 
+\begin{pmatrix}
+U_1 \\
+U_2 \\
+\vdots \\
+U_n
+\end{pmatrix}
+\end{equation}
+
+\begin{definition}
+The interpretation of coefficient $\beta_i$ is the change in $Y$ due to a unit change in $x_i$ while all other variables $x_j$ with $j \neq i$ remain unchanged.
+\end{definition}
+
+The Ordinary Least Squares Estimation (OLS) minimizes:
+
+\begin{equation}
+S(\boldsymbol{\beta}) =  \sum_{i=1}^{n} (y_i - \mathbf{x}_i \cdot \boldsymbol{\beta}^T)^2 = \|\mathbf{y} - \mathbf{X} \cdot \boldsymbol{\beta}^T\|^2
+\end{equation}
+
+The solution is given by:
+
+\begin{equation}
+\hat{\boldsymbol{\beta}} = \arg\min_\beta S(\beta) = (\mathbf{X}^T \cdot \mathbf{X})^{-1} \cdot \mathbf{X}^T \cdot \mathbf{y}
+\end{equation}
+
+This is a Minimum Variance Linear Unbiased Estimator according to the Gauss--Markov Theorem.
+
+\subsection{Multivariate Multiple Linear Regression}
+
+Multivariate multiple regression accommodates multiple dependent variables:
+
+\begin{equation}
+\mathbf{Y} = \mathbf{X}\boldsymbol{\beta}^T + \mathbf{U}
+\end{equation}
+
+where:
+\begin{equation}
+\mathbf{Y} = 
+\begin{pmatrix}
+Y_{1}^1 & \ldots & Y_{1}^m \\
+Y_{2}^1 & \ldots & Y_{2}^m \\
+\vdots & \ddots & \vdots \\
+Y_{n}^1 & \ldots & Y_{n}^m
+\end{pmatrix}, \quad
+\mathbf{X} = 
+\begin{pmatrix}
+1 & x_{1}^1 & x_{1}^2 & \ldots & x_{1}^k \\
+1 & x_{2}^1 & x_{2}^2 & \ldots & x_{2}^k \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & x_{n}^1 & x_{n}^2 & \ldots & x_{n}^k
+\end{pmatrix}
+\quad
+\boldsymbol{\beta}^T = 
+\begin{pmatrix}
+\alpha_1 & \ldots & \alpha_m \\
+\beta_{1}^1 & \ldots & \beta_{1}^m \\
+\vdots & \ddots & \vdots \\
+\beta_{k}^1 & \ldots & \beta_{k}^m
+\end{pmatrix}, \quad
+\mathbf{U} = 
+\begin{pmatrix}
+U_{1}^1 & \ldots & U_{1}^m \\
+U_{2}^1 & \ldots & U_{2}^m \\
+\vdots & \ddots & \vdots \\
+U_{n}^1 & \ldots & U_{n}^m
+\end{pmatrix}
+\end{equation}
+
+The four blocks have the following shapes:
+\begin{itemize}
+  \item $\mathbf{Y}$ is $n \times m$: $n$ observations, $m$ dependent variables
+  \item $\mathbf{X}$ is $n \times (k+1)$: $n$ observations, $k$ independent variables plus a constant
+  \item $\boldsymbol{\beta}^T$ is $(k+1) \times m$: parameters for each dependent variable
+  \item $\mathbf{U}$ is $n \times m$: error terms
+\end{itemize}
+
+This is not just a collection of $m$ separate regressions. While errors in columns of $\mathbf{U}$ are independent (as in standard regression), errors across dependent variables can be correlated. For example, errors in plasma level and amitriptyline measurements from drug usage may covary.
+
+\subsection{Other Regression Variants}
+
+Each of the following variants relaxes one assumption of the basic model to fit a different kind of data:
+\begin{itemize}
+  \item \textbf{Heteroscedastic linear models}: relax the assumption of equal error variances $Var(U_i) = \sigma^2$.
+  \item \textbf{Generalized least squares}: allow the error terms $U_1, \ldots, U_n$ to be dependent.
+  \item \textbf{Hierarchical linear models}: handle nested or clustered data, such as children within classrooms within schools.
+  \item \textbf{Generalized linear models}: extend regression to non-normal distributions, logistic regression among them.
+  \item \textbf{Tobit regression}: account for censored dependent variables, for instance an income that cannot be negative.
+  \item \textbf{Truncated regression}: handle a dependent variable that is unobserved over certain ranges.
+  \item \textbf{Quantile regression}: estimate conditional medians or other quantiles instead of the conditional mean.
+\end{itemize}

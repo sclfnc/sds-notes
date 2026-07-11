@@ -1,0 +1,279 @@
+\section{Probabilities, independence and Bayes}
+\subsection{Introduction}
+Statistics helps us make sense of real-world data that can be a bit random.
+
+\begin{definition}[experiment, sample space and event]
+
+An \emph{experiment} is a procedure with an uncertain outcome~$\omega$.  
+
+The \emph{sample space} $\Omega$ is the set of all possible outcomes.  
+
+An \emph{event} is any subset $A \subseteq \Omega$, and it \emph{occurs} exactly when $\omega \in A$.
+
+\end{definition}
+
+\begin{example}[sample spaces]
+
+\begin{itemize}
+\item Tossing a coin: $\Omega = \{H, T\}$ \hfill [Finite sample space]
+\item Month of birthdays: $\Omega = \{Jan, \ldots, Dec\}$ \hfill [Finite sample space]
+\item Population of a city: $\Omega = \mathbb{N} = \{0, 1, 2, \ldots\}$ \hfill [Countably infinite sample space]
+\item Length of a street: $\Omega = \mathbb{R}^+ = (0, \infty)$ \hfill [Uncountably infinite sample space]
+\item Tossing a coin twice: $\Omega = \{H, T\} \times \{H, T\} = \{(H, H),(H, T),(T, H),(T, T)\}$
+\item Testing for Covid-19
+\begin{itemize}
+    \item $\Omega = \{+, -\}$ \hfill [Univariate]
+    \item $\Omega = \{f, m\} \times \mathbb{N} \times \{+, -\}$, e.g., $(f, 25, -) \in \Omega$ \hfill [Multivariate]
+\end{itemize}
+\end{itemize}
+
+\end{example}
+
+\begin{example}[event occurrence]
+
+Given $L = \{Jan, March, May, July, August, October, December\}$ the event of a long month with 31 days. If the outcome of the experiment is $Jan$, then event $L$ occurs.    
+\end{example}
+
+\newpage
+\subsection{Probability functions }
+
+Assigning probability is not an easy task, and a probability function can be an approximation of reality. There are two main interpretations of probability:
+\begin{itemize}
+    \item \textbf{Frequentist interpretation}: it measures a \emph{proportion of outcomes};
+    \item \textbf{Bayesian or epistemological interpretation}: it measures a degree of belief.
+\end{itemize}
+
+\begin{example}[frequentist and epistemological interpretation]
+
+\begin{itemize}
+\item \emph{Frequentist}: $P(\text{at least one H in two coin tosses}) = \frac{|\{(H, H), (H, T), (T, H)\}|}{4} = \frac{3}{4}$;
+\item \emph{Epistemological}: the Iliad and the Odyssey are written by the same person with 90\% certainty.
+\end{itemize}
+\end{example}
+
+\subsubsection{Probability on finite sample space}
+\begin{definition}[Probability function]
+
+A \textbf{probability function} is a mapping from events to real numbers that satisfies certain axioms. Intuitively, it represents how likely an event is to occur.
+
+\begin{align}
+&P(A^c) = 1 - P(A)
+\\
+&P(\emptyset) = 0 &&\text{ [Impossible event]}
+\\
+&A \subseteq B \Rightarrow P(A) \leq P(B) &&\text{ [Monotonicity]}
+\\
+&P(A \cup B) = P(A) + P(B) - P(A \cap B) &&\text{ [Inclusion-exclusion principle]}
+\end{align}
+
+\end{definition}
+
+\begin{axiom}[generalized additivity]
+
+Assigning probability to singleton events is sufficient to define the probability function for all events.
+\begin{equation}
+P(\{a_1, \ldots, a_n\}) = P(\{a_1\}) + \ldots + P(\{a_n\})
+\end{equation}
+
+\end{axiom}
+\begin{example}[basic probability]
+
+A fair coin gives $P(\{H\}) = P(\{T\}) = \frac{1}{2}$. For a birth month, $P(\{Jan\}) = \frac{31}{365}$, $P(\{Feb\}) = \frac{28}{365}$, and so on up to $P(\{Dec\}) = \frac{31}{365}$. The long-month event then has $P(L) = \frac{7}{12}$ (as a proportion of months) or $\frac{31 \cdot 7}{365}$ (as a proportion of days). We often abbreviate $P(\{a\})$ as $P(a)$: for instance $P(Jan)$ instead of $P(\{Jan\})$.
+\end{example} 
+\begin{example}[probability that at least one coin toss over two lands head]
+
+Tossing a coin twice gives $\Omega = \{H, T\} \times \{H, T\} = \{(H, H),(H, T),(T, H),(T, T)\}$. Let $A = \{(H, H), (H, T)\}$ be ``first coin is head'' and $B = \{(H, H), (T, H)\}$ be ``second coin is head''. By inclusion-exclusion,
+\[
+P(A \cup B) = P(A) + P(B) - P(A \cap B) = \frac{1}{2} + \frac{1}{2} - \frac{1}{4} = \frac{3}{4}.
+\]
+
+\end{example}
+
+\subsubsection{Probability on countably infinite sample space}
+\begin{axiom}[$\sigma$-additivity or countable additivity]
+
+Useful for countably infinite sample spaces: given an increasing chain $A_1 \subseteq A_2 \subseteq \ldots$, with $\lim_{n\to\infty} A_n = \bigcup_n A_n$,
+\begin{equation}
+P\!\left(\lim_{n\to\infty} A_n\right) = \lim_{n\to\infty} P(A_n)
+\end{equation}
+
+\end{axiom}
+\begin{example}[toss a coin repeatedly until $H$ turns up]
+
+The outcome is the number of tosses needed, so $\Omega = \{1, 2, \ldots\} = \mathbb{N}^+$. If $P(H) = p$, then $P(n) = (1-p)^{n-1}p$. To verify this is a probability function, check $P(\Omega) = 1$, which follows from summing the geometric series.
+\end{example}
+
+\subsection{Conditional probability}
+\begin{definition}[conditional probability]
+
+This is the probability of an event in the restricted sample space $\Omega \cap B$. The \textbf{conditional probability} of event $A$ given event $B$ is:
+\begin{equation}
+P(A|B) = \frac{P(A \cap B)}{P(B)}, \quad \text{for } P(B) > 0
+\end{equation}
+
+\begin{itemize}
+\item $P(A|C) \neq P(C|A)$ in general
+\item $P(\Omega|C) = 1$
+\item If $A \cap B = \emptyset$, then $P(A \cup B|C) = P(A|C) + P(B|C)$
+\item $P(\cdot|C)$ is a probability function
+\end{itemize}
+
+\end{definition}
+\begin{example}[Long months and months with $'r'$]
+
+Let $L$ be the long months (31 days) and $R$ the months containing an ``r'':
+\[
+L = \{\text{Jan, Mar, May, July, Aug, Oct, Dec}\}, \qquad
+R = \{\text{Jan, Feb, Mar, Apr, Sep, Oct, Nov, Dec}\},
+\]
+so $P(L) = \frac{7}{12}$ and $P(R) = \frac{8}{12}$. If Anna is born in a long month, what is the probability she is born in a month with an ``r''?
+\begin{equation*}
+P(R|L) = \frac{P(L \cap R)}{P(L)} = \frac{P(\{Jan, Mar, Oct, Dec\})}{P(L)} = \frac{\frac{4}{12}}{\frac{7}{12}} = \frac{4}{7}
+\end{equation*}
+\emph{a-priori probability} $P(R) = \frac{8}{12}$ changes to \emph{a-posteriori} probability $P(R|L) = \frac{4}{7} < \frac{8}{12}$.
+
+\end{example}
+
+
+\begin{theorem}[Chain rule]
+
+\begin{equation}
+P(A_1 \cap A_2 \ldots \cap A_n) = P(A_1) \cdot P(A_2|A_1) \cdot \ldots \cdot P(A_n| \cap_{i=1}^{n-1} A_i)
+\end{equation}
+
+\end{theorem}
+
+\begin{example}[$B_n$: $n$ people with different birthdays]
+Let $B_n$ be the event that $n$ people all have distinct birthdays. For $n = 1$, $P(B_1) = 1$. For $n > 1$, the chain rule gives $P(B_n) = P(B_{n-1}) \cdot P(\text{$n$-th birthday differs from the previous } n-1 \mid B_{n-1})$, so
+\begin{equation*}
+P(B_n) = P(B_{n-1}) \cdot \left(1 - \frac{n-1}{365}\right) = \prod_{i=1}^{n-1}\left(1 - \frac{i}{365}\right).
+\end{equation*}
+
+\end{example}
+\begin{theorem}[law of total probability]
+
+The \textit{law of total probability} allows us to calculate probability by considering all possible cases:
+
+\begin{equation}
+P(A) = \sum_{i} P(A|B_i) \cdot P(B_i) \qquad \text{$\{B_i\}$ form a partition of the sample space $\Omega$}
+\end{equation}
+
+\end{theorem}
+
+\begin{example}[case-based reasoning]
+
+\textbf{Factory 1'}s light bulbs work for over 5000 hours in 99\% of cases. \textbf{Factory 2} in 95\% of cases. \textbf{Factory 1} supplies 60\% of the total bulbs on the market and \textbf{Factory 2} supplies 40\% of it. \emph{What is the chance that a purchased bulb will work for longer than 5000 hours?}
+
+Let $A = \text{bulbs working for longer than 5000 hours}$ Let $C_{1/2} = \text{bulbs made by Factory 1/2}$. Since $\Omega = C_1 \cup C_2$ and $C_1 \cap C_2 = \emptyset$, by the law of total probability:
+\begin{equation*}
+P(A) = P(A|C_1) \cdot P(C_1) + P(A|C_2) \cdot P(C_2) = 0.99 \cdot 0.6 + 0.95 \cdot 0.4 = 0.974
+\end{equation*}
+
+\end{example}
+
+\subsection{Independence of events}
+
+\begin{definition}[Independence of events]
+
+$A$ is \textbf{independent} of $B$ if $P(B) = 0$ or $P(A|B) = P(A)$. Intuitively, independence means one event provides no information about another.
+\begin{itemize}
+\item $A$ is independent of $B$ if and only if $P(A \cap B) = P(A) \cdot P(B)$
+\item $A$ is independent of $B$ if and only if $B$ is independent of $A$ \hfill [Symmetry]
+\item $A$ is independent of $B$ if and only if $A^c$ is independent of $B$
+\end{itemize}
+\end{definition}
+
+\begin{example}[independent and dependent events]
+
+For $P(R|L) = \frac{4}{7} \neq \frac{8}{12} = P(R)$ - knowing Anna was born in a long month changes the probability she was born in a month with $'r'$
+
+Toss 2 coins: $A_1$ is ``$H$ on toss 1'' and $A_2$ is ``$H$ on toss 2''
+  \begin{itemize}
+  \item $P(A_1) = P(A_2) = \frac{1}{2}$
+  \item $P(A_2|A_1) = \frac{P(A_2 \cap A_1)}{P(A_1)} = \frac{\frac{1}{4}}{\frac{1}{2}} = \frac{1}{2} = P(A_2)$
+  \end{itemize}
+
+\end{example}
+Physical independence implies stochastic independence, but there are stochastically independent events that are physically dependent.
+
+\begin{example}[events stochastically independent but physically related.]
+
+\begin{equation*}
+A = 2^{nd}~ roll = 3\qquad B = 1^{st}~ roll + 2^{nd}~ roll \leq 4
+\end{equation*}
+
+\end{example}
+
+\begin{definition}[conditional independence]
+
+An event $A$ is \textbf{conditionally independent} of $B$ given $C$ (where $P(C) > 0$), if 
+$P(B|C) = 0$ or $P(A|B \cap C) = P(A|C)$. It means that one event provides no information about another, given that a third event has occurred.
+\begin{itemize}
+\item $A$ is conditionally independent of $B$ given $C \iff P(A \cap B|C) = P(A|C) \cdot P(B|C)$
+\item $P(A\cap B|C) = P(A|C)P(B|C) \iff P(B \cap A|C) = P(B|C)P(A|C)$ \hfill
+\end{itemize}
+
+\end{definition}
+\begin{definition}[Independence of multiple events]
+
+Events $A_1, A_2, \ldots, A_m$ are \textbf{independent} if:
+\begin{equation}
+P(\bigcap_{i \in J} A_i) = \prod_{i \in J} P(A_i) \qquad \forall J \subseteq\{1,\dots,m\}
+\end{equation}
+This definition is stronger than pairwise independence, which only requires:
+\begin{equation}
+P(A_i \cap A_j) = P(A_i) \cdot P(A_j) \text{ for } i \neq j \in \{1, \ldots, m\}
+\end{equation}
+
+\end{definition}
+\begin{example}[Probability that at least one head in the first 10 tosses of a coin?]
+
+Let $A_i = \text{head in i-th toss}$
+\begin{equation*}
+P(\bigcup_{i=1}^{10} A_i) = 1 - P(\bigcap_{i=1}^{10} A_i^c) 
+= 1 - \prod_{i=1}^{10} P(A_i^c)  = 1 - \prod_{i=1}^{10} (1 - P(A_i)) 
+= 1 - (1 - \frac{1}{2})^{10}  = \frac{1023}{1024}
+\end{equation*}
+
+\end{example}
+\begin{theorem}[Bayes' rule]
+
+\begin{equation}
+ \overbrace{P(C_i|A)}^{\textbf{posterior probability}} = \frac{P(A|C_i) \cdot \overbrace{P(C_i)}^{\textbf{prior probability}}}{P(A)}  
+\end{equation}
+
+It is useful when $P(C_i|A)$ is not easy to calculate directly and $P(A|C_j)$ and $P(C_j)$ are known for $j = 1, \ldots, m$ (\textit{for instance, in classification problems}).
+
+\end{theorem}
+
+\begin{example}[If $A$ is independent of $B$, is $A$ conditionally independent of $B$ given $C$? i.e. if $P(A \cap B) = P(A)P(B)$, does it follow that $P(A \cap B|C) = P(A|C)P(B|C)$?]
+
+We use a counterexample: $\Omega = \{H, T\} \times \{H, T\}$ represents two coin tosses.
+\begin{equation*}
+    A = \{\text{first coin } H\} = \{(H, H), (H, T)\} \qquad B = \{\text{second coin } H\} = \{(H, H), (T, H)\}
+\end{equation*}
+We have $P(A) = P(B) = \frac{1}{2}$ and $P(A \cap B) = \frac{1}{4} = P(A)P(B)$, confirming independence.
+\begin{equation*}
+    C = \{\text{both coins have same result}\} = \{(H, H), (T, T)\}
+\end{equation*}
+We have $P(C) = \frac{1}{2}$
+$P(A \cap B|C) = \frac{P(A \cap B \cap C)}{P(C)} = \frac{1}{2} \neq P(A|C)P(B|C) = \frac{P(A \cap C)}{P(C)} \cdot \frac{P(B \cap C)}{P(C)} = \frac{1}{4}$
+
+\emph{Pairwise independence is weaker than mutual independence: $A$, $B$, $C$ are pairwise independent, but not mutually independent.}
+\end{example}
+
+\emph{This has important implications for machine learning: feature selection should not be performed by examining one feature at a time, because a feature can be non-relevant in isolation but relevant when combined with other features.}
+\begin{example}[If $A$, $B$, and $C$ are independent, then is $A$ conditionally independent of $B$ given $C$?]
+
+Independence implies $P(A \cap B \cap C) = P(A)P(B)P(C)$, therefore:
+\begin{equation}
+P(A \cap B|C) = \frac{P(A \cap B \cap C)}{P(C)} = \frac{P(A)P(B)P(C)}{P(C)} = P(A)P(B)
+\end{equation}
+Independence also implies $P(A \cap C) = P(A)P(C)$ and $P(B \cap C) = P(B)P(C)$, thus:
+\begin{equation}
+P(A|C)P(B|C) = \frac{P(A \cap C)P(B \cap C)}{P(C)^2} = \frac{P(A)P(C)P(B)P(C)}{P(C)^2} = P(A)P(B)
+\end{equation}
+Therefore, $P(A \cap B|C) = P(A|C)P(B|C)$.
+\end{example}
+\emph{This confirms that mutual independence of $A$, $B$, and $C$ implies $A$ is conditionally independent of $B$ given $C$. Marginal or merely pairwise independence does not, as the previous counterexample shows.}
+

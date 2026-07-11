@@ -1,0 +1,178 @@
+
+\section{Summaries in Statistics for Data Science}
+
+With random phenomena, we need methods to learn about their associated randomness. We can approach this through either parametric methods (efficient but less general) or non-parametric methods (more general but potentially less efficient).
+
+For large datasets with observations $x_1, \ldots, x_n$, we need to condense the information for easier visual comprehension. Graphical summaries can be categorized as:
+
+\begin{itemize}
+\item \textbf{Univariate}: empirical distribution functions, histograms, kernel density estimates
+\item \textbf{Multi-variate}: kernel density estimates, scatter plots
+\end{itemize}
+
+\subsection{Empirical Cumulative Distribution Function (ECDF)}
+\begin{definition}[ECDF and ECCDF]
+
+Given observations $x_1, \ldots, x_n$, we can define:
+\begin{itemize}
+    \item \textbf{Empirical Cumulative Distribution Function (ECDF)}
+    \begin{equation}
+F_n(x) = \frac{|\{i \in [1, n] \mid x_i \leq x\}|}{n}
+\end{equation}
+\item \textbf{Empirical Complementary Cumulative Distribution Function (ECCDF)}
+\begin{equation}
+\bar{F}_n(x) = 1 - F_n(x)
+\end{equation}
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Glivenko--Cantelli]
+The theorem justifies estimating the true CDF by the ECDF: as $n$ grows, the largest gap between them vanishes almost surely.
+\begin{equation}
+P\left(\lim_{n\to\infty} \sup_x|F(x) - F_n(x)| = 0\right) = 1
+\end{equation}
+
+This allows us to estimate other quantities by substituting $F_n$ for $F$.
+\end{theorem}
+
+\begin{example}[{Estimate the expected value $E[X]$}]
+
+\begin{equation*}
+E[X] = \sum_a a \cdot P(X = a) \approx \sum_a a \cdot \frac{|\{i \mid x_i = a\}|}{n} = \frac{1}{n}\sum_{i=1}^n x_i
+\end{equation*}
+\end{example}
+
+\subsection{Probability Mass Function: Barplots}
+
+For discrete data, a barplot counts how often each value occurs. By the law of large numbers these relative frequencies approximate the probability mass function (pmf):
+
+\begin{equation}
+P(X = a) \approx \frac{|\{i \mid x_i = a\}|}{n}
+\end{equation}
+
+The same counting fails for continuous data, where two observations almost never take exactly the same value, so every distinct value tends to appear once.
+
+\subsection{Density Function: Histograms}
+
+Histograms suit continuous data because they count frequencies over ranges of values rather than over single values. Building one proceeds in three steps:
+
+\begin{enumerate}
+\item Split the support into $m$ intervals (bins): $B_1, \ldots, B_m$, where $|B_i|$ is the bin width
+\item Count observations in each bin and normalize them:
+\begin{equation}
+A_i = \frac{|\{j \in [1, n] \mid x_j \in B_i\}|}{n} \approx P(X \in B_i)
+\end{equation}
+\item Plot bars whose area is proportional to $A_i$:
+\begin{equation}
+A_i = |B_i| \cdot H_i, \qquad H_i = \frac{|\{j \in [1, n] \mid x_j \in B_i\}|}{n|B_i|}
+\end{equation}
+\end{enumerate}
+
+\subsubsection{Choice of the Bin Width}
+
+The simplest layout uses bins of equal width, so that each bin spans the same interval of length $b$:
+\begin{equation}
+B_i = (r + (i - 1)b, r + ib] \quad i \in [1, m], \text{ where $r \leq \min\{x_i\}$ and $b$ is the bin width}
+\end{equation}
+Picking $b$ is the real decision, and a natural way to make it is to ask which width produces the density estimate closest to the truth. The Mean Integrated Square Error (MISE) measures exactly that distance, between an estimate $\hat{f}$ and the true density $f$:
+\begin{equation*}
+\text{MISE} = E\left[\int(\hat{f}(t) - f(t))^2 dt\right] = \int\cdots\int(\hat{f}(t) - f(t))^2 f(x_1) \cdots f(x_n) \,dt \,dx_1 \cdots dx_n
+\end{equation*}
+
+Two rules give closed-form widths that make this error small. Scott's normal reference rule minimizes the MISE when the true density is Normal:
+\begin{equation}
+b = 3.49 \cdot s \cdot n^{-1/3}
+\end{equation}
+where $s = \hat{\sigma} = \sqrt{\frac{1}{n-1}\sum_{i=1}^n(x_i - \bar{x})^2}$ is the sample standard deviation. Freedman--Diaconis' choice replaces $s$ with the interquartile range, which makes it more robust to outliers than Scott's rule:
+\begin{equation}
+b = 2 \cdot \text{IQR} \cdot n^{-1/3} \qquad \text{IQR} = Q_3 - Q_1 \text{ interquartile range}
+\end{equation}
+
+\begin{example}[dataset $n = 1000$ observations]
+
+Sample standard deviation $s = 2.5$, and IQR = 3.2:
+
+\textbf{Scott's rule:} $b = 3.49 \cdot 2.5 \cdot 1000^{-1/3} \approx 0.87$
+
+\textbf{Freedman--Diaconis:} $b = 2 \cdot 3.2 \cdot 1000^{-1/3} \approx 0.64$
+\end{example}
+
+Rather than fixing the width $b$, one can instead fix the number of bins $m$ directly. Once a width is chosen the two are linked by $m = \left\lceil \frac{\max\{x_i\} - \min\{x_i\}}{b} \right\rceil$, but simple heuristics set $m$ from the sample size alone: $m = \lceil\sqrt{n}\rceil$, or Sturges's formula $m = \lceil\log_2 n\rceil + 1$. In practice R's \texttt{hist} method treats the requested bin width only as a suggestion, then rounds the bins to nicer boundaries.
+
+\subsection{Density Function: Kernel Density Estimation (KDE)}
+
+As the number of bins increases, histograms become less usable: the bars turn ragged and the shape hard to read. Kernel Density Estimation avoids the problem by placing a ``pile'' of probability mass around each observation instead of binning. The shape of that pile is set by a kernel, a function $K : \mathbb{R} \rightarrow \mathbb{R}$ such that:
+\begin{itemize}
+\item $K$ is a probability density, i.e., $K(t) \geq 0$ and $\int_{-\infty}^{\infty} K(t)\,dt = 1$
+\item $K$ is symmetric, i.e., $K(-t) = K(t)$
+\item (Sometimes required) $K(t) = 0$ for $|t| > 1$, i.e., support is $[-1, 1]$
+\end{itemize}
+
+Common kernels include:
+\begin{itemize}
+\item Epanechnikov: $K(t) = \frac{3}{4}(1 - t^2)$ for $-1 \leq t \leq 1$
+\item Triweight: $K(t) = \frac{35}{32}(1 - t^2)^3$ for $-1 \leq t \leq 1$
+\item Normal: $K(t) = \frac{1}{\sqrt{2\pi}}e^{-\frac{1}{2}t^2}$ for $-\infty < t < \infty$
+\end{itemize}
+
+A second ingredient controls how wide each pile spreads. The bandwidth is a scaling factor $h$ that extends the support of $K$ from $[-1, 1]$ to $[-h, h]$: if $X \sim K(t)$, then $hX \sim \frac{1}{h}K(\frac{t}{h})$ by the change-of-units transformation.
+
+\subsubsection{Kernel Density Estimation Formula}
+
+Given observations $x_1, \ldots, x_n$, if $X \sim K$, then $hX + x_i \sim \frac{1}{h}K(\frac{t-x_i}{h})$, which is $K$ scaled and shifted at $x_i$, with support $[x_i - h, x_i + h]$.
+
+\begin{definition}[Kernel density estimate]
+
+The \textbf{kernel density estimate} is a probability density function defined as the mixture of scaled and shifted kernel densities:
+\begin{equation}
+f_{n,h}(t) = \frac{1}{nh}\sum_{i=1}^n K\left(\frac{t - x_i}{h}\right)
+\end{equation}
+\end{definition}
+
+
+
+\begin{example}[Histograms vs KDE]
+
+
+Consider a dataset of continuous measurements. A histogram with few bins might show a bimodal distribution, while a histogram with many bins might show noisy patterns. KDE can provide a smooth estimate that captures the underlying structure without the noise or discretization artifacts of histograms.
+
+For the same dataset, KDE typically shows:
+\begin{itemize}
+\item More consistent estimates across different samples from the same distribution
+\item Smoother representation of the underlying density
+\item Better handling of the tails of the distribution
+\end{itemize}
+\end{example}
+
+\subsubsection{Choice of the Bandwidth}
+
+While the choice of kernel is not critical (different kernels give similar results), the choice of bandwidth $h$ is critical and may depend on the kernel.
+
+The Mean Integrated Squared Error (MISE) is:
+\begin{equation}
+E\left[\int_{-\infty}^{\infty}(f_{n,h}(t) - f(t))^2 \,dt\right] = \int\cdots\int_{-\infty}^{\infty}(f_{n,h}(t) - f(t))^2 f(x_1) \cdots f(x_n) \,dt \,dx_1 \cdots dx_n
+\end{equation}
+
+For $f(t)$ being the Normal density, the MISE is minimized for:
+\begin{equation}
+h = \left(\frac{4}{3}\right)^{1/5} \cdot s \cdot n^{-1/5} \qquad \text{normal reference method}
+\end{equation}
+
+\begin{example}[Dataset with $n = 1000$ observations]
+
+Sample standard deviation $s = 2.5$:
+
+\textbf{Normal reference method:} $h = \left(\frac{4}{3}\right)^{1/5} \cdot 2.5 \cdot 1000^{-1/5} \approx 1.059 \cdot 2.5 \cdot 0.251 \approx 0.67$
+
+This bandwidth would provide a balance between smoothness and fidelity.
+\end{example}
+
+The normal reference method assumes a Normal $f$, so when that assumption is doubtful $h$ can instead be chosen automatically from the data. Plug-in selectors refine the bandwidth iteratively, while cross-validation selectors hold out part of the data for estimation and use the rest to evaluate the fit.
+
+A different problem arises when the support is finite: a symmetric kernel spreads mass past the boundary, into a region where the density should be zero, and the estimate becomes meaningless there. Several corrected kernels handle this:
+\begin{itemize}
+\item \textbf{Boundary kernels}: truncate the kernel at the edge and renormalize it.
+\item \textbf{Linear combination kernels}: combine kernels to cancel the leakage.
+\item \textbf{Beta boundary kernels}: use a Beta shape whose support already respects the edge.
+\item \textbf{Reflective kernels}: force the density to zero at the boundaries.
+\end{itemize}

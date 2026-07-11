@@ -1,0 +1,315 @@
+\section{Maximum Likelihood Estimation}
+
+Maximum likelihood estimation (MLE) is a method for estimating the parameters of a statistical model. This principle is based on choosing parameters that make the observed data most probable.
+
+\subsection{Tank Problem Example}
+
+Consider the problem of estimating the total number of German tanks based on a sample of observed ID numbers.
+
+We observe tank IDs drawn at random without replacement from $\{1, \ldots, N\}$, and the objective is to estimate $N$. Suppose the sample consists of the IDs 61, 19, 56, 24, 16, so $n = 5$.
+
+A first estimator builds on the sample mean. The observed values $x_1, \ldots, x_n$ are realizations of random variables $X_1, \ldots, X_n$ drawn without replacement from $\{1, \ldots, N\}$. These variables are not independent, so this is not a random sample in the strict sense; still, the marginal distribution of each $X_i$ is uniform, $X_i \sim U(1, N)$.
+
+Since the expected value of each $X_i$ is:
+\begin{equation}
+E[X_i] = \frac{N+1}{2}
+\end{equation}
+
+We can define an estimator:
+\begin{equation}
+T_1 = 2\bar{X}_n - 1
+\end{equation}
+
+This estimator is unbiased:
+\begin{equation}
+E[T_1] = 2E[\bar{X}_n] - 1 = 2\frac{N+1}{2} - 1 = N
+\end{equation}
+
+For our example, $t_1 = 2(61 + 19 + 56 + 24 + 16)/5 - 1 = 69.4$.
+
+A second estimator uses the sample maximum instead. Let $M_n = \max\{X_1, \ldots, X_n\}$. It can be shown that:
+\begin{equation}
+E[M_n] = \frac{n(N+1)}{n+1}
+\end{equation}
+
+This leads to another estimator:
+\begin{equation}
+T_2 = \frac{n+1}{n}M_n - 1
+\end{equation}
+
+Which is also unbiased:
+\begin{equation}
+E[T_2] = \frac{n+1}{n}E[M_n] - 1 = \frac{n+1}{n}\frac{n(N+1)}{n+1} - 1 = N
+\end{equation}
+
+For our example, $t_2 = \frac{6}{5}\max\{61, 19, 56, 24, 16\} - 1 = 72.2$.
+
+\subsection{The Maximum Likelihood Principle}
+
+So far we derived estimators from parameter definitions using the plug-in method. A more general principle takes over from here.
+
+\begin{definition}[Maximum Likelihood Principle]
+Given a dataset, choose the parameter(s) of interest in such a way that the data are most likely.
+\end{definition}
+
+\paragraph{Example: Geometric Distribution}
+Suppose data is generated from geometric distributions:
+\begin{equation}
+P(X_i = k) = (1-p)^{k-1}p
+\end{equation}
+where $p$ might be different for smokers and non-smokers.
+
+For smokers, we observe: 29 people with $X_i = 1$, 16 with $X_i = 2$, etc., with 3 having $X_i = 12$ and 7 having $X_i > 12$.
+
+Since the observations are independent, the likelihood function is:
+\begin{equation}
+L(p) = C \cdot P(X_i = 1)^{29} \cdot P(X_i = 2)^{16} \cdot \ldots \cdot P(X_i = 12)^{3} \cdot P(X_i > 12)^{7} = Cp^{93}(1-p)^{322}
+\end{equation}
+
+Where $C$ is a constant representing the number of ways to assign these values.
+
+By the ML principle, we should choose $\hat{p} = \arg\max_p L(p)$.
+
+Taking the derivative:
+\begin{equation}
+L'(p) = C(93p^{92}(1-p)^{322} - 322p^{93}(1-p)^{321}) = Cp^{92}(1-p)^{321}(93-415p)
+\end{equation}
+
+Setting $L'(p) = 0$ gives $p = 0$ or $p = 1$ or $p = \frac{93}{415} = 0.224$. The ML estimate is $\hat{p} = 0.224$, which differs from the naive estimate of $0.29$ based only on the proportion of ones.
+
+Maximizing the log-likelihood gives the same answer through easier algebra:
+\begin{equation}
+\log L(p) = \log C + 93\log p + 322\log(1-p)
+\end{equation}
+
+Taking the derivative:
+\begin{equation}
+\frac{d}{dp}\log L(p) = \frac{93}{p} - \frac{322}{1-p}
+\end{equation}
+
+Setting this equal to zero: $\frac{93}{p} = \frac{322}{1-p}$, which gives $p = \frac{93}{93+322} = 0.224$
+
+\subsection{Likelihood and Log-likelihood}
+
+\begin{definition}[Likelihood Function]
+Let $x_1, \ldots, x_n$ be a dataset, i.e., realizations of a random sample $X_1, \ldots, X_n$ where the density/p.m.f of $X_i$'s is $f_\theta()$, parametric on $\theta$. The likelihood function is:
+\begin{equation}
+L(\theta) = \prod_{i=1}^{n} f_\theta(x_i)
+\end{equation}
+\end{definition}
+
+\begin{definition}[Log-likelihood Function]
+The log-likelihood function is:
+\begin{equation}
+\ell(\theta) = \log L(\theta) = \sum_{i=1}^{n} \log f_\theta(x_i)
+\end{equation}
+\end{definition}
+
+\begin{definition}[Maximum Likelihood Estimator]
+The maximum likelihood estimate of $\theta$ is the value $t = \arg\max_\theta L(\theta) = \arg\max_\theta \ell(\theta)$. The statistic:
+\begin{equation}
+\hat{\theta}_{ML} = \arg\max_\theta L(\theta) = \arg\max_\theta \ell(\theta)
+\end{equation}
+is called the maximum likelihood estimator for $\theta$.
+\end{definition}
+
+\subsection{Examples of MLE}
+
+Take a random sample from $\text{Exp}(\lambda)$, where $E[X] = 1/\lambda$. The log-likelihood is:
+\begin{equation}
+\ell(\lambda) = \sum_{i=1}^{n} (\log \lambda - \lambda x_i) = n\log \lambda - \lambda\sum_{i=1}^{n} x_i = n(\log \lambda - \lambda\bar{x}_n)
+\end{equation}
+
+Taking the derivative and setting it to zero:
+\begin{equation}
+\ell'(\lambda) = 0 \iff n(\frac{1}{\lambda} - \bar{x}_n) = 0 \iff \lambda = \frac{1}{\bar{x}_n}
+\end{equation}
+
+Therefore, $\hat{\lambda}_{ML} = \frac{1}{\bar{X}_n}$ is the MLE of $\lambda$. Note that this estimator is biased.
+
+\paragraph{MLE of Upper Point of Uniform Distribution}
+Given data $x_1 = 0.98, x_2 = 1.57, x_3 = 0.31$ from $U(0,\theta)$ for unknown $\theta > 0$:
+\begin{equation}
+L(\theta) = f_\theta(x_1)f_\theta(x_2)f_\theta(x_3) = 
+\begin{cases}
+\frac{1}{\theta^3} & \text{if } \theta \geq \max\{x_1, x_2, x_3\} = 1.57 \\
+0 & \text{otherwise}
+\end{cases}
+\end{equation}
+
+This is maximized when $\theta$ is as small as possible while still being greater than or equal to the maximum observation. Therefore, the MLE is $\hat{\theta}_{ML} = \max\{X_1, \ldots, X_n\}$.
+
+\paragraph{MLE of Normal Distribution}
+For a random sample from $N(\mu, \sigma^2)$:
+\begin{equation}
+\ell(\mu, \sigma^2) = -n\log\sigma - n\log\sqrt{2\pi} - \frac{1}{2\sigma^2}\sum_{i=1}^{n}(x_i - \mu)^2
+\end{equation}
+
+Taking partial derivatives:
+\begin{equation}
+\frac{\partial}{\partial\mu}\ell(\mu, \sigma^2) = \frac{n}{\sigma^2}(\bar{x}_n - \mu)
+\end{equation}
+
+\begin{equation}
+\frac{\partial}{\partial\sigma^2}\ell(\mu, \sigma^2) = \frac{1}{2\sigma^2}\left(\frac{1}{\sigma^2}\sum_{i=1}^{n}(x_i - \mu)^2 - n\right)
+\end{equation}
+
+Setting these to zero gives $\mu = \bar{x}_n$ and $\sigma^2 = \frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x}_n)^2$.
+
+Therefore, the MLEs are $\hat{\mu}_{ML} = \bar{X}_n$ (which is unbiased) and $\hat{\sigma}^2_{ML} = \frac{1}{n}\sum_{i=1}^{n}(X_i - \bar{X}_n)^2$ (which is biased).
+
+\subsection{Loss Functions}
+
+Several loss functions can be used to evaluate estimators:
+
+\paragraph{Negative Log-likelihood (nLL)}
+\begin{equation}
+\text{nLL}(\theta) = -\ell(\theta)
+\end{equation}
+
+\paragraph{Akaike Information Criterion (AIC)} 
+Balances model fit against model simplicity:
+\begin{equation}
+\text{AIC}(\theta) = 2|\theta| - 2\ell(\theta)
+\end{equation}
+where $|\theta|$ is the number of parameters.
+
+\paragraph{Bayesian Information Criterion (BIC)}
+Applies a stronger penalty for model complexity:
+\begin{equation}
+\text{BIC}(\theta) = |\theta|\log n - 2\ell(\theta)
+\end{equation}
+
+\subsection{Cross Entropy and Negative Log-likelihood}
+
+For discrete random variables $X$, $Y$ with p.m.f. $p_X$ and $p_Y$:
+
+\begin{definition}[Cross Entropy]
+The cross entropy of $X$ with respect to $Y$ is:
+\begin{equation}
+H(X;Y) = E_X[-\log p_Y(X)] = -\sum_i p_X(a_i)\log p_Y(a_i)
+\end{equation}
+\end{definition}
+
+This represents the ``information'' or ``uncertainty'' or ``loss'' when using $Y$ to encode $X$.
+
+The negative log-likelihood can be expressed as:
+\begin{equation}
+\text{nLL}(\theta) = -\sum_{i=1}^{n}\log f_\theta(x_i) = n\,H(X;Y)
+\end{equation}
+where $X \sim F_n$ (empirical distribution) and $Y \sim F_\theta$.
+
+Therefore, minimizing nLL is equivalent to minimizing cross-entropy between the empirical and theoretical distributions.
+
+\subsection{Properties of MLE Estimators}
+
+MLE estimators have several important properties:
+
+\paragraph{Asymptotic Unbiasedness} 
+Under mild assumptions, MLEs are asymptotically unbiased:
+\begin{equation}
+\lim_{n\to\infty} E[\hat{\theta}_{ML}] = \theta
+\end{equation}
+
+\paragraph{Invariance Principle}
+If $\hat{\theta}_{ML}$ is the MLE of $\theta$ and $g()$ is an invertible function, then $g(\hat{\theta}_{ML})$ is the MLE of $g(\theta)$.
+
+For example, the MLE of $\sigma$ for normal data is:
+\begin{equation}
+\hat{\sigma}_{ML} = \sqrt{\hat{\sigma}^2_{ML}} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(X_i - \bar{X}_n)^2}
+\end{equation}
+
+However, $E[\hat{\theta}_{ML}] = \theta$ does not necessarily imply $E[g(\hat{\theta}_{ML})] = g(\theta)$.
+
+\paragraph{Asymptotic Minimum Variance}
+Under mild assumptions, MLE estimators have asymptotically the smallest variance among unbiased estimators.
+
+\subsection{Score Function and Fisher Information}
+
+\begin{definition}[Score Function]
+The score function is the random variable:
+\begin{equation}
+S(\theta) = \frac{\partial}{\partial\theta}\ell(\theta) = \sum_{i=1}^{n}\frac{\partial}{\partial\theta}\log f_\theta(X_i)
+\end{equation}
+\end{definition}
+
+\begin{definition}[Fisher Information]
+The Fisher information is the variance of the score function:
+\begin{equation}
+I(\theta) = \text{Var}(S(\theta)) = E[S(\theta)^2]
+\end{equation}
+\end{definition}
+
+Fisher information quantifies the sensitivity of $X$ with respect to $\theta$. If small changes in $\theta$ result in large changes in the density values (large $I(\theta)$, i.e. high variance of the score $S(\theta)$), then data easily provides information on the correct $\theta$.
+
+\subsection{Minimum Variance Unbiased Estimators (MVUE)}
+
+For $N(\mu, \sigma^2)$, we calculated: 
+\begin{equation}
+S(\mu) = \frac{d}{d\mu}\ell(\mu, \sigma) = \frac{n}{\sigma^2}(\bar{X}_n - \mu)
+\end{equation}
+
+Therefore:
+\begin{equation}
+I(\mu) = \text{Var}(S(\mu)) = \frac{n^2}{\sigma^4}\cdot\frac{\sigma^2}{n} = \frac{n}{\sigma^2}
+\end{equation}
+
+Fisher information is proportional to $n$ and inversely proportional to $\sigma^2$.
+
+\begin{definition}[Cramér--Rao Bound]
+For an unbiased estimator $T$ (under some assumptions):
+\begin{equation}
+\text{Var}(T) \geq \frac{1}{I(\theta)}
+\end{equation}
+\end{definition}
+
+\begin{definition}[MVUE]
+An unbiased estimator $T$ such that $\text{Var}(T) = 1/I(\theta)$ is a Minimum Variance Unbiased Estimator (MVUE).
+\end{definition}
+
+\begin{definition}[Efficiency]
+The (absolute) efficiency of an unbiased estimator is:
+\begin{equation}
+e(T) = \frac{1}{I(\theta) \cdot \text{Var}(T)} \in [0,1]
+\end{equation}
+\end{definition}
+
+\paragraph{Example: Normal Distribution}
+For the normal distribution with parameter $\mu$:
+\begin{equation}
+f_\mu(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{1}{2}(\frac{x-\mu}{\sigma})^2}
+\end{equation}
+
+The unbiased MLE of $\mu$ is $\hat{\mu}_{ML} = \bar{X}_n = (X_1 + \ldots + X_n)/n$.
+
+The Fisher information is:
+\begin{equation}
+I(\mu) = \frac{n}{\sigma^2} = \frac{1}{\text{Var}(\bar{X}_n)}
+\end{equation}
+
+Taking reciprocals: $\text{Var}(\bar{X}_n) = 1/I(\mu)$
+
+Therefore, $\hat{\mu}_{ML} = \bar{X}_n$ is a MVUE of $\mu$.
+
+\subsection{Fisher Information and MLE Standard Error}
+
+\begin{definition}[Standard Error]
+The standard deviation of the sampling distribution is called the standard error (se). It measures the uncertainty of the estimate.
+\end{definition}
+
+An MLE estimator $\hat{\theta}_{ML}$ is asymptotically unbiased and has asymptotic minimum variance.
+
+By Cramér--Rao's bound, asymptotically:
+\begin{equation}
+\text{se}(\hat{\theta}_{ML}) = \sqrt{\text{Var}(\hat{\theta}_{ML})} = \frac{1}{\sqrt{I(\theta)}}
+\end{equation}
+
+For the normal distribution and the MLE estimator $\hat{\mu}_{ML}$ of $\mu$:
+\begin{equation}
+\text{se}(\hat{\mu}_{ML}) = \frac{\sigma}{\sqrt{n}}
+\end{equation}
+
+But because $\sigma$ is unknown, we plug in its estimate $\hat{\sigma}_{ML}$:
+\begin{equation}
+\text{se}(\hat{\mu}_{ML}) = \frac{\hat{\sigma}_{ML}}{\sqrt{n}}
+\end{equation}

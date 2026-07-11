@@ -1,0 +1,254 @@
+\section{Unbiased Estimators, Efficiency and MSE}
+
+\subsection{Statistical Model for Repeated Measurements}
+
+A dataset $x_1, \ldots, x_n$ consists of repeated measurements of a phenomenon we are interested in understanding, such as measuring the speed of light. We model this dataset as the realization of a random sample.
+
+\begin{definition}
+A random sample is a collection of i.i.d. random variables $X_1, \ldots, X_n \sim F(\alpha)$, where $F()$ is the distribution and $\alpha$ its parameter(s).
+\end{definition}
+
+Given only a sample, several inference questions about the underlying population become hard. One may want to determine $E[X]$, $Var(X)$, or other functions of $X$; to determine the parameter $\alpha$ while assuming the form of $F$ is known; or, in the most general case, to determine both $F$ and $\alpha$ at once.
+
+\subsection{Estimands and Estimates}
+
+\begin{definition}
+An estimand $\theta$ is an unknown parameter of a distribution $F()$.
+An estimate $t$ of $\theta$ is a value obtained as a function $h()$ over a dataset $x_1, \ldots, x_n$:
+$t = h(x_1, \ldots, x_n)$
+\end{definition}
+
+For example, $t = \bar{x}_n = 852.4$ is an estimate of the speed of light (estimand), while $t = x_1 = 850$ is another estimate.
+
+Since $x_1, \ldots, x_n$ are modeled as realizations of $X_1, \ldots, X_n$, estimates are realizations of the corresponding sample statistics $h(X_1, \ldots, X_n)$.
+
+\begin{definition}
+A statistic is a function $h(X_1, \ldots, X_n)$ of random variables.
+An estimator of a parameter $\theta$ is a statistic $T_n = h(X_1, \ldots, X_n)$ intended to provide information about $\theta$.
+\end{definition}
+
+An estimate $t = h(x_1, \ldots, x_n)$ is a realization of the estimator $T_n = h(X_1, \ldots, X_n)$. For instance, $T_n = \bar{X}_n = (X_1 + \ldots + X_n)/n$ is an estimator of $\mu$, while $T_n = X_1$ is another estimator.
+
+\subsection{Unbiased Estimators}
+
+The probability distribution of an estimator $T$ is called the sampling distribution of $T$.
+
+\begin{definition}
+An estimator $T_n = h(X_1, \ldots, X_n)$ of a parameter $\theta$ (estimand) is unbiased if:
+\begin{equation}
+E[T_n] = \theta
+\end{equation}
+\end{definition}
+
+When the difference $E[T_n] - \theta$, called the \textbf{bias} of $T_n$, is non-zero, $T_n$ is a biased estimator: the bias is positive when $E[T_n] > \theta$ and negative when $E[T_n] < \theta$. An estimator is \textbf{asymptotically unbiased} if the bias vanishes in the limit, $\lim_{n\to\infty} E[T_n] = \theta$.
+
+Note that $E[T] = E[h(X_1, \ldots, X_n)]$ is taken over the joint distribution $\prod_{i=1}^n F(\alpha) = F(\alpha)^n$. For example, if $F()$ is continuous with density function $f()$:
+
+\begin{equation}
+E[T] = \int_{-\infty}^{\infty} \ldots \int_{-\infty}^{\infty} h(x_1, \ldots, x_n)f(x_1) \ldots f(x_n)dx_1 \ldots dx_n
+\end{equation}
+
+\subsection{Efficiency of Estimators}
+
+\begin{definition}
+Let $T_1$ and $T_2$ be unbiased estimators of the same parameter $\theta$. The estimator $T_2$ is more efficient than $T_1$ if:
+\begin{equation}
+Var(T_2) < Var(T_1)
+\end{equation}
+\end{definition}
+
+The relative efficiency of $T_2$ with respect to $T_1$ is $Var(T_1)/Var(T_2)$.
+
+For example, in estimating the speed of light, if we have $E[X_1] = E[X_2] = \ldots = E[\bar{X}_n] = c$ (all unbiased estimators), the mean is more efficient than a single value because:
+
+\begin{equation}
+Var(\bar{X}_n) = \frac{\sigma^2}{n} < \sigma^2 = Var(X_1) 
+\end{equation}
+
+The relative efficiency is:
+\begin{equation}
+\frac{Var(X_1)}{Var(\bar{X}_n)} = n
+\end{equation}
+
+Efficiency is measured through the spread of the sampling distribution, and its standard deviation carries a dedicated name: the \textbf{standard error} (SE). For the mean estimator $\bar{X}_n$ the standard error is $\sigma/\sqrt{n}$, which shrinks as $n$ grows.
+
+\subsection{Unbiased Estimators for Expectation and Variance}
+
+Common estimates are the sample mean $\bar{x}_n$ and sample variance $s^2_n$. For the mean, we have:
+\begin{equation}
+E[\bar{X}_n] = \frac{E[X_1] + \ldots + E[X_n]}{n} = \mu
+\end{equation}
+
+Since $Var(\bar{X}_n) = \sigma^2/n$, it converges to $0$ as $n \to \infty$, which is what drives the (weak) Law of Large Numbers.
+
+The sample variance is where the choice of normaliser matters. Defining $S^2_n = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X}_n)^2$, the division by $n-1$ (Bessel's correction) is exactly what makes the estimator unbiased, as the following steps show:
+
+\begin{enumerate}
+\item $E[X_i - \bar{X}_n] = E[X_i] - E[\bar{X}_n] = \mu - \mu = 0$
+\item $Var(X_i - \bar{X}_n) = E[(X_i - \bar{X}_n)^2] - E[X_i - \bar{X}_n]^2 = E[(X_i - \bar{X}_n)^2]$
+\item $X_i - \bar{X}_n = X_i - \frac{1}{n}\sum_{j=1}^n X_j = X_i - \frac{1}{n}X_i - \frac{1}{n}\sum_{j=1,j\neq i}^n X_j = \frac{n-1}{n}X_i - \frac{1}{n}\sum_{j=1,j\neq i}^n X_j$
+\item From (3): $Var(X_i - \bar{X}_n) = \frac{(n-1)^2}{n^2}\sigma^2 + \frac{1}{n^2}(n-1)\sigma^2 = \frac{n-1}{n}\sigma^2$
+\end{enumerate}
+
+Therefore:
+\begin{equation}
+E[S^2_n] = \frac{1}{n-1}\sum_{i=1}^n E[(X_i - \bar{X}_n)^2] = \frac{1}{n-1}\sum_{i=1}^n Var(X_i - \bar{X}_n) = \frac{1}{n-1}n\frac{n-1}{n}\sigma^2 = \sigma^2
+\end{equation}
+
+In general, $Var(S^2_n) = \frac{1}{n}(\mu_4 - \frac{n-3}{n-1}\sigma^4) \to 0$ as $n \to \infty$.
+
+Dividing by $n$ instead of $n-1$ gives the estimator $V^2_n = \frac{1}{n}\sum_{i=1}^n(X_i - \bar{X}_n)^2$, whose expectation follows directly from the result above:
+\begin{equation}
+E[V^2_n] = E[\frac{n-1}{n}S^2_n] = \frac{n-1}{n}\sigma^2
+\end{equation}
+
+Its bias is $E[V^2_n] - \sigma^2 = -\sigma^2/n$, so $V^2_n$ underestimates the variance but is asymptotically unbiased, since $E[V^2_n] \to \sigma^2$ when $n \to \infty$.
+
+The correction to $n-1$ has a simple explanation in terms of \textbf{degrees of freedom}. Because $S^2_n$ uses $\bar{X}_n$ in its own definition, the deviations $(X_i - \bar{X}_n)$ are not independent: once $\bar{X}_n$ is fixed, only $n-1$ of them can vary freely, and the $n$-th is implied by the other $n-1$ together with the mean. The degrees of freedom of an estimate is precisely the number of observations $n$ minus the number of parameters already estimated.
+
+\subsection{Non-functional Invariance of Unbiasedness}
+
+Unbiasedness does not survive a non-linear transformation. If $E[S^2_n] = \sigma^2$, one might expect $E[S_n] = \sigma$, but this fails. Since $g(x) = x^2$ is convex, Jensen's inequality gives
+\begin{equation}
+\sigma^2 = E[S^2_n] = E[g(S_n)] > g(E[S_n]) = E[S_n]^2
+\end{equation}
+so $E[S_n] < \sigma$, a negative bias. In general, an estimator $T$ that is unbiased for $\theta$ does not make $g(T)$ unbiased for $g(\theta)$; the property holds only for linear transformations $g()$. In fact, no non-parametric (distribution-free) unbiased estimator of $\sigma$ exists at all.
+
+\subsection{Estimators for the Median and Quantiles}
+
+Take the median estimator $T = Med(X_1, \ldots, X_n)$, where each $X_i$ has density $f(x)$ and the true median $m$ satisfies $F(m) = 0.5$. The CLT for medians gives
+\begin{equation}
+\text{for } n \to \infty, T \sim N\left(m, \frac{1}{4nf(m)^2}\right)
+\end{equation}
+so the sampling distribution centres on $m$, and $E[Med(X_1, \ldots, X_n)] = m$ in the limit.
+
+The same pattern holds for a general $p$-quantile. For the estimator $T = q_{X_1, \ldots, X_n}(p)$, with true quantile $q_p$ defined by $F(q_p) = p$, the CLT for quantiles gives
+\begin{equation}
+\text{for } n \to \infty, T \sim N\left(q_p, \frac{p(1-p)}{nf(q_p)^2}\right)
+\end{equation}
+and again the estimator is asymptotically unbiased, $E[q_{X_1, \ldots, X_n}(p)] = q_p$.
+
+\subsection{Estimator for Median Absolute Deviation (MAD)}
+
+The Median Absolute Deviation is defined as:
+\begin{equation}
+T = MAD(X_1, \ldots, X_n) = Med(|X_1 - Med(X_1, \ldots, X_n)|, \ldots, |X_n - Med(X_1, \ldots, X_n)|)
+\end{equation}
+
+For $X \sim F$, the population MAD is $Md = G^{-1}(0.5)$, where $|X - F^{-1}(0.5)| \sim G$, and for symmetric $F$ it simplifies to $Md = F^{-1}(0.75) - F^{-1}(0.5)$. As a scale measure $Md$ is more robust than the standard deviation. Under mild assumptions the CLT for MADs yields
+\begin{equation}
+\text{for } n \to \infty, T \sim N\left(Md, \frac{\sigma_1^2}{n}\right)
+\end{equation}
+so the estimator is asymptotically unbiased, $E[MAD(X_1, \ldots, X_n)] = Md$.
+
+\subsection{Estimators for Correlation}
+
+\paragraph{Pearson's correlation}
+The Pearson $r$ estimator of the true correlation $\rho = \frac{Cov(X,Y)}{\sigma_X \cdot \sigma_Y}$ is
+\begin{equation}
+r = \frac{\sum_{i=1}^n (X_i - \bar{X}) \cdot (Y_i - \bar{Y})}{\sqrt{\sum_{i=1}^n (X_i - \bar{X})^2 \cdot \sum_{i=1}^n (Y_i - \bar{Y})^2}}
+\end{equation}
+
+Its sampling distribution is highly skewed, so working with $r$ directly is awkward. The Fisher transformation $FisherZ(r) = \frac{1}{2} \log\frac{1+r}{1-r}$ maps that skewed sample onto an approximately normal scale. When $X$ and $Y$ have a bivariate normal distribution,
+\begin{equation}
+FisherZ(r) \sim N\left(FisherZ(\rho), \frac{1}{n-3}\right)
+\end{equation}
+
+so that $FisherZ^{-1}(E[FisherZ(r)]) = \rho$.
+
+Fisher's transformation also stabilizes Spearman's correlation (Pearson computed on ranks), but the asymptotic variance is not exactly $\frac{1}{n-3}$: because ranks are not bivariate normal, it is approximately $\frac{1 + r^2/2}{n-3}$ (Bonett--Wright), which reduces to the Pearson value $\frac{1}{n-3}$ only at $\rho = 0$.
+
+\paragraph{Kendall's tau}
+The Kendall $\tau_a$ estimator targets $\theta = E_{X_1,X_2 \sim F_X, Y_1,Y_2 \sim F_Y}[sgn(X_1 - X_2) \cdot sgn(Y_1 - Y_2)]$ and is computed as
+\begin{equation}
+\tau_{xy} = \frac{2\sum_{i<j} sgn(X_i - X_j) \cdot sgn(Y_i - Y_j)}{n \cdot (n-1)}
+\end{equation}
+
+For $n > 10$ its sampling distribution is well approximated by
+\begin{equation}
+\tau_{xy} \sim N\left(\theta, \frac{2(2n+5)}{9n(n-1)}\right)
+\end{equation}
+which centres on $\theta$, giving $E[\tau_{xy}] = \theta$.
+
+\subsection{Example: Estimating the Probability of Zero Arrivals}
+
+Consider $X_1, \ldots, X_n$ for $n = 30$ observations where $X_i$ = number of arrivals (of a packet, of a call, etc.) in a minute, with $X_i \sim Pois(\mu)$, where $p(k) = P(X = k) = \frac{\mu^k}{k!}e^{-\mu}$ with $E[X] = \mu$.
+
+The target is $p_0 = p(0)$, the probability of zero arrivals, and two estimators compete for it.
+
+\paragraph{Frequentist-based estimator}
+The first estimator simply counts the empirical fraction of minutes with no arrival,
+\begin{equation}
+S = \frac{|\{i | X_i = 0\}|}{n}
+\end{equation}
+so it takes one of the values $0/30, 1/30, \ldots, 30/30$ and need not land exactly on $p_0$. Writing $S = Y/n$ with $Y = 1_{X_1=0} + \ldots + 1_{X_n=0} \sim Bin(n, p_0)$ makes its expectation immediate: $E[S] = \frac{1}{n}E[Y] = \frac{n}{n}p_0 = p_0$, so $S$ is unbiased.
+
+\paragraph{Mean-based estimator}
+The second estimator exploits the Poisson form $p_0 = p(0) = e^{-\mu}$ and plugs the sample mean into it,
+\begin{equation}
+T = e^{-\bar{X}_n}
+\end{equation}
+Because the exponential is convex, Jensen's inequality gives
+\begin{equation}
+E[T] = E[e^{-\bar{X}_n}] > e^{-E[\bar{X}_n]} = e^{-\mu} = p_0
+\end{equation}
+so $T$ is biased. The bias nonetheless disappears as the sample grows. Setting $T = e^{-Z/n}$ with $Z = X_1 + \ldots + X_n$, a sum of $Poi(\mu)$ variables and therefore $Z \sim Poi(n \cdot \mu)$, one can compute
+\begin{equation}
+E[T] = \sum_{k=0}^{\infty} e^{-\frac{k}{n}} \frac{(n\mu)^k}{k!}e^{-n\mu} = e^{-n\mu} \sum_{k=0}^{\infty} \frac{(n\mu e^{-\frac{1}{n}})^k}{k!} = e^{-\mu n(1-e^{-\frac{1}{n}})} \to e^{-\mu} = p_0 \text{ for } n \to \infty
+\end{equation}
+which shows $T$ to be asymptotically unbiased. Both estimators also become tight as $n$ grows: the variance of $S$ is
+\begin{equation}
+Var(S) = \frac{1}{n^2}Var(Y) = \frac{np_0(1-p_0)}{n^2} = \frac{p_0(1-p_0)}{n} \to 0 \text{ for } n \to \infty
+\end{equation}
+and $Var(T) = E[T^2] - E[T]^2 \to 0$ for $n \to \infty$ as well.
+
+\subsection{Mean Squared Error (MSE) of an Estimator}
+
+What if one estimator is unbiased and the other is biased but with a smaller variance?
+
+\begin{definition}
+The Mean Squared Error of an estimator $T$ for a parameter $\theta$ is defined as:
+\begin{equation}
+MSE(T) = E[(T-\theta)^2]
+\end{equation}
+\end{definition}
+
+An estimator $T_1$ performs better than $T_2$ if $MSE(T_1) < MSE(T_2)$.
+
+Note that:
+\begin{equation}
+\begin{aligned}
+MSE(T) &= E[(T - E[T] + E[T] - \theta)^2] \\
+&= E[(T - E[T])^2] + (E[T] - \theta)^2 + 2E[T - E[T]](E[T] - \theta) \\
+&= Var(T) + (E[T] - \theta)^2
+\end{aligned}
+\end{equation}
+
+$E[T] - \theta$ is called the bias of the estimator.
+
+Hence, $MSE = Variance + Bias^2$. A biased estimator with small variance may be better than an unbiased one with large variance!
+
+\subsection{Best Estimators}
+
+\begin{definition}
+An estimator $T_n$ is a squared error consistent estimator if:
+\begin{equation}
+\lim_{n\to\infty} MSE(T_n) = 0
+\end{equation}
+\end{definition}
+
+For $n \to \infty$, both Bias and Variance converge to 0. For example, $\bar{X}_n$ is a squared error consistent estimator of $\mu$.
+
+What if there is no consistent estimator or if there are more than one?
+
+\begin{definition}
+An unbiased estimator $T_n$ is a Minimum Variance Unbiased Estimator (MVUE) if:
+\begin{equation}
+Var(T_n) \leq Var(S_n)
+\end{equation}
+for all unbiased estimators $S_n$.
+\end{definition}
+
+Corollary: $MSE(T_n) \leq MSE(S_n)$.
+
+$\bar{X}_n$ is an MVUE of $\mu$ if $X_1, \ldots, X_n \sim N(\mu, \sigma^2)$.

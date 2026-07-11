@@ -1,0 +1,307 @@
+\section{Discrete random variables}
+\subsection{Useful definitions}
+
+An \textbf{experiment} can be modeled through a probability space. 
+
+\begin{example}[rolling two independent 4-sided dice $\Omega = \{1, 2, 3, 4\} \times \{1, 2, 3, 4\}$]
+
+\begin{itemize}
+    \item $A = \{\text{maximum roll is 2}\} = \{(1, 2), (2, 1), (2, 2)\} \Longrightarrow  P(A) = \frac{3}{16}$
+\end{itemize}
+\end{example}
+
+\begin{definition}[Random variables]
+
+A \textbf{random variable} $X: \Omega \rightarrow \mathbb{R}$ decouples the details of a specific sample space from the probability of events of interest. The \textbf{support} or \textbf{domain} is:
+\begin{equation}
+\text{dom}(X) = \{a \in \mathbb{R} | P(X = a) > 0\} = \{a_1, a_2, ..., a_i, ...\}
+\end{equation}
+\end{definition}
+
+\begin{example}[$X((a,b)) = \max(a,b)$]
+
+\begin{itemize}
+    \item Corresponding random variable: $A = \{(a,b) \in \Omega | X((a,b)) = 2\} = X^{-1}(2)$
+    \item Induced probability $P_X(X = 2) \stackrel{def}{=} P(X^{-1}(2))$
+\end{itemize}
+\end{example}
+
+\begin{definition}[Probability Mass Function (PMF)]
+
+The \textbf{PMF} $p(a)$ has the following properties:
+\begin{itemize}
+\item $p(a_i) > 0$ for $i = 1, 2, ...$
+\item $p(a_1) + p(a_2) + ... = 1$ and $p(a) = 0$ if $a \notin \text{dom}(X)$
+\end{itemize}
+\end{definition}
+
+    
+\begin{definition}[Cumulative Distribution Function (CDF)]
+
+\textbf{CDF} of a discrete random variable:
+\begin{equation}
+F(a) = P(X \in \{a_i | a_i \leq a\}) = P(X \leq a) = \sum_{a_i \leq a} p(a_i)
+\end{equation}
+\begin{itemize}
+\item If $a \leq b$ then $F(a) \leq F(b)$ \hfill [non-decreasing]
+\item $P(a < X \leq b) = F(b) - F(a) = \sum_{a < a_i \leq b} p(a_i)$
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Complementary CDF (CCDF)]
+
+\begin{equation}
+\bar{F}(a) = P(X > a) = 1 - P(X \leq a) = 1 - F(a) = \sum_{a_i > a} p(a_i)
+\end{equation}
+\end{definition}
+
+\begin{definition}[Identical distributed]
+
+$X$ and $Y$ are \textbf{identically distributed} (in symbols, $X \sim Y$), if:
+\begin{equation}
+F_X = F_Y \quad \iff \quad
+F_X(a) = F_Y(a) \text{ for all } a \in \mathbb{R}
+\end{equation}
+\emph{Being identically distributed does not mean the variables are equal.}
+\end{definition}
+
+For the same probability space $\Omega$, several random variables can be defined. Random variables related to the same experiment often influence one another. In general:
+\begin{equation}
+P_{XY}(X = a, Y = b) = P(\{\omega \in \Omega | X(\omega) = a \text{ and } Y(\omega) = b\}) = P(X^{-1}(a) \cap Y^{-1}(b))
+\end{equation}
+
+
+\begin{example}[$\Omega = \{(i,j) | i,j \in 1,...,6\}$ representing rolls of two dice]
+
+\begin{itemize}
+\item $X((i,j)) = i + j$ and $Y((i,j)) = \max(i,j)$
+\item $P(X = 4, Y = 3) = P(X^{-1}(4) \cap Y^{-1}(3)) = P(\{(3,1), (1,3)\}) = \frac{2}{36}$
+\end{itemize}
+\end{example}
+
+\begin{definition}[Joint PMF]
+
+The \textbf{joint distribution} function $F: \mathbb{R} \times \mathbb{R} \rightarrow [0,1]$ is:
+\begin{equation}
+F_{XY}(a, b) = P(X \leq a, Y \leq b) = \sum_{a_i \leq a, b_i \leq b} p(a_i, b_i)
+\end{equation}
+By generalized additivity, the marginal PMFs can be derived:
+\begin{align}
+p_X(a) &= P_X(X = a) = \sum_b P_{XY}(X = a, Y = b) \\
+p_Y(b) &= P_Y(Y = b) = \sum_a P_{XY}(X = a, Y = b)
+\end{align}
+\end{definition}
+
+\begin{definition}[Marginal PMF]
+
+The \textbf{marginal distribution functions} are:
+\begin{align}
+F_X(a) &= P_X(X \leq a) = \lim_{b \rightarrow \infty} F_{XY}(a, b)
+\\
+F_Y(b) &= P_Y(Y \leq b) = \lim_{a \rightarrow \infty} F_{XY}(a, b)
+\end{align}
+\emph{Deriving the joint PMF from marginal PMFs is not always possible, except for independent events.}
+\end{definition}
+
+
+\begin{definition}[Conditional distribution]
+
+Given the joint distribution $P_{XY}$ of $X$ and $Y$. The \textbf{conditional distribution} of $X$ given $Y \in B$ with $P_Y(Y \in B) > 0$, is the function $F_{X|Y \in B}: \mathbb{R} \rightarrow [0,1]$:
+\begin{equation}
+F_{X|Y \in B}(a) = P_{X|Y}(X \leq a|Y \in B) = \frac{P_{XY}(X \leq a, Y \in B)}{P_Y(Y \in B)} \text{ for } -\infty < a < \infty
+\end{equation}
+This represents the distribution of $X$ after knowing $Y \in B$. The chain rule states:
+\begin{equation}
+P_{XY}(X \leq a, Y \in B) = P_{X|Y}(X \leq a|Y \in B)P_Y(Y \in B)
+\end{equation}
+
+\end{definition}
+\begin{example}[application to binary classifiers]
+
+In machine learning, binary classifiers can be modeled using random variables:
+\begin{itemize}
+\item Sample space: $\Omega = \{f, m\} \times \mathbb{N} \times \{+, -\}$
+\item Predictive features: 
+  \begin{itemize}
+  \item Gender: $G((g, a, c)) = 1$ if $g$ is $f$ and $0$ otherwise
+  \item Age: $A((g, a, c)) = a$
+  \end{itemize}
+\item True-Class: $Y((g, a, c)) = 1$ if $c = +$ and $0$ otherwise
+\item Binary Classifier: $\hat{Y}((g, a, c)) = 1$ if $clf((g, a)) = +$ and $0$ otherwise
+\end{itemize}
+
+Performance metrics:
+\begin{itemize}
+\item True Accuracy: $P(Y = \hat{Y})$
+\item True Precision: $P(Y = 1| \hat{Y} = 1)$
+\item True Recall: $P(\hat{Y} = 1|Y = 1)$
+\end{itemize}
+
+These probabilities are unknown and can only be estimated on a sample (test set).
+\end{example}
+
+\subsection{Independence of random variables and Bayes' rule}
+
+\begin{definition}[Independence]
+
+$X$ is \textbf{independent} from $Y$ (denoted $X \perp\!\!\!\perp Y$), if for all $P_Y(Y \leq b) > 0$:
+\begin{equation}
+P_{X|Y}(X \leq a|Y \leq b) = P_X(X \leq a) \text{ for } -\infty < a < \infty
+\end{equation}
+\begin{itemize}
+\item $X \perp\!\!\!\perp Y$ if and only if $P_{XY}(X \leq a, Y \leq b) = P_X(X \leq a) \cdot P_Y(Y \leq b)$ for $-\infty < a, b < \infty$
+\item $X \perp\!\!\!\perp Y$ if and only if $Y \perp\!\!\!\perp X$ \hfill [symmetry]
+\end{itemize}
+For discrete random variables:
+\begin{itemize}
+\item $X \perp\!\!\!\perp Y$ if and only if $P_{XY}(X = a, Y = b) = P_X(X = a) \cdot P_Y(Y = b)$ for $-\infty < a, b < \infty$
+\item $X \perp\!\!\!\perp Y$ if and only if $P_{XY}(X \in A, Y \in B) = P_X(X \in A) \cdot P_Y(Y \in B)$ for $A, B \subseteq \mathbb{R}$
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Sum of independent discrete random variables]
+Given $X$, $Y$ and $Z = X + Y$:
+\begin{equation}
+p_Z(c) = \sum_j p_X(c - b_j) \cdot p_Y(b_j) \qquad \textit{[PMF]}
+\end{equation}
+\end{theorem}
+
+\begin{definition}[Multiple independence]
+$X_1, ..., X_n$ are \textbf{independent}, if:
+\begin{equation}
+P_{X_1,...,X_n}(X_1 \leq a_1, ..., X_n \leq a_n) = \prod_{i=1}^n P_{X_i}(X_i \leq a_i) \text{ for } -\infty < a_1, ..., a_n < \infty
+\end{equation}
+
+For discrete random variables, $X_1, ..., X_n$ are independent if and only if:
+\begin{equation}
+P_{X_1,...,X_n}(X_1 = a_1, ..., X_n = a_n) = \prod_{i=1}^n P_{X_i}(X_i = a_i) \text{ for } -\infty < a_1, ..., a_n < \infty
+\end{equation}
+
+\end{definition}
+
+\begin{definition}[independent and identically distributed (i.i.d.)]
+
+Random variables $X_1, ..., X_n$ are i.i.d. if they are independent and $X_i \sim F$ for $i = 1, ..., n$ for some distribution $F$.
+\end{definition}
+
+
+\begin{definition}[Conditional PMF]
+
+The \textbf{conditional PMF} of $X$ given $Y = b$ with $P_Y(Y = b) > 0$ is:
+\begin{equation}
+p_{X|Y}(a|b) = \frac{p_{XY}(a, b)}{p_Y(b)} \quad\text{ i.e., } P_{X|Y}(X = a|Y = b) = \frac{P_{XY}(X = a, Y = b)}{P_Y(Y = b)}
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Discrete Bayes' rule]
+
+\begin{equation}
+p_{X|Y}(x|y) = \frac{p_{Y|X}(y|x)p_X(x)}{p_Y(y)} = \frac{p_{Y|X}(y|x)p_X(x)}{\sum_{a \in dom(X)} p_{Y|X}(y|a)p_X(a)}
+\end{equation}
+\end{theorem}
+
+\subsection{Common discrete distributions}
+\begin{definition}[Uniform discrete distribution]
+
+$X$ has the \textbf{uniform discrete distribution} $X \sim U(m, M)$ with $m, M \in \mathbb{Z}$ such that $m \leq M$, if its PMF is:
+\begin{align}
+p(a) &= \frac{1}{M - m + 1} \text{ for } a = m, m+1, ..., M &&[PMF]
+\\
+F(a) &= \frac{\lfloor a \rfloor - m + 1}{M - m + 1} \text{ for } m \leq a \leq M && [CDF]
+\end{align}
+\textbf{Intuitively:} all integers in $[m, M]$ have equal chances of being observed.
+
+\textbf{Example:} a fair 6-faced die follows $U(1, 6)$.
+\end{definition}
+
+\begin{definition}[Benford's distribution]
+
+$X$ has the \textbf{Benford's distribution} $X \sim Ben$ if its PMF is:
+\begin{equation}
+p(a) = \log_{10}\left(1 + \frac{1}{a}\right) \text{ for } a = 1, 2, ..., 9
+\end{equation}
+\textbf{Intuitively:} the frequency of leading digits in many real-life numerical datasets.
+
+\textbf{Example:} the leading digits of $2^n$.
+\end{definition}
+
+\begin{definition}[Bernoulli distribution]
+
+$X$ has the \textbf{Bernoulli distribution} $X \sim Ber(p)$ where $0 \leq p \leq 1$, if its PMF is:
+\begin{equation}
+p_X(a) = 
+\begin{cases}
+p & \text{if } a = 1 \\
+1-p & \text{if } a = 0
+\end{cases} \quad\quad or \quad\quad p_X(a) = p^a \cdot (1-p)^{1-a} \text{ for } a \in \{0, 1\}
+\end{equation} 
+\textbf{Intuitively:} models success/failure outcomes.
+
+\textbf{Example:} getting heads when tossing a coin, testing for a disease, ...
+\end{definition}
+
+\begin{definition}[Binomial distribution]
+$X$ has a \textbf{binomial distribution} $X \sim Bin(n, p)$ with $n \in \mathbb N$, $p \in (0, 1)$, if its PMF is:
+\begin{equation}
+p_X(k) = P(X = k) = \binom{n}{k} p^k (1-p)^{n-k} \text{ for } k = 0, 1, 2, ..., n
+\end{equation}
+\textbf{Intuitively: }models the number of successes in $n$ Bernoulli trials. 
+\begin{equation}
+X = \sum_{i=1}^n X_i \sim Bin(n, p) \qquad X_i \sim Ber(p), X_i ~i.i.d.
+\end{equation}
+\emph{The term $p^k \cdot (1-p)^{n-k}$ is the probability of observing first $k$ heads and then $n-k$ tails, while $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ is the number of ways to choose which $k$ variables show success.}
+\end{definition}
+
+\begin{definition}[Geometric distribution]
+
+$X$ has a \textbf{geometric distribution} $X \sim Geo(p)$ where $0 < p \leq 1$, if its PMF is:
+\begin{equation}
+p_X(k) = P(X = k) = (1-p)^{k-1} \cdot p \text{ for } k = 1, 2, 3, ...
+\end{equation}
+\textbf{Intuitively:} number of Bernoulli trials up to and including the first success (which toss is the first head).
+\begin{equation}
+X = \min_i(X_i = 1) \sim Geo(p) \qquad X_i \sim Ber(p), X_i ~i.i.d.
+\end{equation}
+\begin{itemize}
+    \item $\bar{F}(a) = P(X > a) = (1-p)^{\lfloor a \rfloor}$ \hfill \emph{[CCDF]}
+    \item $F(a) = P(X \leq a) = 1 - \bar{F}(a) = 1 - (1-p)^{\lfloor a \rfloor}$ \hfill \emph{[CDF]}
+\end{itemize}
+\textbf{Property:} \emph{memoryless }$P(X > n + k | X > k) = P(X > n)$
+\end{definition}
+
+\begin{definition}[Negative Binomial Distribution]
+
+$X$ has a \textbf{negative binomial distribution} $X \sim NBin(n, p)$ with $n = 0, 1, 2, ...$ and $0 < p \leq 1$, if its PMF is:
+\begin{equation}
+p_X(k) = P(X = k) = \binom{k + n - 1}{k} (1-p)^k \cdot p^n \text{ for } k = 0, 1, 2, ...
+\end{equation}
+\textbf{Intuitively:} models the number of failures before the $n$-th success in Bernoulli trials. 
+\begin{equation}
+X = \sum_{i=1}^n X_i - n \sim NBin(n, p) \qquad X_i \sim Geo(p), X_i ~i.i.d.
+\end{equation}
+\emph{$(1-p)^k \cdot p^n$ probability of observing first $k$ tails and then $n$ heads; $\binom{k+n-1}{k} = \frac{(k+n-1)!}{k!(n-1)!}$ is the number of ways to choose the first $k$ among $k + n - 1$ (last one must be a success).}
+\end{definition}
+
+\begin{definition}[Poisson distribution]
+
+$X$ has a \textbf{Poisson distribution} $X \sim Poi(\mu)$ with  $\mu > 0$ if its PMF is:
+\begin{equation}
+p_X(k) = P(X = k) = \frac{\mu^k e^{-\mu}}{k!} \text{ for } k = 0, 1, 2, ...
+\end{equation}
+\textbf{Intuitively:} models the number of events in a fixed interval if these events occur with a known constant mean rate $\mu$ and independently of the last event.
+
+\textbf{Examples:}
+\begin{itemize}
+\item \emph{Telephone calls arriving in a system}
+\item \emph{Number of patients arriving at a hospital}
+\item \emph{Customers arriving at a counter}
+\end{itemize}
+\end{definition}
+
+
+\begin{theorem}[Law of rare events]
+
+    When $n \rightarrow \infty$: $Bin(n, \frac{\mu}{n}) \rightarrow Poi(\mu)$. 
+    
+    \textbf{Examples:} number of typos in a book or number of cars involved in accidents.
+\end{theorem}

@@ -1,0 +1,225 @@
+\section{Expectation and Variance}
+
+\subsection{Expectation of random variables}
+
+\begin{definition}[Expected value of \textbf{discrete} random variable]
+
+The \textbf{expected value} (or \textbf{mean}) of a discrete random variable $X$ is defined as:
+\begin{equation}
+E[X] = \sum_{i} a_i \cdot p(a_i) \quad \text{$a_i$ possible values of $X$, $p(a_i)$ p.m.f.}
+\end{equation}
+\emph{This represents the weighted average of all possible values, with weights being the probabilities. It can be interpreted as the center of gravity of the distribution.}
+\end{definition}
+
+
+\begin{example}[expected value for lottery]
+For a lottery ticket with a winning probability of $p = 1/10000$, if we let $X$ be the number of weeks until we win (following a geometric distribution).
+\begin{equation*}
+X \sim \text{Geo}(p) \quad \text{with} \quad P(X = k) = (1-p)^{k-1} \cdot p \quad \text{for} \quad k = 1, 2, \ldots
+\end{equation*}
+The expected number of weeks until winning is $E[X] = \sum_{k=1}^{\infty} k \cdot (1-p)^{k-1} \cdot p = \frac{1}{p} = 10000$. This calculation uses the fact that $\sum_{k=1}^{\infty} k \cdot x^{k-1} = \frac{1}{(1-x)^2}$ for $|x| < 1$.
+\end{example}
+
+The expected value may be infinite or may not exist at all. 
+\begin{itemize}
+    \item \textbf{Non-convergent case:} for a random variable with $p(2^k) = p(-2^k) = 2^{-k}$ for $k = 2, 3, \ldots$:
+\begin{equation}
+E[X] = \sum_{k=2}^{\infty} 2^k \cdot 2^{-k} - \sum_{k=2}^{\infty} 2^k \cdot 2^{-k} = \infty - \infty \quad \text{(undefined)}
+\end{equation}
+    \item \textbf{Convergence condition:} $E[X]$ is finite if $\sum_i |a_i| p(a_i) < \infty$
+\end{itemize}
+
+\begin{definition}[Expectation of \textbf{continuous} random variable]
+
+The \textbf{expected value} of a continuous random variable $X$ with probability density function $f(x)$ is:
+\begin{equation}
+E[X] = \int_{-\infty}^{\infty} x \cdot f(x) \, dx
+\end{equation}
+\emph{Note:} $E[X]$ is \textbf{finite} if $\int_{-\infty}^{\infty} |x| \cdot f(x) \, dx < \infty$. Also note that $E[g(X)] \neq g(E[X])$ in general.
+
+\end{definition}
+
+\begin{example}[{$E[X]$ may not exists}]
+
+\begin{equation*}
+f(x) = \frac{1}{\pi(1+x^2)} \qquad \text{[Cauchy distribution]} \Rightarrow E[X] = + \infty - \infty \quad(\textbf{Undefined})
+\end{equation*}
+\end{example}
+
+
+\begin{theorem}[Change of Variable Formula]
+
+For $Y = g(X)$:
+\begin{equation}
+E[g(X)] = \sum_{x} g(x) \cdot P_X(X = x) \quad \text{(Discrete case)}
+\end{equation}
+\begin{equation}
+E[g(X)] = \int_{-\infty}^{\infty} g(x) \cdot f_X(x) \, dx \quad \text{(Continuous case)}
+\end{equation}
+\textit{Also known as the ``rule of the lazy statistician'', allows to compute expectations of functions of random variables without deriving the distribution of the function.}
+\end{theorem}
+
+\begin{example}[$X \sim U(0, 10)$ representing the width of a square field]
+
+\begin{equation}
+E[X^2] = \int_{0}^{10} x^2 \cdot \frac{1}{10} \, dx = \frac{1}{10} \cdot \frac{10^3}{3} = \frac{100}{3}
+\end{equation} 
+\end{example}
+
+\begin{theorem}[Change of Units]
+
+For constants $r$ and $s$:
+\begin{equation}
+E[rX + s] = r \cdot E[X] + s
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Jensen's Inequality]
+
+\begin{align}
+g(E[X]) \leq E[g(X)] && \text{if $g$ is convex (i.e., $g''(x) \geq 0$)} \\
+g(E[X]) \geq E[g(X)] && \text{if $g$ is concave (i.e., $g''(x) \leq 0$)}
+\end{align}
+\end{theorem}
+
+\subsection{Distributions of functions of random variables}
+
+\begin{definition}[Distribution in the discrete Case]
+Given a discrete random variable $X$ and $Y = g(X)$:
+\begin{equation}
+P_Y(Y = y) = \sum_{g(x)=y} P_X(X = x) = \sum_{x \in g^{-1}(y)} P_X(X = x)
+\end{equation}
+
+\end{definition}
+\begin{example}[$X \sim U(1, 200)$ number of tickets sold with a capacity of 150]
+we can define $Y = \max\{X - 150, 0\}$ as the number of overbooked tickets.
+\begin{equation}
+P_Y(Y = y) = 
+\begin{cases}
+\frac{150}{200} & \text{if } y = 0 \\
+\frac{1}{200} & \text{if } 1 \leq y \leq 50
+\end{cases}
+\end{equation}
+\end{example}
+
+\begin{definition}[Distribution in the continuous case]
+Given a continuous random variable $X$ and $Y = g(X)$ where $g$ is monotonic: f $g$ is increasing, then:
+\begin{equation}
+F_Y(y) = F_X(g^{-1}(y)) \quad \text{and} \quad f_Y(y) = f_X(g^{-1}(y)) \cdot \frac{dg^{-1}(y)}{dy}
+\end{equation}
+\end{definition}
+
+\begin{example}[Log-normal distribution $Y = e^X$ where $X \sim N(\mu, \sigma^2)$]
+
+\begin{equation*}
+f_Y(y) = \frac{1}{y \sigma\sqrt{2\pi}} e^{-\frac{1}{2}(\frac{\log y - \mu}{\sigma})^2} \quad \text{for } y > 0
+\end{equation*}
+\end{example}
+\begin{example}[$X \sim U(0, 1)$ representing a radius and $Y = \pi X^2$ representing the area]
+
+\begin{equation}
+f_Y(y) = \frac{1}{2\sqrt{\pi y}} \quad \text{for } 0 \leq y \leq \pi
+\end{equation}
+\end{example}
+
+\subsubsection{Variance, Standard Deviation and Central Tendency}
+
+\begin{definition}[Variance and standard deviation]
+
+The variance measures the spread of the distribution around its mean. The standard deviation has the same dimension as the random variable itself. Given $X$:
+\begin{itemize}
+    \item $\text{Var}(X) = E[(X - E[X])^2]$ \hfill \emph{[Variance]}
+    \item $\sigma_X = \sqrt{\text{Var}(X)}$ \hfill \emph{[Standard deviation]}
+\end{itemize}
+
+\end{definition}
+\begin{example}[Comparing two investments with the same expected return of 500]
+\begin{itemize}
+\item \emph{Investment A:} $P(X = 450) = 0.5, P(X = 550) = 0.5 \implies \text{Var}(X) = 50^2, \sigma_X = 50$
+\item \emph{Investment B:} $P(X = 0) = 0.5, P(X = 1000) = 0.5 \implies \text{Var}(X) = 500^2, \sigma_X = 500$
+\end{itemize}
+Investment B has much higher risk due to its higher variance.
+\end{example}
+
+
+\begin{theorem}[Computational formula for variance]
+
+\begin{align}
+\text{Var}(X) &= E[(X - E[X])^2] = E[X^2 + E[X]^2 - 2XE[X]] 
+\\ &= E[X^2] + E[X]^2 - 2E[X]E[X]  = E[X^2] - E[X]^2
+\end{align}
+\textit{Note:} variance is insensitive to shifts ($s$) but is affected by scaling ($r$)
+\begin{equation}
+\text{Var}(rX + s) = r^2 \cdot \text{Var}(X) \qquad r,s ~constant
+\end{equation}
+
+\end{theorem}
+\begin{theorem}[{$E[X]$ and $Var(X)$ for bounded random variables}]
+ Given $X$ with $P(a \leq X \leq b) = 1$, this theorem provides bounds on the expectation and variance for any random variable with bounded support.
+\begin{equation}
+a \leq E[X] \leq b
+\end{equation}
+\begin{equation}
+0 \leq \text{Var}(X) \leq \frac{(b-a)^2}{4}
+\end{equation}
+\end{theorem}
+
+\begin{definition}[Median and mode]
+
+The median $m_X$ of a random variable $X$ is the value such that $P(X \leq m_X) \geq 0.5$ and $P(X \geq m_X) \geq 0.5$. The median minimizes the absolute deviation:
+\begin{equation}
+E[|X - m_X|] \leq E[|X - a|] \quad \text{for any } a \in \mathbb{R}
+\end{equation}
+The \textbf{mode} for a discrete \emph{random variable} is the value $a$ such that $p(a)$ is maximum:
+\begin{equation}
+\text{mode} = \arg\max_a p(a)
+\end{equation}
+For a continuous random variable, the \textbf{mode} is a value $x$ such that $f(x)$ is a local maximum. A unimodal distribution has only one mode.
+\emph{Note:} $|E[X] - m_X| \leq \sigma_X$
+\end{definition}
+
+\newpage 
+\subsection{Distribution, expectation and variance recap}
+
+\begin{table}[h]
+\footnotesize
+\centering
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabularx}{0.86\textwidth}{@{}ccccc@{}}
+  \toprule
+  Distribution       & $X\sim$           & $P(X=k)$                                              & $E[X]$                            & $\mathrm{Var}(X)$                  \\
+  \midrule
+  Uniform            & $U(m,M)$                     & $\displaystyle \frac{1}{M - m + 1}$                   & $\displaystyle \frac{m + M}{2}$   & $\displaystyle \frac{(M - m + 1)^2 - 1}{12}$ \\[6pt]
+  Bernoulli          & $\mathrm{Ber}(p)$            & $p^k(1-p)^{1-k}$                                      & $p$                               & $p(1-p)$                          \\[6pt]
+  Binomial           & $\mathrm{Bin}(n,p)$          & $\displaystyle \binom{n}{k}p^k(1-p)^{n-k}$            & $np$                              & $np(1-p)$                         \\[6pt]
+  Geometric          & $\mathrm{Geo}(p)$            & $p(1-p)^{k-1}$                                        & $\displaystyle \frac{1}{p}$       & $\displaystyle \frac{1-p}{p^2}$   \\[6pt]
+  Negative Binomial  & $\mathrm{NBin}(n,p)$         & $\displaystyle \binom{k+n-1}{n-1}p^n(1-p)^k$          & $\displaystyle \frac{n(1-p)}{p}$    & $\displaystyle \frac{n(1-p)}{p^2}$ \\[6pt]
+  Poisson            & $\mathrm{Poi}(\mu)$          & $\displaystyle \frac{\mu^k e^{-\mu}}{k!}$             & $\mu$                             & $\mu$                             \\
+  \bottomrule
+\end{tabularx}
+\caption{Mathematical properties of discrete distributions}
+\label{tab:discrete_distributions}
+\end{table}
+
+
+\begin{table}[h]
+\footnotesize
+\centering
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{0.61\textwidth}{@{}ccccc@{}}
+  \toprule
+  Distribution   & $X\sim$                                & $f_X(x)$                                                                          & $E[X]$                                   & $\mathrm{Var}(X)$                           \\
+  \midrule
+  Uniform        & $U(\alpha,\beta)$                                 & $\displaystyle \frac{1}{\beta - \alpha}$                                          & $\displaystyle \frac{\alpha + \beta}{2}$ & $\displaystyle \frac{(\beta-\alpha)^2}{12}$  \\[6pt]
+  Exponential    & $\mathrm{Exp}(\lambda)$                           & $\displaystyle \lambda e^{-\lambda x}$                                            & $\displaystyle \frac{1}{\lambda}$        & $\displaystyle \frac{1}{\lambda^2}$         \\[6pt]
+  Normal         & $\mathcal{N}(\mu,\sigma^2)$                       & $\displaystyle \frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}}$     & $\mu$                                    & $\sigma^2$                                   \\[6pt]
+  Erlang         & $\mathrm{Erl}(n,\lambda)$                        & $\displaystyle \frac{\lambda^n x^{n-1}e^{-\lambda x}}{(n-1)!}$                    & $\displaystyle \frac{n}{\lambda}$         & $\displaystyle \frac{n}{\lambda^2}$           \\[6pt]
+  Gamma          & $\Gamma(\alpha,\lambda)$                         & $\displaystyle \frac{\lambda^\alpha x^{\alpha-1}e^{-\lambda x}}{\Gamma(\alpha)}$ & $\displaystyle \frac{\alpha}{\lambda}$    & $\displaystyle \frac{\alpha}{\lambda^2}$      \\[6pt]
+  Chi-Square     & $\chi^2(k)$                                       & $\displaystyle \frac{x^{\frac{k}{2}-1}e^{-x/2}}{2^{k/2}\,\Gamma(k/2)}$           & $k$                                      & $2k$                                         \\
+  \bottomrule
+\end{tabularx}
+\caption{Mathematical properties of continuous probability distributions}
+\label{tab:continuous_distributions}
+\end{table}
+

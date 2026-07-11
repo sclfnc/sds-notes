@@ -1,0 +1,159 @@
+\section{Correction under shift}
+A classifier's precision and accuracy, read off a test set through Bayes' rule, hold only when the test set mirrors the population. When the two disagree (selection bias, prior shift), the confusion-matrix estimates need correction. The Covid-19 test below shows how sharply precision depends on prevalence, motivating the correction formulas that follow.
+
+\begin{example}[Testing for Covid-19]
+
+\begin{itemize}
+\item $\Omega = \{$ people aged 18 or higher $\}$
+\item $+ = \{$ people tested positive $\}$, $- = \{$ people tested negative $\} = +^c$
+\item $C = \{$ people with \emph{Covid-19} $\}$, $C^c = \{$ people without \emph{Covid-19} $\}$
+\end{itemize}
+From lab experiments on a sample of people with and without \emph{Covid-19}:
+\begin{itemize}
+\item $P(+|C) = 0.99$ \hfill [Sensitivity/Recall/True Positive Rate]
+\item $P(-|C^c) = 0.99$ \hfill [Specificity/True Negative Rate]
+\end{itemize}
+\emph{What is the probability I really have Covid-19 given that I tested positive?} [Precision]
+\begin{align*}
+P(C|+) & = \frac{P(C \cap +)}{P(+)} = \frac{P(+|C) \cdot P(C)}{P(+)} = \frac{P(+|C) \cdot P(C)}{P(+|C) \cdot P(C) + P(+|C^c) \cdot P(C^c)}
+\\
+ & = \frac{0.99 \cdot P(C)}{0.99 \cdot P(C) + 0.01 \cdot (1 - P(C))}
+\end{align*}
+$P(C)$ (probability of having Covid-19) is unknown. 
+The precision of the test varies significantly with the prevalence of the disease in the population.
+\begin{align*}
+& P(C) = 0.02 \implies P(C|+) = 0.67
+\\
+&P(C) = 0.06 \implies P(C|+) = 0.86
+\\
+&P(C) = 0.10 \implies P(C|+) = 0.92
+\end{align*}
+
+\end{example}
+
+\subsection{Binary classifiers and correction under shift}
+\begin{example}[classification problem $\Omega = \{f, m\} \times \mathbb{N} \times \{+, -\}$]
+\begin{itemize}
+  \item $G$ gender, $G = f$ is $\{\omega \in \Omega | \omega = (f, *, *)\}$
+  \item $A$ age, $A = 25$ is $\{\omega \in \Omega | \omega = (*, 25, *)\}$
+  \item $Y$ true class ($Y = +/-$ is $\{\omega \in \Omega | \omega = (\_~, \_~, +/-)\}$)
+\end{itemize}
+A \textbf{binary classifier} is defined as $\hat{Y}: \{f, m\} \times \mathbb{N} \rightarrow \{+, -\}$ predicted class:
+\begin{itemize}
+\item $\hat{Y} = +$ is $\{(g, a, c) \in \Omega | \hat{Y}((g, a)) = +\}$, e.g., predicted Covid-19 positive
+\item $\hat{Y} = -$ is $\{(g, a, c) \in \Omega | \hat{Y}((g, a)) = -\}$, e.g., predicted Covid-19 negative
+\end{itemize}
+\end{example}
+Important classifier metrics:
+\begin{itemize}
+\item $P(Y = \hat{Y})$, i.e., $P(Y = + \cap \hat{Y} = +) + P(Y = - \cap \hat{Y} = -)$ \hfill  \emph{[True Accuracy]}
+\item $P(Y = +| \hat{Y} = +)$ \hfill \emph{[True Precision]}
+\item $P(\hat{Y} = +|Y = +)$ \hfill \emph{[True Recall]}
+\end{itemize}
+These probabilities are typically unknown and can only be estimated on a sample (test set).
+
+\subsubsection{Precision of Classifiers}
+Given a confusion matrix for a test set, we estimate:
+\begin{itemize}
+\item $P(\hat{Y} = +|Y = +) \approx \frac{TP}{P}$ [Sensitivity/Recall/TPR]
+\item $P(\hat{Y} = -|Y = -) \approx \frac{TN}{N}$ [Specificity/TNR]
+\end{itemize}
+The probability of being truly positive given a positive prediction [Precision] is:
+
+\begin{align*}
+&P(Y = +| \hat{Y} = +) &&= \frac{P(\hat{Y} = +|Y = +) \cdot P(Y = +)}{P(\hat{Y} = +|Y = +) \cdot P(Y = +) + (1 - P(\hat{Y} = -|Y = -)) \cdot P(Y = -)}
+\\
+&&&\approx \frac{\frac{TP}{P} \cdot \frac{P}{P + N}}{\frac{TP}{P} \cdot \frac{P}{P + N} + (1 - \frac{TN}{N}) \cdot (1 - \frac{P}{P + N})} = \frac{TP}{TP + FP}
+\end{align*}
+This approximation is valid if $P(Y = +) \approx \frac{P}{P + N}$, i.e., the fraction of positives in the test set is the same as in the population.
+
+To model how the dataset was selected, extend the sample space with a selection coordinate, $\Omega = \{f, m\} \times \mathbb{N} \times \{+, -\} \times \{0, 1\}$. Write $S = v$ for the event $\{\omega \in \Omega | \omega = (\_~, \_~, \_~, v)\}$, so that a point is either selected into the observed dataset ($S = 1$) or left out of it ($S = 0$). The convenient assumption is class-independent selection, where the chance of being selected does not depend on the true label: $P(S = 1) = P(S = 1|Y = +) = P(S = 1|Y = -)$. This assumption often fails. Selection can turn class-dependent through bias in data collection (selection bias) or through a change of distribution over time or domain (distribution shift). When it does, the confusion matrix over the test set no longer predicts the true precision and accuracy over the population. The forms this class-dependent selection takes are:
+\begin{itemize}
+\item $P(S = 1|Y = -) < P(S = 1) < P(S = 1|Y = +)$ \hfill [Under-sampling negatives]
+\item $P(S = 1|Y = -) < P(S = 1) < P(S = 1|Y = +)$ \hfill [Over-sampling positives]
+\item $P(S = 1|Y = -) \neq P(S = 1|Y = +) \neq P(S = 1)$ \hfill [Prior probability shift]
+\end{itemize}
+
+\begin{example}[probability of being truly positive given a positive prediction under distribution shift?]
+
+First, we need to address what $P(Y = +)$ is. Using Bayes' rule:
+\begin{align*}
+P(Y = +|S = 1) &= \frac{P(S = 1|Y = +) \cdot P(Y = +)}{P(S = 1|Y = +) \cdot P(Y = +) + P(S = 1|Y = -) \cdot P(Y = -)}
+\\
+&= \frac{\frac{P(S = 1|Y = +)}{P(S = 1|Y = -)} \cdot P(Y = +)}{\frac{P(S = 1|Y = +)}{P(S = 1|Y = -)} \cdot P(Y = +) + (1 - P(Y = +))}
+\\
+&= \frac{\gamma \cdot P(Y = +)}{\gamma \cdot P(Y = +) + (1 - P(Y = +))}
+\end{align*}
+where $\gamma = \frac{P(S = 1|Y = +)}{P(S = 1|Y = -)}$. Solving for $P(Y = +)$:
+\begin{equation*}
+P(Y = +) = \frac{P(Y = +|S = 1)}{P(Y = +|S = 1) + \gamma \cdot P(Y = -|S = 1)} \approx \frac{P}{P + \gamma N}
+\end{equation*}
+since $P(Y = +|S = 1) \approx \frac{P}{P + N}$. This means that if $\gamma = 5$ and $Prec = 0.9$, we have: $P(Y = +| \hat{Y} = +) \approx 0.642$
+\end{example}
+
+\begin{definition}[Precision correction formula]
+Under distribution shift, the precision can be corrected as:
+\begin{equation}
+P(Y = +| \hat{Y} = +) \approx \frac{\frac{TP}{P} \cdot \frac{P}{P + \gamma N}}{\frac{TP}{P} \cdot \frac{P}{P + \gamma N} + (1 - \frac{TN}{N}) \cdot (1 - \frac{P}{P + \gamma N})} = \frac{TP}{TP + \gamma FP}
+\end{equation}
+
+Denoting the observed precision as $Prec = \frac{TP}{TP + FP}$, then $P(+| \hat{+}) \approx \frac{Prec}{Prec + \gamma(1 - Prec)}$
+\end{definition}
+
+
+\begin{definition}[$\gamma$ odds ratio]
+
+\begin{equation}
+\gamma = \frac{P(S = 1|Y = +)}{P(S = 1|Y = -)} = \frac{P(Y = -)}{P(Y = +)} / \frac{P(Y = -|S = 1)}{P(Y = +|S = 1)}
+\end{equation}
+\begin{itemize}
+\item Odds in the sample space (population): $\frac{P(Y = -)}{P(Y = +)} \approx \frac{N_{pop}}{P_{pop}}$ (unknown)
+\item Odds in the selected dataset: $\frac{P(Y = -|S = 1)}{P(Y = +|S = 1)} \approx \frac{N}{P}$
+\end{itemize}
+In general, $\gamma \approx \frac{N_{pop}/P_{pop}}{N/P}$ with $N_{pop}$ and $P_{pop}$ from an unbiased dataset. This leads to:
+\begin{itemize}
+\item Prior shift: $P(Y = +) \approx \frac{P}{P + \gamma N}$
+\item Undersampling: $P(Y = +) \approx \frac{P}{P + \beta N}$ with $\beta = \frac{N_{pop}}{N} \geq 1$
+\item Oversampling: $P(Y = +) \approx \frac{P}{P + \frac{N}{\alpha}}$ with $\alpha = \frac{P_{pop}}{P} \leq 1$
+\end{itemize}
+If $\gamma$ is unknown, we can estimate it or reason about its possible values.
+
+\end{definition}
+
+\subsubsection{Accuracy of Classifiers}
+
+The accuracy of a classifier can be estimated from the confusion matrix:
+\begin{align*}
+P(\hat{Y} = Y) &= P(\hat{Y} = +|Y = +)P(Y = +) + P(\hat{Y} = -|Y = -)P(Y = -)\\
+&\approx \frac{TP}{P}\frac{P}{P + N} + \frac{TN}{N}\frac{N}{P + N} = \frac{TP + TN}{P + N}
+\end{align*}
+
+This approximation is valid if $P(Y = +) \approx \frac{P}{P + N}$.
+
+\begin{definition}[Accuracy correction under shift]
+With prior shift $P(Y = +) \approx \frac{P}{P + \gamma N}$, the \textbf{corrected accuracy} is:
+\begin{equation}
+P(\hat{Y} = Y) \approx \frac{TP}{P}\frac{P}{P + \gamma N} + \frac{TN}{N}\frac{\gamma N}{P + \gamma N} = \frac{TP + \gamma TN}{P + \gamma N}
+\end{equation}
+\end{definition}
+
+\begin{example}[$\gamma = 10$, $P = N = 1000$, $TP = 950$, $TN = 800$]
+
+\begin{itemize}
+\item Uncorrected accuracy: $Acc = \frac{TP + TN}{P + N} = 0.875$
+\item Corrected accuracy: $P(\hat{Y} = Y) = \frac{TP + \gamma TN}{P + \gamma N} \approx 0.814$
+\end{itemize}
+\end{example}
+
+\subsubsection{Probabilistic classifier}
+A probabilistic classifier predicts $P(Y = +|G = g, A = a)$ rather than a hard label. Under distribution shift its output is a biased posterior, $\hat{S}((g, a)) \approx P(Y = +|S = 1, G = g, A = a)$, since it was fitted on the selected dataset. When selection is class-dependent but feature-independent, the selection probability depends on the label alone and not on $(g, a)$:
+\begin{equation}
+P(S = 1) \neq P(S = 1|Y = +) = P(S = 1|Y = +, G = g, A = a)
+\end{equation}
+
+\begin{definition}[corrected prediction]
+The same correction used for precision applies to the biased posterior:
+\begin{equation}
+P(Y = +|G = g, A = a) = \frac{\hat{S}((g, a))}{\hat{S}((g, a)) + \gamma(1 - \hat{S}((g, a)))}
+\end{equation}
+\end{definition}

@@ -1,0 +1,390 @@
+\section{Bias in Statistics and Causal Reasoning}
+
+\subsection{Introduction}
+
+Big Data seems to promise a statistical paradise: more data, less uncertainty. That promise deserves scrutiny. Large-sample asymptotics (Law of Large Numbers, Central Limit Theorem) suggest that what matters is the sample size $n$, not the population size $N$, so the sheer volume of a dataset ought to settle the matter. Yet a sharp question survives. Which source should we trust more, a 1\% survey with a 60\% response rate, or a self-reported administrative dataset covering 80\% of the population? The answer depends on our goal and on what we mean by ``trust,'' and because statistics is a principled methodology for handling uncertainty, we should be able to answer it formally.
+
+\subsection{Typical Goals in Statistical Inference}
+
+Statistical inference works with a few recurring kinds of quantity and objective, each a genuine alternative to the others:
+
+\begin{itemize}
+\item \textbf{Descriptive vs causal quantities}: understanding what happened, versus what would happen under different conditions.
+\item \textbf{Finite population vs infinite (super) population}: inference about a specific population, versus a broader conceptual one.
+\item \textbf{Point estimation}: a single best guess for a parameter.
+\item \textbf{Set (interval) estimation}: quantifying the uncertainty around an estimate.
+\item \textbf{Hypothesis testing (discovery)}: deciding whether an effect exists at all.
+\item \textbf{Prediction}: forecasting future outcomes.
+\end{itemize}
+
+Across all of these, the aim is to derive statements valid ``in general,'' reaching beyond the specific data at hand.
+
+\subsection{A Simple Example: Population Mean Estimation}
+
+Consider estimating a population mean or proportion $\mu = \bar{X}_N$ from a finite population. Under random sampling, the uncertainty of the sample average $\bar{x}_n$ at fixed $n$ is quantifiable:
+
+\[
+\sigma_{\bar{X}} \sim \frac{\sigma_X}{\sqrt{n}}
+\]
+
+where $\sigma_X$ is the standard deviation of $X$. Three quantities describe how well $\bar{x}_n$ tracks the target $\bar{X}_N$: the estimator is unbiased, since $E(\bar{x}_n - \bar{X}_N) = 0$; the estimation error is the deviation $\bar{x}_n - \bar{X}_N$ itself; and the mean squared error is $\text{MSE} = E(\bar{x}_n - \bar{X}_N)^2 = \frac{\sigma_X^2}{n}$. The same quantities carry over to Bayesian inference, where they assess the operating characteristics of posterior summaries.
+
+\subsection{Machine Learning and Big Data Considerations}
+
+Big data and machine learning have opened new fields where algorithms extract information from data and discover structure on their own, whether by \textbf{supervised learning} from labeled examples or \textbf{unsupervised learning} of patterns in unlabeled data. These approaches usually deliver a prediction or a classification without any attached measure of uncertainty. That uncertainty depends on the quality, the quantity, and the characteristics of the data. For some decisions it can be safely ignored; for others it decides the outcome.
+
+Statistics tells us that uncertainty grows as we move away from the support of the observed feature distribution. The difficulties, however, run deeper than this one principle.
+
+\subsection{Estimation Error with Non-random Sampling}
+
+The gap between estimate and estimand, the estimation error, factors into three measures, each capturing a different force:
+
+\begin{enumerate}
+\item \textbf{Data quality}: $\rho(R, X)$, the correlation between $X$ and the response/recording indicator $R$.
+\item \textbf{Data quantity}: $\sqrt{(N-n)/n} = \sqrt{(1-f)/f}$, where $f = n/N$.
+\item \textbf{Problem difficulty}: $\sigma_X$.
+\end{enumerate}
+
+Probabilistic sampling keeps data quality high by controlling the first factor, $\rho(R, X)$. Lose that control and the influence of $N$ is no longer cancelled by $\rho(R, X)$, which gives the \textbf{Law of Large Populations (LLP)}: relative to the benchmark rate $n^{-1/2}$, the estimation error grows with $N^{1/2}$. So the ``bigness'' of Big Data, for population inference, is properly measured by the relative size $f = n/N$, not the absolute size $n$.
+
+To make this precise, let $R_j$ be the recording indicator and let $R$ stand for the R-mechanism, which need not be probabilistic. Then
+
+\[
+\bar{x}_n = \frac{\sum_{j=1}^N X_j R_j}{\sum_{j=1}^N R_j}
+\]
+
+For random sampling, $R = \{R_1, \ldots, R_N\}$ has a well-specified joint distribution. The binary $R_j$ has variance $V_j = f(1-f)$, and using this the error decomposes exactly:
+
+\[
+\bar{x}_n - \bar{X}_N = \rho(R, X) \cdot \sqrt{\frac{1-f}{f}} \cdot \sigma_X
+\]
+
+The three factors on the right are precisely \textbf{Data Quality $\times$ Data Quantity $\times$ Problem Difficulty}.
+
+The identity carries a blunt consequence: quantity cannot buy back lost quality. Once probabilistic sampling is gone, the force driving the estimation error is no longer the sample size $n$ but the population size $N$:
+
+\[
+\frac{\bar{x}_n - \bar{X}_N}{\sqrt{V_{\text{SRS}}}} = \sqrt{N-1} \cdot \rho(R, X)
+\]
+
+This is a ``butterfly effect,'' the return of the long-forgotten monster $N$. Any routinely used confidence interval of the form
+
+\[
+\left[\bar{x}_n - M\frac{\hat{\sigma}_X}{\sqrt{n}}, \bar{x}_n + M\frac{\hat{\sigma}_X}{\sqrt{n}}\right]
+\]
+
+will almost surely miss $\bar{X}_N$ for any conventional choice of the multiplier $M$, unless we adopt an estimate of the standard deviation that overestimates $\sigma_X$ by orders of magnitude.
+
+Worse, since the interval width shrinks with the apparent size $n$, our false confidence may increase with $n$, despite the fact that the interval has little chance to cover the truth because it is so precisely centered at a wrong location.
+
+\subsection{The Big Data Paradox}
+
+The \textbf{Big Data Paradox} states it plainly: the bigger the data, the surer we fool ourselves. It is close in spirit to Simpson's Paradox. Neither is a paradox in any mathematical or philosophical sense; both only look paradoxical because our intuitions are mis-formed or mis-informed.
+
+``Big Data'' here means big datasets with an uncontrolled or unknown R-mechanism. If such a dataset matched the quality of a well-designed and well-executed probabilistic survey in terms of $\rho(R, X)$, we would indeed be in a paradise for gathering information; the paradox bites precisely when it does not.
+
+A concrete case makes the scale vivid. Consider estimates from the Cooperative Congressional Election Study (CCES) of the 2016 US presidential election, which suggest $\rho(R, X) \approx -0.005$ for self-reporting to vote for Donald Trump. Because of LLP, this seemingly minuscule data defect correlation implies that the simple sample proportion from 1\% of US eligible voters ($n \approx 2,300,000$) has the same MSE as the corresponding sample proportion from a genuine simple random sample of size $n \approx 400$, a 99.98\% reduction in effective sample size.
+
+On average, the larger the state's voter populations, the further away the actual Trump vote shares from the usual 95\% confidence intervals based on sample proportions. This should remind us that without taking data quality into account, population inferences with Big Data are subject to the Big Data Paradox.
+
+\subsection{Missing Data and Missing Data Mechanisms}
+
+The R-mechanism is the process that decides which data end up observed and which end up missing. Rubin (1976) and Mealli and Rubin (2015) formalize assumptions about that process, arranged as a ladder of increasing severity:
+
+\begin{itemize}
+\item \textbf{Missing Completely at Random (MCAR)}: missingness is independent of both observed and unobserved data.
+\item \textbf{Missing at Random (MAR)}: missingness depends only on observed data.
+\item \textbf{Missing Not at Random (MNAR)}: missingness depends on unobserved data.
+\item \textbf{Ignorability}: the conditions under which the missing-data mechanism can be ignored for inference.
+\end{itemize}
+
+Which assumption holds decides whether complete-data analysis, single imputation, multiple imputation, likelihood analysis, and Bayesian analysis return biased or unbiased estimates of the quantities of interest.
+
+\subsection{Causality and Causal Inference}
+
+Research questions that motivate most studies in statistics-based sciences are causal in nature. The usual motto is ``correlation is not causation,'' yet the dominant methodology has excluded causal vocabulary from both its mathematical language and educational programs. Paradoxically, statisticians invented randomized experiments, universally recognized as powerful tools for investigating causal relationships.
+
+\subsubsection{The Scope of Statistical Causal Inference}
+
+Statistics has real contributions to make to some, though not all, problems of causal inference, and the models it uses for causal questions differ from those it uses for merely associational ones. Under the broad heading of causality several distinct questions live side by side:
+
+\begin{itemize}
+\item the philosophical meaningfulness of the notion of causation;
+\item deducing the causes of a given effect;
+\item understanding the details of a causal mechanism;
+\item \textbf{measuring the effects of causes}, which is our focus here.
+\end{itemize}
+
+Measuring the effects of causes is exactly the corner where statistics, a discipline built around measurement, has the most to offer. The framework for doing so rests on potential outcomes, and it traces back to the work on randomized experiments by Fisher (1918, 1925) and Neyman (1923), extended by Rubin (1974, 1976, 1977, 1978, 1990) and then by others to non-randomized studies. Holland (1986) named this perspective \textbf{Rubin's Causal Model}, because it reads causal inference as a missing-data problem and models the assignment mechanism explicitly as the process that reveals the observed data.
+
+\subsection{Associational vs Causal Inference}
+
+\subsubsection{Associational Inference}
+
+Standard statistical models for associational inference relate two or more variables in a population. Take two of them, $Y$ and $A$. Both are defined for each and every unit in the population, they sit logically on equal footing, and their joint distribution characterizes them completely. That joint distribution fixes the associational parameters. The conditional distribution of $Y$ given $A$, for instance, describes how the distribution of $Y$ shifts as $A$ varies, and a typical associational parameter is the regression of $Y$ on $A$, namely $E(Y|A)$. All of this is purely descriptive, and the ordering of events in time plays no essential part in the logical structure.
+
+\subsubsection{Causal Inference}
+
+Causal inference departs from this at the root. It speaks the language of experiments, starting from a population of units (persons, places, or things at a particular point in time) on which a cause or treatment may operate. A single entity observed at two different times counts as two different units. The words ``cause'' and ``treatment'' are used interchangeably, and an effect is almost always relative to some other cause rather than absolute. The pivot of the whole picture is that each unit is potentially exposable to any one of the causes. Two sentences show how much rides on that word ``because'':
+
+\begin{itemize}
+\item ``She did well in the math test because she received good teaching.''
+\item ``She did well in the math test because she is a girl.''
+\end{itemize}
+
+The first names something manipulable; the second does not.
+
+\subsection{Model and Notation}
+
+Let $W$ be the variable indicating the treatment (0 or 1) to which each unit is exposed. The decisive feature is that $W$ could have taken a different value for that same unit: $W$ must be, at least in principle, manipulable.
+
+Time then splits the remaining variables in two. \textbf{Pre-exposure variables}, or covariates, are the $X$ whose values are set before exposure, while \textbf{post-exposure variables}, or outcomes, are the $Y$ on which we read off the effect of the cause. To represent causation itself we postulate two variables for each unit: $Y_i(1)$, the potential outcome under treatment, and $Y_i(0)$, the potential outcome under control. The causal effect for unit $i$ is their comparison, $Y_i(1) - Y_i(0)$.
+
+\subsection{The Science Table}
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Units & Covariates & \multicolumn{2}{c}{Potential Outcomes} & Unit-level & Summary \\
+\cmidrule(lr){3-4}
+ & $X$ & $Y(1)$ & $Y(0)$ & Causal Effects & Causal Effects \\
+\midrule
+1 & $X_1$ & $Y_1(1)$ & $Y_1(0)$ & $Y_1(1)$ vs $Y_1(0)$ & Comparison of \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $Y_i(1)$ vs $Y_i(0)$ \\
+$i$ & $X_i$ & $Y_i(1)$ & $Y_i(0)$ & $Y_i(1)$ vs $Y_i(0)$ & for a common \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & set of units \\
+$N$ & $X_N$ & $Y_N(1)$ & $Y_N(0)$ & $Y_N(1)$ vs $Y_N(0)$ & \\
+\bottomrule
+\end{tabular}
+\caption{The Science table: the covariates, both potential outcomes, and the unit-level causal effects for every unit.}
+\label{tab:science-table}
+\end{table}
+
+\subsubsection{The Fundamental Problem of Causal Inference}
+
+Each potential outcome is observable, but we can never observe all of them for any unit. The critical requirement for causal comparison is that we must compare $Y_i(1)$ and $Y_i(0)$ on a common set of units.
+
+\subsection{What We Actually Observe}
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Units & Covariates & Treatment & \multicolumn{2}{c}{Potential Outcomes} & Unit-level \\
+\cmidrule(lr){4-5}
+ & $X$ & $W$ & $Y(1)$ & $Y(0)$ & Causal Effects \\
+\midrule
+1 & $X_1$ & 1 & $Y_1(1)$ & ? & ? \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+$i$ & $X_i$ & 0 & ? & $Y_i(0)$ & ? \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+$N$ & $X_N$ & 1 & $Y_N(1)$ & ? & ? \\
+\bottomrule
+\end{tabular}
+\caption{What we actually observe: only the potential outcome matching each unit's assigned treatment $W$; the other is missing (?), and so is every unit-level effect.}
+\label{tab:observed-table}
+\end{table}
+
+\subsection{SUTVA: Stable Unit Treatment Value Assumption}
+
+For the Science table to be adequate, it needs the Stable Unit Treatment Value Assumption (SUTVA), which bundles two separate requirements:
+
+\begin{enumerate}
+\item \textbf{No interference between units}: neither $Y_i(1)$ nor $Y_i(0)$ is affected by the treatments other units receive.
+\item \textbf{No hidden versions of treatments}: however unit $i$ came to receive treatment 1, the outcome observed would still be $Y_i(1)$.
+\end{enumerate}
+
+A third condition rides along implicitly, that the Science itself is untouched by how we try to learn about it, be that through a randomized design, an observational study, or anything else. Without these assumptions causal inference through potential outcomes is not impossible, only far more tangled, so SUTVA is either assumed outright or engineered into a study by careful design.
+
+There is nothing wrong with making assumptions, since causal inference is impossible without them. Assumptions are the strand that links statistics to science. It is the scientific quality of the assumptions, not their existence, that is critical. In causal inference, assumptions are always needed and typically do not generate testable implications, so they must be explicated and justified.
+
+\subsection{Scientific and Statistical Solutions}
+
+Because at least half of the potential outcomes are always missing, no amount of extra units solves the fundamental problem of causal inference; the very notation that writes both potential outcomes down is itself one of the field's exceptional contributions. Two broad routes attack the missing half.
+
+The \textbf{scientific solution} leans on homogeneity or invariance. One assumes temporal stability, $Y_i^{t-1}(0) = Y_i^t(0)$, then exposes the unit to treatment 1 and measures $Y_i(1)$, treating the earlier control observation as if it stood in for the missing one. The homogeneity assumption at the heart of this is untestable, yet science has made enormous progress on it, and it is the reasoning we all use informally in daily life.
+
+The \textbf{statistical solution} takes a different tack. It uses the observed values of $W$ and $Y(W)$ together with assumptions about how units came to be exposed to their treatments, and works the fundamental problem through the assignment mechanism rather than through invariance.
+
+\subsection{The Role of the Assignment Mechanism}
+
+Rubin's key insight is to see randomization as just one way of splitting the potential outcomes into an observed and a missing half. The assignment mechanism gives the probability of each vector of assignments $W$ conditional on the Science:
+
+\[
+\text{Pr}(W | X, Y(1), Y(0))
+\]
+
+Written this way, the formula makes explicit that treatment assignment may depend on both potential outcomes. Two derived quantities name the two halves of the data: $Y_{\text{obs}}$ collects the observed potential outcomes, with $Y_{\text{obs},i} = W_i Y_i(1) + (1-W_i)Y_i(0)$, and $Y_{\text{mis}}$ collects the missing ones, with $Y_{\text{mis},i} = (1-W_i)Y_i(1) + W_i Y_i(0)$.
+
+The dependence of the mechanism on the potential outcomes becomes concrete once we picture unobserved covariates $U$, associated with the future potential outcomes and used by whoever assigns treatment:
+
+\[
+\text{Pr}(W | X, Y(1), Y(0), U) = \text{Pr}(W | X, U)
+\]
+
+When averaged over values of $U$ for fixed values of $X, Y(1), Y(0)$, this yields dependence on $Y(1), Y(0)$.
+
+\subsection{Types of Assignment Mechanisms}
+
+Three properties, each strengthening the last, mark the assignment mechanisms we can hope to work with. A mechanism is \textbf{unconfounded} when the assignment no longer depends on the potential outcomes once the covariates are fixed:
+\[
+\text{Pr}(W | X, Y(1), Y(0)) = \text{Pr}(W | X)
+\]
+
+It is \textbf{probabilistic} on top of that when every unit-level probability, its propensity score, sits strictly between zero and one:
+\[
+0 < e_i = \text{Pr}(W_i | X) < 1
+\]
+
+An assignment mechanism that is both unconfounded and probabilistic is called \textbf{strongly ignorable}, and classical randomized experiments are the cleanest special case of it.
+
+In observational studies, the assignment mechanism is not known, and we need to make assumptions to draw inference about causal effects. This emphasizes the importance of the design stage of observational studies.
+
+\textbf{Important Note}: Big data and machine learning are not substitutes for thoughtful study design, nor can they overcome issues regarding data quality, missing confounders, interference, and extrapolation.
+
+\subsection{Confounding Bias}
+
+Confounding, or common cause, is the chief obstacle standing between association and causation. Two everyday pairings show the shape of it:
+
+\begin{enumerate}
+\item \textbf{Education and income}: the confounder is the socioeconomic status of the family.
+\item \textbf{Medical treatment and patient outcome}: the confounders include age, sex, and other complications.
+\end{enumerate}
+
+\subsubsection{Simpson's Paradox}
+
+Simpson's paradox is confounding pushed to its extreme, the case where the confounder actually reverses the sign of the correlation between treatment and outcome. In the paradox (also called the Yule-Simpson effect) a trend shows up within each group of data yet vanishes or flips once the groups are pooled.
+
+A hypothetical training program makes the reversal concrete. The target population is unemployed workers looking for a job; the treatment is participation ($W_i = 1$) versus no participation ($W_i = 0$) in a training program; the outcome is employment status one year later.
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+High school degree & $W_i = 0$ & $W_i = 1$ \\
+\midrule
+No & 0.87 & 0.93 \\
+ & (335/386) & (116/125) \\
+\addlinespace
+Yes & 0.70 & 0.73 \\
+ & (80/114) & (275/375) \\
+\midrule
+All & 0.83 & 0.78 \\
+ & (415/500) & (391/500) \\
+\bottomrule
+\end{tabular}
+\caption{Proportion of employed subjects by training program participation. Within each stratum participation helps ($0.93>0.87$, $0.73>0.70$), yet the pooled ``All'' row reverses the sign ($0.78<0.83$): Simpson's paradox.}
+\label{tab:simpson-training}
+\end{table}
+
+The paradox arises because subjects without high school degrees are less likely to participate in the training program before treatment assignment.
+
+\subsection{Unconfoundedness}
+
+\textbf{Unconfoundedness} is the assumption $\{Y(1), Y(0)\} \perp W | X$. It concerns unmeasured data and is inherently untestable: no dataset, however large, says anything about the distribution of $Y(0)$ for treated units or of $Y(1)$ for control units, since those values are never seen. What the assumption buys is balance: within each stratum of the observed covariates, the potential outcomes for both treatment conditions are distributed the same way across the two groups.
+
+This shifts what we should mean by ``balance.'' Randomization balances covariates and potential outcomes at once, but in an observational study the thing we actually care about is balance in the potential outcomes between groups, that is
+\[
+\text{Pr}(Y(0) | W = 1) \text{ vs } \text{Pr}(Y(0) | W = 0), \qquad \text{Pr}(Y(1) | W = 1) \text{ vs } \text{Pr}(Y(1) | W = 0).
+\]
+Since the potential outcomes are half missing, we cannot check this directly and instead use balance in the covariates as its proxy.
+
+\subsection{Distinguishing Science from Assignment Mechanism}
+
+Potential-outcomes notation keeps two things apart that are easily blurred:
+
+\begin{itemize}
+\item \textbf{What we are trying to estimate}: the Science.
+\item \textbf{What we do to learn about it}: the assignment mechanism.
+\end{itemize}
+
+The distinction was already implicit in Neyman's and Fisher's work, which is why extending their classical methods to observational studies feels natural inside the RCM framework.
+
+We cannot formally state the benefit of randomized experiments using observed outcome notation $Y_{\text{obs}}$, which mixes up the Science with how we learn about it. Yet the reduction to observed outcome notation is exactly what regression approaches, path analyses, and directed acyclic graphs essentially compel us to do.
+
+\subsection{Modes of Inference}
+
+\subsubsection{Fisher's Approach: Causal Inference Based Solely on Assignment Mechanism}
+
+Fisher proposed exact p-values for sharp null hypotheses. His method was essentially a stochastic proof by contradiction: he wanted to prove that $H_0: Y_i(1) = Y_i(0) \forall i$ is wrong using the randomization distribution under $H_0$.
+
+\subsubsection{Neyman's Approach: Randomization-Based Estimates}
+
+Neyman (1923) showed that in a completely randomized experiment, $\bar{y}_1 - \bar{y}_0$ is unbiased (averaging over all randomizations) for the average causal effect. He proposed a large-sample interval estimate for the average causal effect, which became standard in much of statistics and applied fields.
+
+\subsubsection{Comparison of Approaches}
+
+Each approach has its own strength:
+
+\begin{itemize}
+\item \textbf{Neyman's advantage}: it handles random sampling of units from a population, and much of the theory behind propensity-score methods is a generalization of it.
+\item \textbf{Fisher's advantage}: it needs no large sample for exact probabilistic statements.
+\end{itemize}
+
+Neither approach, though, really answers the question that motivates most studies in the first place, which is learning which interventions to apply to future units.
+
+\subsection{The Three Legs of the RCM}
+
+The Rubin Causal Model (RCM) has three essential components:
+
+\begin{enumerate}
+\item \textbf{First leg}: Use potential outcomes to define causal effects regardless of how we learn about them (\textbf{define the Science})
+\item \textbf{Second leg}: Describe the process by which some potential outcomes will be revealed (\textbf{posit an assignment mechanism})
+\item \textbf{Third leg}: Place a probability distribution on the Science to allow formal probability statements about causal effects (\textbf{incorporate scientific understanding in a model for the Science})
+\end{enumerate}
+
+The Bayesian approach directs us to condition on all observed quantities and predict, stochastically, the missing potential outcomes of all units, past and future, thereby enabling informed decisions.
+
+\subsection{Bayesian Model-Based Imputation}
+
+Modeling the science pays off in several ways at once: it copes with more complex situations, it summarizes results more coherently, it confronts head-on the fact that at least half of the potential outcomes are missing, and it produces a posterior predictive distribution for exactly those missing outcomes.
+
+From a model on the science, $\text{Pr}(X, Y(1), Y(0))$, and the model for the assignment mechanism, we can find the posterior predictive distribution of $Y_{\text{mis}}$:
+
+\[
+\text{Pr}(Y_{\text{mis}} | X, Y_{\text{obs}}, W) \propto \text{Pr}(X, Y(1), Y(0)) \cdot \text{Pr}(W | X, Y(1), Y(0))
+\]
+
+We can calculate the posterior distribution of any causal estimand by multiply imputing $Y_{\text{mis}}$: draw a value of $Y_{\text{mis}}$, impute it, calculate the causal estimand, redraw $Y_{\text{mis}}$, and repeat.
+
+\subsubsection{Simplifying Facts}
+
+Two facts keep this approach tractable. The first is \textbf{modeling flexibility}. The joint model on the science can be built one unit at a time,
+\[
+\text{Pr}(X, Y(0), Y(1)) = \int \prod_{i=1}^N f(X_i, Y_i(0), Y_i(1) | \theta) p(\theta) d\theta
+\]
+where $f(\cdot | \theta)$ is an iid model for a single unit's science given a parameter $\theta$ with prior $p(\theta)$; specifying this is far more flexible than committing to a regression model.
+
+The second is \textbf{ignorability of the assignment mechanism}. When the mechanism is ignorable, evaluating it at the observed data strips away any dependence on $Y_{\text{mis}}$,
+\[
+\text{Pr}(Y_{\text{mis}} | X, Y_{\text{obs}}, W) \propto \text{Pr}(Y_{\text{mis}} | X, Y_{\text{obs}})
+\]
+where
+\[
+\text{Pr}(Y_{\text{mis}} | X, Y_{\text{obs}}) = \int \text{Pr}(Y_{\text{mis}} | X, Y_{\text{obs}}, \theta) \text{Pr}(\theta | X, Y_{\text{obs}}) d\theta
+\]
+and $\text{Pr}(\theta | X, Y_{\text{obs}})$ is the posterior distribution of $\theta$.
+
+Supplementing the assignment mechanism with a model on the science lets us run inference about causal effects fully within a Bayesian framework. That perspective is very flexible and, in complex situations, especially handy for summarizing what is currently known about the science. Provided the summary is accurate, it slots directly into an assessment of the costs and benefits of each decision, which is what picks out the optimal action.
+
+\subsection{Extensions and Applications}
+
+Joining the potential-outcomes framework to Bayesian inference has driven real progress in both randomized and observational studies. It clarified \textbf{instrumental variables}, the estimation strategy from econometrics, by bridging randomized experiments that suffer noncompliance with the IV setting. It opened up \textbf{principal stratification}, a way of handling intermediate variables inside the RCM to get at causal mechanisms. And it remains essential for reasoning about causality in the age of big data and machine learning, where the pull toward purely correlational patterns has to be checked by careful causal assumptions and deliberate study design.
+
+\subsection{Conclusion}
+
+Putting potential-outcomes thinking together with a careful reading of the assignment mechanism gives a principled route to causal inference. Big data opens learning opportunities on a scale we never had before, yet it is no substitute for clear thinking about data quality, confounding, and the fundamental problem of causal inference. Five insights carry the argument:
+
+\begin{enumerate}
+\item \textbf{Size is not everything}: data quality often matters more than data quantity.
+\item \textbf{Assumptions are essential}: causal inference rests on untestable assumptions that must be justified with care.
+\item \textbf{Design matters}: no amount of sophisticated analysis rescues a flawed design.
+\item \textbf{Balance is key}: we seek balance in the potential outcomes, using covariate balance as a proxy.
+\item \textbf{Bayesian thinking helps}: formal probability models for the science support principled uncertainty quantification.
+\end{enumerate}
+
+These principles were true in the early days of statistical inference and hold at least as firmly now, given the scale and tangle of modern data sources.

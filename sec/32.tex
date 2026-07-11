@@ -1,0 +1,147 @@
+\section{The Multiple Comparisons Problem}
+
+A single hypothesis test $H_0: \mu = 0$ run at significance level $\alpha = 0.05$ carries a 5\% probability of rejecting $H_0$ when it is in fact true. This is the Type I error, or false positive rate, and on its own it is a controlled risk. Running many tests at once breaks that control. When we conduct $m$ tests together, say $m = 20$, the probability of committing at least one Type I error grows far beyond $\alpha$.
+
+How fast it grows depends on whether the tests are independent. For independent tests the event of at least one rejection is the complement of no rejection anywhere, so
+\[
+P(\cup_{i=1}^{m}\{p_i \leq \alpha\}) = 1 - P(\cap_{i=1}^{m}\{p_i > \alpha\}) = 1 - (1 - \alpha)^m,
+\]
+which for $m = 20$ and $\alpha = 0.05$ gives $1 - (0.95)^{20} \approx 0.64$: nearly two chances in three of a false positive. When the tests are dependent we cannot factor the joint probability, but the union bound still caps it,
+\[
+P(\cup_{i=1}^{m}\{p_i \leq \alpha\}) \leq \sum_i P(\{p_i \leq \alpha\}) = m \cdot \alpha,
+\]
+which for the same numbers gives $\leq 20 \cdot 0.05 = 1$, a bound so loose it says nothing.
+
+\begin{definition}
+The Family-wise Error Rate (FWER) is the probability of making at least one Type I error in a family of $m$ tests. If the tests are independent it equals $\alpha_{FWER} = 1 - (1 - \alpha)^m$; if they are dependent it is bounded by $\alpha_{FWER} \leq m \cdot \alpha$.
+\end{definition}
+
+\subsection{Multiple Comparisons: Corrections}
+
+Both formulas above tie the family-wise rate to the per-test level $\alpha$. Turning that around gives the design question of multiple testing: what per-test $\alpha$ keeps $\alpha_{FWER} \leq b$, where $b$ is the FWER we are willing to tolerate? Each correction inverts one of the two relations to solve for $\alpha$.
+
+The \textbf{Bonferroni correction} inverts the dependent-case bound $b = m \cdot \alpha$, setting $\alpha = b/m$. It makes no independence assumption, so it works for any family of tests, and substituting back gives $\alpha_{FWER} \leq m \cdot \alpha = b$. That safety comes at a cost: dividing $\alpha$ among all $m$ tests is the most conservative choice, and it rejects fewer true effects than any alternative. Testing $p \leq \alpha$ under this rule is the same as scaling the p-values and testing $p \cdot m \leq b$.
+
+The \textbf{Šidák correction} instead inverts the independent-case equality $b = 1 - (1 - \alpha)^m$, giving $\alpha = 1 - (1 - b)^{1/m}$. Because it starts from an exact identity rather than a bound, it yields exact FWER control for independent tests, $\alpha_{FWER} = 1 - (1 - \alpha)^m = b$, and is slightly less conservative than Bonferroni. Here testing $p \leq \alpha$ is equivalent to scaling the p-values and testing $1 - (1 - p)^m \leq b$.
+
+\subsection{False Discovery Rate and q-values}
+
+\begin{definition}
+False Positive Rate: $FPR = \frac{FP}{FP + TN}$
+\end{definition}
+
+The FWER corrections are really controls on the FPR, since $FWER = P(FP > 0|H_0^i, i = 1,...,m)$. Controlling the FPR has a cost of its own: shrinking $\alpha$ to hold down false positives inflates the False Negative Rate $FNR = \frac{FN}{FN + TP}$, so we buy fewer false discoveries by missing more real ones. A different quantity targets the tradeoff more directly.
+
+\begin{definition}
+False Discovery Rate: $FDR = \frac{FP}{FP + TP}$
+\end{definition}
+
+The FDR looks at the rejections rather than the true nulls: $FDR = 0.05$ means that 5\% of the rejected $H_0$'s are actually true. Its natural per-hypothesis companion is the q-value.
+
+\begin{definition}
+The q-value is $P(H_0|T \geq t)$ as opposed to the p-value which is $P(T \geq t|H_0)$
+\end{definition}
+
+Where the p-value asks how surprising the data are under the null, the q-value asks how likely the null is given a rejection, exactly the quantity the FDR aggregates. We control the FDR by requiring $q \leq$ threshold.
+
+\subsection{Omnibus Tests and Post-hoc Tests}
+
+A cleaner way to compare many populations avoids running all the pairwise tests in the first place. The question is whether a parameter $\theta$ is equal across $k$ populations:
+\begin{equation}
+H_0: \theta_1 = \theta_2 = ... = \theta_k [= 0]
+\end{equation}
+\begin{equation}
+H_1: \theta_i \neq \theta_j \text{ for some } i \neq j
+\end{equation}
+
+An \textbf{omnibus test} answers this global question in one shot: it detects any of the many possible differences at once. Because it does not pre-specify which treatments to compare, it sidesteps multiple comparisons entirely, and no FWER correction is needed. What it cannot tell us is where the difference lies. Once the omnibus test rejects $H_0$, we turn to \textbf{post-hoc tests} to locate which $\theta_i \neq \theta_j$. These come in two flavours by comparison pattern: \emph{everything-to-everything}, comparing all pairs, and \emph{one-to-everything}, comparing one new population against all the others.
+
+Which omnibus-plus-post-hoc pair to use depends on the model and its distributional assumptions. Three cases recur:
+
+\begin{itemize}
+\item \textbf{Multiple linear regression} with normal errors and homogeneous variances ($U_i \sim N(0, \sigma^2)$): the F-test for the whole model, then t-tests for individual coefficients.
+\item \textbf{Equality of means}, normal distributions with homogeneous variances: ANOVA as the omnibus test, then Tukey or Dunnett as post-hoc.
+\item \textbf{Equality of means}, general distributions: the Friedman test, then Nemenyi.
+\end{itemize}
+
+The rest of the section works through these three in turn.
+
+\subsection{F-test for Multiple Linear Regression}
+
+Take the linear model
+\begin{equation}
+Y = X \cdot \beta + U
+\end{equation}
+with $Y = (Y_1,...,Y_n)$, $U = (U_1,...,U_n)$, and $X = (x_1,...,x_n)$, where the coefficient vector is $\beta^T = (\alpha, \beta_1,...,\beta_k)$ and each row is $x_i = (1, x_i^1,...,x_i^k)$. The F-test asks whether this model, taken as a whole, explains anything. To phrase that, we split the variability of the response into two parts.
+
+The part the model fails to capture is the unexplained or residual error, $SSE = S(\beta) = \sum_{i=1}^n(y_i - x_i \cdot \beta)^2$, the sum of squared residuals. Compare it against the null model, the intercept-only fit $Y = 1 \cdot \alpha + U$, whose residuals give the total error $SST = S(\alpha) = \sum_{i=1}^n(y_i - \bar{y}_n)^2$. The gap between the two is what the predictors buy us: the explained error $SSR = SST - SSE = \sum_{i=1}^n(\bar{y}_n - x_i \cdot \beta)^2$. Normalising the explained part by the total gives the coefficient of determination $R^2 = \frac{SSR}{SST} = 1 - \frac{SSE}{SST}$, the fraction of variance the model accounts for.
+
+Whether that fraction is significant, as opposed to whether one specific $\beta_i$ is, is the null we now test:
+\begin{equation}
+H_0: \beta_1 = ... = \beta_k = 0
+\end{equation}
+\begin{equation}
+H_1: \beta_i \neq 0 \text{ for some } i = 1,...,k
+\end{equation}
+
+The test statistic compares explained to unexplained variability, each scaled by its degrees of freedom:
+\begin{equation}
+F = \frac{SSR}{SSE} \cdot \frac{n-k-1}{k} \sim F(k, n-k-1)
+\end{equation}
+A large $F$ means the predictors explain much more than they leave unexplained, and $H_0$ is rejected.
+
+\subsection{Equality of Means: ANOVA}
+
+\begin{equation}
+H_0: \mu_1 = \mu_2 = ... = \mu_k \text{ [generalization of two sample t-test]}
+\end{equation}
+\begin{equation}
+H_1: \mu_i \neq \mu_j \text{ for some } i \neq j
+\end{equation}
+
+Here we have one dataset per group, $y_1^j,...,y_{n_j}^j$ for $j = 1,...,k$. ANOVA rests on two assumptions, each checkable by a test of its own:
+
+\begin{itemize}
+\item \textbf{Normality} of the observations, tested with the Shapiro--Wilk test.
+\item \textbf{Homogeneity of variances} across groups, tested with the Bartlett test.
+\end{itemize}
+
+Two setups are typical. In \emph{one-way} ANOVA the groups are the responses of $k-1$ treatments plus one control. In \emph{repeated measures} (two-way) ANOVA they are the accuracies of $k$ classifiers measured over the same $n_j = n$ datasets.
+
+ANOVA is a linear regression in disguise: dummy-encode the group label $j$ and fit
+\begin{equation}
+Y = \alpha + \beta_1 x_1 + ... + \beta_{k-1} x_{k-1}.
+\end{equation}
+The intercept $\alpha = \mu_k$ is the mean of the reference group ($j = k$), and each slope $\beta_j = \mu_j - \mu_k$ is that group's mean measured against the reference. In R this is simply \texttt{lm(Y\textasciitilde Group)}, where \texttt{Group} carries the labels $j = 1,...,k$.
+
+Read through this encoding, the F-test over the regression tests $H_0: \beta_1 = ... = \beta_{k-1} = 0$, that is $\mu_j = \mu_k$ for $j = 1,...,k-1$, which is exactly the statement that all $\mu_j$ are equal. When it rejects, the post-hoc test depends on the comparison pattern: \textbf{Tukey HSD} (Honest Significant Differences) for all-pairs comparisons, and the \textbf{Dunnett test} for one-to-everything comparisons against a control.
+
+\subsection{Non-parametric Test of Equality of Means: Friedman}
+
+\begin{equation}
+H_0: \mu_1 = \mu_2 = ... = \mu_k
+\end{equation}
+\begin{equation}
+H_1: \mu_i \neq \mu_j \text{ for some } i \neq j
+\end{equation}
+
+Dropping the normality assumption, the Friedman test works on ranks instead of raw values, so it needs no assumption about the shape of the distributions. The data are paired observations (repeated measures), $x_1^j,...,x_n^j$ for $j = 1,...,k$. Within each dataset $i$ we rank the groups: let $r_i^j$ be the rank of $x_i^j$ among $x_i^1,...,x_i^k$, for instance the standing of the $j^{th}$ classifier on the $i^{th}$ dataset. Averaging a group's ranks across all $n$ datasets gives its average rank $R_j = \frac{1}{n}\sum_{i=1}^n r_i^j$.
+
+If the groups are interchangeable then no group should rank consistently higher, so under $H_0$ we expect $R_1 = ... = R_k$. The test statistic measures how far the observed average ranks stray from that equality; for large $n$ and $k$,
+\begin{equation}
+\chi_F^2 = \frac{12n}{k(k+1)}\left(\sum_{j=1}^k R_j^2 - \frac{k(k+1)^2}{4}\right) \sim \chi^2(k-1).
+\end{equation}
+
+As with ANOVA, a rejection is followed by a post-hoc test chosen by comparison pattern: the \textbf{Nemenyi test} for all-pairs comparisons, and a \textbf{Bonferroni correction} for one-to-everything comparisons. When the observations are unpaired rather than repeated measures, the \textbf{Kruskal--Wallis test} takes the place of Friedman.
+
+\subsection{Chi-square Distribution}
+
+Both the F-test and Friedman refer their statistics to a Chi-square reference, so it is worth stating what that distribution is. The Chi-square distribution with $k$ degrees of freedom, $\chi^2(k)$, has density
+\begin{equation}
+f(x) = \frac{1}{2^{k/2}\Gamma(k/2)}x^{k/2-1}e^{-x/2}.
+\end{equation}
+It arises from summing squared standard normals: if $X_1,...,X_k \sim N(0,1)$, then $Y = \sum_{i=1}^k X_i^2 \sim \chi^2(k)$.
+
+\subsection{Comparing Classifiers: Summary}
+
+Comparing multiple classifiers across multiple datasets is common enough that ready-made packages automate the whole pipeline: SCMAMP in R and AutoRank in Python both pick and run the appropriate tests. Which test they pick, and which we would pick by hand, turns on four questions: how many populations are being compared, whether the data are normal, whether the variances are homogeneous, and whether the observations are paired or unpaired. The first splits omnibus from pairwise; the next two decide parametric versus non-parametric; the last chooses Friedman over Kruskal--Wallis.

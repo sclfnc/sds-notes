@@ -1,0 +1,286 @@
+\section{Moments and functions}
+\subsection{Moment}
+\begin{definition}[Moment]
+Let $X$ be a continuous random variable with density function $f(x)$. The \textbf{moments} of a random variable describe various aspects of its probability distribution.
+\begin{itemize}
+    \item The \textbf{$k$-th moment} of $X$, if it exists, is defined as:
+        \begin{equation}
+        E[X^k] = \int_{-\infty}^{\infty} x^k f(x)\, dx
+        \end{equation}
+        The first moment $\mu = E[X]$ is the expectation.
+    \item The \textbf{$k$-th central} moment of $X$ is defined as:
+\begin{equation}
+\mu_k = E[(X-\mu)^k] = \int_{-\infty}^{\infty} (x-\mu)^k f(x) dx
+\end{equation}
+\item The \textbf{standard deviation} $\sigma = \sqrt{E[(X-\mu)^2]}$
+\item The \textbf{$k$-th standardized moment} of $X$ is:
+\begin{equation}
+\tilde{\mu}_k = \frac{\mu_k}{\sigma^k} = E\left[\left(\frac{X-\mu}{\sigma}\right)^k\right]
+\end{equation}
+\end{itemize}
+\end{definition}
+\begin{definition}[Skewness]
+
+\textbf{Skewness} indicates the direction and magnitude of a distribution's deviation from symmetry.
+\begin{align}
+\tilde{\mu}_1 &= \frac{E[(X-\mu)]}{\sigma} = 0 && \text{since $E[X-\mu] = 0$}
+\\
+\tilde{\mu}_2 &= \frac{E[(X-\mu)^2]}{\sigma^2} = 1 
+&& \text{since $\sigma^2 = E[(X-\mu)^2]$}
+\\
+\tilde{\mu}_3& = \frac{E[(X-\mu)^3]}{\sigma^3} && \text{Pearson's moment coefficient of skewness}
+\\
+\tilde{\mu}_4 &= E\left[\left(\frac{X-\mu}{\sigma}\right)^4\right] && \text{Pearson's moment coefficient of Kurtosis}
+\end{align}
+For $X \sim N(\mu, \sigma)$, $\tilde{\mu}_4 = 3$. The difference $\tilde{\mu}_4 - 3$ is called \textbf{Kurtosis in excess}. Kurtosis measures the dispersion of $X$ around the two values $\mu \pm \sigma$:
+\begin{itemize}
+    \item $\tilde{\mu}_4 > 3$: \textbf{Leptokurtic} (slender) distribution has fatter tails (\emph{may lead to outlier problems});
+    \item $\tilde{\mu}_4 < 3$: \textbf{Platykurtic} (broad) distribution has thinner tails
+\end{itemize}
+\end{definition}
+
+
+\begin{example}[Functions of Two or More Random Variables]
+
+Let's consider the volume of a vase $V = \pi H R^2$ with height $H$ and radius $R$ as random variables.
+\begin{itemize}
+    \item $g(H,R) = \pi H R^2$ is a function of random variables, so it is a random variable.
+    \item $P_V(V = 3) = P_{HR}(\pi H R^2 = 3)$
+\end{itemize}
+To calculate $E[V]$ when $H \perp\!\!\!\perp R$ (independent):
+\begin{equation}
+E[V] = E[\pi H R^2] = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty} \pi h r^2 f_H(h)f_R(r) dh dr
+\end{equation}
+\end{example}
+
+
+\begin{theorem}[Linearity of expectations]
+
+For random variables $X$ and $Y$, and constants $r, s, t \in \mathbb{R}$:
+\begin{align*}
+E[rX + sY + t] &= \sum_a\sum_b (ra + sb + t)P(X=a, Y=b)\\
+&= \sum_a\sum_b \left[r a \cdot P(X=a, Y=b) + s b \cdot P(X=a, Y=b) + t \cdot P(X=a, Y=b)\right]\\
+&= r\sum_a aP(X=a) + s\sum_b bP(Y=b) + t\\
+&= rE[X] + sE[Y] + t
+\end{align*}
+\end{theorem}
+\begin{corollary}
+$E\left[a_0 + \sum_{i=1}^n a_i X_i\right] = a_0 + \sum_{i=1}^n a_i E[X_i]$
+\end{corollary}
+\begin{corollary}
+If $X \leq Y$, then $E[X] \leq E[Y]$.
+\begin{proof}
+Let $Z = Y - X \geq 0$. Then $E[Z] = E[Y] - E[X] \geq 0$, which implies $E[Y] \geq E[X]$.
+\end{proof}
+\end{corollary}
+
+\begin{theorem}[Product of expectations]
+
+For independent random variables $X \perp\!\!\!\perp Y$:
+\begin{equation}
+E[XY] = E[X]E[Y]
+\end{equation}
+\end{theorem}
+\begin{corollary}
+For independent random variables $X \perp\!\!\!\perp Y$ with $Y > 0$\footnote{$E[X/Y] = E[X]/E[Y]$ generally false}:
+\begin{equation}
+E[X/Y] \geq E[X]/E[Y]  
+\end{equation}
+\begin{proof}
+$X \perp\!\!\!\perp Y$ implies $X \perp\!\!\!\perp \frac{1}{Y}$. By the previous theorem:
+\begin{equation}
+E[X/Y] = E[X \cdot \frac{1}{Y}] = E[X]E[\frac{1}{Y}] \geq E[X]/E[Y]
+\end{equation}
+The last inequality follows from Jensen's inequality since $\frac{1}{y}$ is convex for $y > 0$.
+\end{proof}
+\end{corollary}
+
+\subsection{Law of Iterated/Total Expectation}
+
+\begin{definition}[Conditional expectation]
+
+The conditional expectation of $X$ given $Y = b$ is:
+\begin{equation}
+E[X|Y = b] = \sum_i a_i p(a_i|b) \quad \text{(discrete case)}
+\end{equation}
+\begin{equation}
+E[X|Y = y] = \int_{-\infty}^{\infty} x f(x|y) dx \quad \text{(continuous case)}
+\end{equation}
+\end{definition}
+\begin{theorem}[Law of Iterated/Total Expectation]
+
+\begin{equation}
+E_Y[E[X|Y]] = E[X]
+\end{equation}
+
+\begin{proof}
+For discrete random variables $X$ and $Y$:
+\begin{align}
+E_Y[E[X|Y]] &= \sum_j \sum_i a_i p_{X|Y}(a_i|b_j)p_Y(b_j)\\
+&= \sum_j \sum_i a_i p_{XY}(a_i, b_j)\\
+&= \sum_i a_i p_X(a_i)\\
+&= E[X]
+\end{align}
+\end{proof}
+
+\end{theorem}
+\begin{example}[Light bulbs from two factories]
+
+\begin{itemize}
+        \item $F_1$s light bulbs have working hours $\sim \text{Exp}(\frac{1}{1000})$ and supplies 60\% of the total bulbs;
+    \item $F_2$'s light bulbs have working hours $\sim \text{Exp}(\frac{1}{2000})$ and $F_2$ supplies 40\% of the total bulbs;
+\end{itemize}
+To find the average working hours of a light bulb on the market, we can use the law of total expectation. Let $X$ be the working hours of a randomly selected light bulb. By the law of total expectation:
+\begin{equation*}
+    \mathbb{E}[X] = \mathbb{E}[X|F_1] \cdot P(F_1) + \mathbb{E}[X|F_2] \cdot P(F_2) = \mathbb{E}[X|F_1] \cdot 0.6 + \mathbb{E}[X|F_2] \cdot 0.4
+\end{equation*}
+
+
+For an exponential distribution with rate $\lambda$, the expected value is $\frac{1}{\lambda}$.
+\begin{itemize}
+    \item For Factory 1: $\mathbb{E}[X|F_1] = \frac{1}{\frac{1}{1000}} = 1000$ hours
+    \item For Factory 2: $\mathbb{E}[X|F_2] = \frac{1}{\frac{1}{2000}} = 2000$ hours
+\end{itemize}
+
+
+Calculating the total expected working hours:
+\begin{equation*}
+    \mathbb{E}[X] = 1000 \cdot 0.6 + 2000 \cdot 0.4 = 600 + 800 = 1400 \text{ hours}
+\end{equation*}
+\textbf{Interpretation:} The average working hrs of a randomly selected light bulb is 1,400 hrs.
+
+\end{example}
+\newpage
+\subsection{Variance of the sum and covariance}
+\begin{definition}[covariance]
+
+The \textbf{covariance} of two random variables $X$ and $Y$ is:
+\begin{equation}
+\text{Cov}(X, Y) = E[(X - E[X])(Y - E[Y])]
+ = E[XY] - E[X]E[Y]
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Sum of variance of two random variables]
+
+\begin{equation}
+\begin{split}
+\text{Var}(X + Y) &= E[(X + Y - E[X + Y])^2] = E[((X - E[X]) + (Y - E[Y]))^2]\\
+&= E[(X - E[X])^2] + E[(Y - E[Y])^2] + 2E[(X - E[X])(Y - E[Y])]\\
+&= \text{Var}(X) + \text{Var}(Y) + 2\text{Cov}(X, Y)
+\end{split}
+\end{equation}
+\end{theorem}
+
+If ($X \perp\!\!\!\perp Y$), then $\text{Cov}(X, Y) = 0$ and $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y)$. However, there exist dependent random variables that are uncorrelated (i.e., $\text{Cov}(X, Y) = 0$). We can derive:
+\begin{equation}
+\text{Var}(rX + sY + t) = r^2\text{Var}(X) + s^2\text{Var}(Y) + 2rs\text{Cov}(X, Y)
+\end{equation}
+
+\begin{example}[Covariance Matrix or a bivariate Normal/Gaussian distribution]
+
+\begin{equation}
+(X, Y) \sim N\left((\mu_X, \mu_Y), \begin{pmatrix} \sigma^2_X & \sigma_{XY} \\ \sigma_{XY} & \sigma^2_Y \end{pmatrix}\right)
+\end{equation}
+
+Where marginals are $X \sim N(\mu_X, \sigma^2_X)$, $Y \sim N(\mu_Y, \sigma^2_Y)$, and $\text{Cov}(X, Y) = \sigma_{XY}$.
+
+Given $X = (X_1, \ldots, X_n)$, the covariance matrix $\Sigma$ has $\Sigma_{ij} = \text{Cov}(X_i, X_j)$. 
+\emph{Note:} covariance depends on the unit of measure.
+\end{example}
+
+\begin{definition}[correlation coefficient]
+
+The \textbf{correlation coefficient} between random variables $X$ and $Y$ is:
+\begin{equation}
+\rho(X, Y) = \frac{\text{Cov}(X, Y)}{\sigma_X \sigma_Y}    \qquad \rho(X,Y) \in[-1,1]
+\end{equation}
+The correlation coefficient is dimensionless (not affected by change of units).
+
+These bounds are derived from the \textbf{Cauchy–Schwarz inequality}:
+\begin{equation}
+E[|XY|] \leq \sqrt{E[X^2]}\sqrt{E[Y^2]}
+\end{equation}
+
+\begin{proof}
+For any $u, w \in \mathbb{R}$, we have $2|uw| \leq u^2 + w^2$. Therefore, $2|UW| \leq U^2 + W^2$ for random variables $U$ and $W$.  Defining $U = \frac{X}{\sqrt{E[X^2]}}$ and $W = \frac{Y}{\sqrt{E[Y^2]}}$, we have:
+\begin{equation}
+2 \cdot \frac{|XY|}{\sqrt{E[X^2]}\sqrt{E[Y^2]}} \leq \frac{X^2}{E[X^2]} + \frac{Y^2}{E[Y^2]}
+\xRightarrow{Expectation}
+2 \cdot \frac{E[|XY|]}{\sqrt{E[X^2]}\sqrt{E[Y^2]}} \leq 2
+\end{equation}
+\end{proof}
+
+\end{definition}
+
+\begin{example}[Bivariate normal/gaussian distribution]
+
+For the bivariate Normal distribution:
+\begin{equation}
+(X, Y) \sim N\left((\mu_X, \mu_Y), \begin{pmatrix} \sigma^2_X & \sigma_{XY} \\ \sigma_{XY} & \sigma^2_Y \end{pmatrix}\right)
+\end{equation}
+
+Since $\sigma_{XY} = \rho(X, Y) \cdot \sigma_X \cdot \sigma_Y$:
+\begin{equation}
+(X, Y) \sim N\left((\mu_X, \mu_Y), \begin{pmatrix} \sigma^2_X & \rho(X, Y) \cdot \sigma_X \cdot \sigma_Y \\ \rho(X, Y) \cdot \sigma_X \cdot \sigma_Y & \sigma^2_Y \end{pmatrix}\right)
+\end{equation}
+
+The density of $N((0, 0), (1, \sigma_{XY}, \sigma_{XY}, 1))$ is:
+\begin{equation}
+f(x, y) = \frac{1}{2\pi\sqrt{1 - \sigma^2_{XY}}}e^{-\frac{1}{2(1-\sigma^2_{XY})}(x^2+y^2-2xy\sigma_{XY})}
+\end{equation}
+\end{example}
+
+\begin{fact}
+Important properties for bivariate Normal distributions:
+\begin{itemize}
+\item For $(X, Y)$ bivariate Normal: $\rho(X, Y) = 0$ if and only if $X \perp\!\!\!\perp Y$, meaning uncorrelation equals independence
+\item $(X, Y)$ is bivariate Normal if and only if $aX + bY$ is Normal for any $a, b \in \mathbb{R}$
+\end{itemize}
+\end{fact}
+
+\subsection{Basic operations between indipendent random variables}
+
+\begin{theorem}[Sum of indipendent random variables]
+
+If $X \sim N(\mu_X, \sigma^2_X)$ and $Y \sim N(\mu_Y, \sigma^2_Y)$ are independent, then:
+\begin{equation}
+Z = X + Y \sim N(\mu_X + \mu_Y, \sigma^2_X + \sigma^2_Y)
+\end{equation}
+
+More generally:
+\begin{equation}
+Z = rX + sY + t \sim N(r\mu_X + s\mu_Y + t, r^2\sigma^2_X + s^2\sigma^2_Y)
+\end{equation}
+
+\end{theorem}
+
+\begin{theorem}[Lévy-Cramér]
+If $X \perp\!\!\!\perp Y$ and $Z = X + Y$ is normally distributed, then both $X$ and $Y$ follow normal distributions.    
+\end{theorem}
+
+\begin{definition}[maximum of indipendent random variables]
+$Z = \max(X_1, X_2, \ldots, X_n)$ of independent random variables:
+\begin{equation}
+P(Z \leq a) = P(X_1 \leq a, \ldots, X_n \leq a) = \prod_{i=1}^n P(X_i \leq a) = (F(a))^n
+\end{equation}
+\emph{Example:} maximum water level over 365 days assuming water level on a day is $U(0, 1)$.
+
+\end{definition}
+
+\begin{definition}[minimum of indipendent random variables]
+$V = \min(X_1, X_2, \ldots, X_n)$ of independent random variables:
+\begin{equation}
+P(V \leq a) = 1 - P(X_1 > a, \ldots, X_n > a) = 1 - \prod_{i=1}^n (1 - P(X_i \leq a)) = 1 - (1 - F(a))^n
+\end{equation}
+\end{definition}
+
+\begin{definition}[Quotient of standard normal random variables]
+
+Given $X, Y \sim N(0, 1)$, their quotient follows a \textbf{Cauchy distribution}:
+\begin{equation}
+Z = X/Y \sim \text{Cau}(0, 1)
+\qquad
+f_Z(x) = \frac{1}{\pi(1 + x^2)}
+\end{equation}
+\end{definition}

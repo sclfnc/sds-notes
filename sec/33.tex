@@ -1,0 +1,179 @@
+\section{Fitting Distributions and Testing Independence/Association}
+
+\subsection{Distribution Fitting and Quality of Fitting}
+
+\begin{definition}
+Distribution fitting is the process of identifying a plausible probability distribution $F$ that could have generated a dataset $x_1, \ldots, x_n$, which is considered a realization of random variables $X_1, \ldots, X_n \sim F$.
+\end{definition}
+
+Knowing the distribution behind a dataset serves several purposes in Data Science. It lets us understand the process that generated the data, and it lets us check the assumptions a method relies on, such as the normality of the noise in linear regression. Once a reference distribution is fixed, we can also detect when new data drift away from it.
+
+Two families of methods estimate $F$. Under a \emph{parametric} approach we assume $F = F(\lambda)$ for some parametric family $F$ and reduce the problem to estimating the parameter $\lambda$ by an estimate $\hat{\lambda}$. Maximum likelihood gives the point estimate
+\begin{equation}
+\hat{\lambda} = \arg\max_{\lambda} L(\lambda)
+\end{equation}
+and a parametric bootstrap turns the fit into a p-value through the statistic
+\begin{equation}
+T_{ks} = \sup_{a \in \mathbb{R}} |F_n^*(a) - F_{\hat{\lambda}^*}(a)|
+\end{equation}
+computed on resampled data. A \emph{non-parametric} approach instead makes no assumption about the shape of $F$: the empirical distribution $F_n$, justified by the Glivenko--Cantelli theorem, or a kernel density estimate both recover $F$ directly from the sample.
+
+\subsection{Quality of Fitting}
+
+When several candidate fits $F_1, \ldots, F_k$ are on the table, we need a way to decide which one is best. One line of criteria works by minimizing a loss that trades goodness of fit against model size. The \textbf{Akaike information criterion} balances how well the model fits against how simple it is,
+\begin{equation}
+AIC(F(\lambda)) = 2|\lambda| - 2\ell(\lambda)
+\end{equation}
+while the \textbf{Bayesian information criterion} penalizes complexity more heavily as the sample grows,
+\begin{equation}
+BIC(F(\lambda)) = |\lambda|\log n - 2\ell(\lambda)
+\end{equation}
+
+A second line of criteria tests the fit through a statistic. For continuous data the \textbf{Kolmogorov--Smirnov test} weighs $H_0: X \sim F$ against $H_1: X \not\sim F$ using the largest gap between the empirical and the fitted cumulative distribution,
+\begin{equation}
+D = \sup_{a \in \mathbb{R}} |F_n(a) - F(a)| \sim K
+\end{equation}
+The \textbf{likelihood ratio test} instead pits one candidate against another, $H_0: X \sim F_1$ against $H_1: X \sim F_2$, through
+\begin{equation}
+\lambda_{LR} = \log \frac{L(F_1(\lambda_1))}{L(F_2(\lambda_2))} = \ell(F_1(\lambda_1)) - \ell(F_2(\lambda_2))
+\end{equation}
+Under $H_0$ and regularity conditions, if $F_1$ is nested in $F_2$ (so $\lambda_1$ fixes $|\lambda_2| - |\lambda_1|$ of the parameters of $\lambda_2$), Wilks' theorem gives $-2\lambda_{LR} \sim \chi^2(df)$ asymptotically, with $df = |\lambda_2| - |\lambda_1|$ (so $df = 1$ when $F_2$ has one extra parameter). For non-nested $F_1, F_2$ this $\chi^2$ approximation does not hold in general.
+
+For discrete data the counterpart is \textbf{Pearson's chi-square test}, which weighs $H_0: X \sim F$ against $H_1: X \not\sim F$ through
+\begin{equation}
+\chi^2 = \sum_{N_i > 0} \frac{(N_i - n_i)^2}{n_i} = n \cdot \sum_{N_i > 0} \frac{(N_i/n - p(i))^2}{p(i)} \sim \chi^2(df)
+\end{equation}
+where $N_i$ is the number of observations of value $i$, $n_i = n \cdot p(i)$ is the expected number of observations (rescaled), and $df = |\{i | N_i > 0\}| - 1$ is the number of observed values minus 1. If $n_i = 0$ for some $i$, the statistic diverges to $\chi^2 = \infty$.
+
+When the counts are small, the continuous chi-squared distribution approximates a discrete probability poorly, and \textbf{Yates's correction for continuity} shrinks each deviation by half a unit before squaring,
+\begin{equation}
+\chi^2 = \sum_{N_i > 0} \frac{(|N_i - n_i| - 0.5)^2}{n_i}
+\end{equation}
+The correction inflates the Type II error, so it is generally not recommended.
+
+\subsection{Comparing Two Datasets}
+
+Suppose now we have two datasets, $x_1, \ldots, x_n$ a realization of $X_1, \ldots, X_n \sim F$ and $y_1, \ldots, y_m$ a realization of $Y_1, \ldots, Y_m \sim G$, and we want to test $H_0: F = G$ against $H_1: F \neq G$. Detecting covariate drift, the loss of data stability between a source and a target dataset, is one setting where this matters.
+
+For univariate continuous data the KS statistic measures the distance between the two empirical cumulative distributions,
+\begin{equation}
+D = \sup_{a \in \mathbb{R}} |F_n(a) - G_m(a)| \sim K
+\end{equation}
+For univariate discrete data a chi-square statistic plays the same role,
+\begin{equation}
+\chi^2 = \sum_{R_i > 0 \vee S_i > 0} \frac{(\sqrt{\frac{m}{n}}R_i - \sqrt{\frac{n}{m}}S_i)^2}{R_i + S_i} \sim \chi^2(df)
+\end{equation}
+where $R_i$ (resp., $S_i$) is the number of observations in $x_1, \ldots, x_n$ (resp., $y_1, \ldots, y_m$) equal to $i$, and $df = |\{i |R_i > 0 \vee S_i > 0\}| - 1$. For multivariate data the problem is harder, and tools such as the classifier two-sample test, collected in the R package Ecume, take over.
+
+\subsection{Testing Independence of Discrete Random Variables}
+
+\textbf{Pearson's chi-square test of independence} weighs $H_0: X \perp\!\!\!\perp Y$ against $H_1: X \not\perp\!\!\!\perp Y$ for two discrete variables. Given a bivariate observed dataset $(x_1, y_1), \ldots, (x_n, y_n)$, the test statistic compares the observed joint counts against what independence would predict,
+\begin{equation}
+\chi^2 = \sum_{i,j} \frac{(O_{i,j} - E_{i,j})^2}{E_{i,j}} = n\sum_{i,j} \frac{(O_{i,j}/n - p_{i,.}p_{.,j})^2}{p_{i,.}p_{.,j}} \sim \chi^2(df)
+\end{equation}
+where $O_{i,j}$ is the number of observations with $X = i$ and $Y = j$, and $E_{i,j} = np_{i,.}p_{.,j}$ with $p_{i,.} = \sum_j O_{i,j}/n$ and $p_{.,j} = \sum_i O_{i,j}/n$. The degrees of freedom are $df = (n_x - 1)(n_y - 1)$, where $n_x$ (resp., $n_y$) is the size of the support of $X$ (resp., $Y$).
+
+For small sample sizes, Fisher's exact test is recommended. For paired data (e.g., before and after taking a drug), use McNemar's test.
+
+\subsection{The G-test and Mutual Information}
+
+The \textbf{G-test of independence} offers an alternative to the chi-square test for the same discrete setting, built on a log-ratio of observed to expected counts,
+\begin{equation}
+G = 2\sum_{i,j} O_{i,j}\log \frac{O_{i,j}}{E_{i,j}} = 2\sum_{i,j} O_{i,j}\log \frac{O_{i,j}}{np_{i,.}p_{.,j}} \sim \chi^2(df)
+\end{equation}
+Asymptotically the G-test is equivalent to chi-square, but it behaves better when the counts $O_{ij}$ or $E_{ij}$ are small. It also carries an information-theoretic reading: $G = 2 \cdot n \cdot I(O, E)$, with $I(O, E)$ the mutual information between $O$ and $E$.
+
+\subsection{Other Tests of Independence}
+
+A \textbf{permutation test} reduces independence to a two-sample comparison, between the observed pairs $(x_1, y_1), \ldots, (x_n, y_n)$ and the shuffled pairs $(x_1, y_{\pi_1}), \ldots, (x_n, y_{\pi_n})$, where $\pi_1, \ldots, \pi_n$ is a permutation of $1, \ldots, n$: under independence the shuffle changes nothing.
+
+When both $X$ and $Y$ are continuous, several options apply:
+\begin{itemize}
+\item \textbf{Discretize} both $X$ and $Y$ and then apply the independence tests for discrete random variables.
+\item \textbf{Test the correlation} (see later sections).
+\item \textbf{Hoeffding's test}, available in the R package \texttt{independence}.
+\end{itemize}
+
+When $X$ is continuous but $Y$ is discrete, the options change:
+\begin{itemize}
+\item \textbf{Discretize} $X$ and then apply the independence tests for discrete random variables.
+\item \textbf{Direct approaches} such as Yang and Kim's method.
+\item \textbf{For binary $Y$}: $X \perp\!\!\!\perp Y$ if and only if $P(X|Y) = P(X)$, equivalently $P(X|Y = 0) = P(X|Y = 1)$.
+\end{itemize}
+
+\subsection{Measures of Association}
+
+\begin{definition}
+Association refers to when one variable provides information about another. The two extremes bound the scale: if $X \perp\!\!\!\perp Y$, then $P(X|Y) = P(X)$ and one variable says nothing about the other, whereas if $Y = f(X)$ with $f$ invertible the association is deterministic and carries maximal information.
+\end{definition}
+
+\begin{definition}
+Correlation refers to when two variables show an increasing or decreasing trend together. Independence forces zero correlation, $X \perp\!\!\!\perp Y \Rightarrow Cov(X, Y) = 0$, but the converse fails: zero correlation does not imply independence.
+\end{definition}
+
+Which association measure applies depends on the type of the variables:
+\begin{itemize}
+\item \textbf{Nominal variables}: phi coefficient, Cramer's V, and others.
+\item \textbf{Ordinal variables}: rank biserial, Kendall's tau, Spearman, and others.
+\item \textbf{Continuous variables}: Pearson correlation, Spearman correlation, and others.
+\end{itemize}
+
+\subsection{Association between Nominal Variables: Pearson $\chi^2$-based}
+
+All three measures below rescale Pearson's $\chi^2$ into a bounded index. For a $2 \times 2$ contingency table the \textbf{$\phi$ coefficient} (also the Matthews correlation coefficient, MCC) normalizes by the sample size,
+\begin{equation}
+\phi = \sqrt{\frac{\chi^2}{n}} \in [0, 1]
+\end{equation}
+For larger tables \textbf{Cramer's V} divides in addition by the smaller table dimension,
+\begin{equation}
+V = \sqrt{\frac{\chi^2}{n \cdot \min \{r - 1, c - 1\}}} \in [0, 1]
+\end{equation}
+where $r$ and $c$ are the numbers of rows and columns. \textbf{Tschuprov's T} normalizes instead by the geometric mean of the two dimensions,
+\begin{equation}
+T = \sqrt{\frac{\chi^2}{n \cdot \sqrt{(r - 1)(c - 1)}}} \in [0, 1]
+\end{equation}
+and coincides with Cramer's V when $r = c$.
+
+\subsection{Testing Correlation: Continuous Data}
+
+At the population level, correlation is the standardized covariance
+\begin{equation}
+\rho = \frac{E[(X - \mu_X) \cdot (Y - \mu_Y)]}{\sigma_X \cdot \sigma_Y}
+\end{equation}
+and its sample estimate is \textbf{Pearson's correlation coefficient}
+\begin{equation}
+r = \frac{\sum_{i=1}^n(x_i - \bar{x}) \cdot (y_i - \bar{y})}{\sqrt{\sum_{i=1}^n(x_i - \bar{x})^2 \cdot \sum_{i=1}^n(y_i - \bar{y})^2}}
+\end{equation}
+To test $H_0: \rho = 0$ against $H_1: \rho \neq 0$ we use the statistic
+\begin{equation}
+T = \frac{r\sqrt{n - 2}}{\sqrt{1 - r^2}} \sim t(n - 2)
+\end{equation}
+Independence implies $\rho = 0$, so the test also serves independence: rejecting $H_0$ lets us reject $X \perp\!\!\!\perp Y$ as well.
+
+\subsection{Testing AUC-ROC}
+
+Consider a binary classifier whose score $s_\theta(w) \in [0, 1]$ estimates $\eta(w) = P_{\theta_{TRUE}}(C = 1|W = w)$. Sweeping a threshold $p$ over the score traces the \textbf{ROC curve}, which plots the true positive rate against the false positive rate:
+\begin{itemize}
+\item \textbf{TPR}: $TPR(p) = P(s_\theta(w) \geq p|C = 1)$.
+\item \textbf{FPR}: $FPR(p) = P(s_\theta(w) \geq p|C = 0)$.
+\end{itemize}
+The \textbf{AUC-ROC} is the area under that curve. It reads as the probability that the classifier orders a random positive above a random negative,
+\begin{equation}
+AUC = P_{\theta_{TRUE}}(s_\theta(W1) < s_\theta(W2)|C_{W1} = 0, C_{W2} = 1)
+\end{equation}
+where $(W1, C_{W1}) \sim f_{\theta_{TRUE}}$ and $(W2, C_{W2}) \sim f_{\theta_{TRUE}}$.
+
+To test the AUC from data, take the scores of the positives $s_\theta(W_1), \ldots, s_\theta(W_n) \sim F_{\theta_{TRUE}}|_{C=1}$ and of the negatives $s_\theta(V_1), \ldots, s_\theta(V_m) \sim F_{\theta_{TRUE}}|_{C=0}$, and count the pairwise wins
+\begin{equation}
+U = \sum_{i=1}^{n}\sum_{j=1}^{m}S(s_\theta(W_i), s_\theta(V_j))
+\end{equation}
+where each comparison scores
+\begin{equation}
+S(X, Y) =
+\begin{cases}
+1 & \text{if } X > Y \\
+1/2 & \text{if } X = Y \\
+0 & \text{if } X < Y
+\end{cases}
+\end{equation}
+The AUC-ROC estimator is then $U/(n \cdot m)$, which is exactly the U statistic of the Wilcoxon rank-sum test. Confidence intervals and tests for it come from a normal approximation, DeLong's algorithm, the bootstrap, or the Fligner--Policello and Brunner--Munzel tests.

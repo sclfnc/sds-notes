@@ -1,0 +1,216 @@
+\section{Linear Regression and Least Squares Estimation}
+
+\subsection{Bivariate Datasets and Simple Linear Regression}
+
+When analyzing bivariate data consisting of paired observations $(x_1, y_1), \ldots, (x_n, y_n)$, we often seek to understand the relationship between the variables. Scatter plots help visualize these relationships, revealing patterns that suggest mathematical models.
+
+The simple linear regression model posits a linear relationship between variables:
+
+\begin{equation}
+Y_i = \alpha + \beta x_i + U_i
+\end{equation}
+
+where:
+\begin{itemize}
+\item $\alpha$ is the intercept
+\item $\beta$ is the slope
+\item $x_i$ is the explanatory (independent) variable
+\item $Y_i$ is the response (dependent) variable
+\item $U_i$ is the error term representing random fluctuations
+\end{itemize}
+
+We assume the error terms $U_1, \ldots, U_n$ are independent with $E[U_i] = 0$ and $Var(U_i) = \sigma^2$ (homoscedasticity). This independence propagates to $Y_1, \ldots, Y_n$, though these are not identically distributed since $E[Y_i] = \alpha + \beta x_i$.
+
+\subsection{Least Squares Estimation}
+
+To estimate the parameters $\alpha$ and $\beta$, we use the method of Least Squares, which minimizes the sum of squared residuals.
+
+A residual is defined as $y_i - \alpha - \beta x_i$, which is a realization of $U_i = Y_i - \alpha - \beta x_i$.
+
+\begin{equation}
+\hat{\alpha}, \hat{\beta} = \arg\min_{\alpha, \beta} S(\alpha, \beta) \text{ where } S(\alpha, \beta) = \sum_{i=1}^n (y_i - \alpha - \beta x_i)^2
+\end{equation}
+
+$S(\alpha, \beta)$ is also called the Sum of Squares of Errors (SSE) or Residual Sum of Squares (RSS).
+
+To find the values that minimize $S(\alpha, \beta)$, we compute the partial derivatives and set them to zero:
+
+\begin{equation}
+\frac{d}{d\alpha} S(\alpha, \beta) = -\sum_{i=1}^n 2(y_i - \alpha - \beta x_i) = 0
+\end{equation}
+
+\begin{equation}
+\frac{d}{d\beta} S(\alpha, \beta) = -\sum_{i=1}^n 2(y_i - \alpha - \beta x_i)x_i = 0
+\end{equation}
+
+These equations can be rewritten as:
+
+\begin{equation}
+n\alpha + \beta\sum_{i=1}^n x_i = \sum_{i=1}^n y_i
+\end{equation}
+
+\begin{equation}
+\alpha\sum_{i=1}^n x_i + \beta\sum_{i=1}^n x_i^2 = \sum_{i=1}^n x_i y_i
+\end{equation}
+
+Solving this system yields the Ordinary Least Squares (OLS) estimates:
+
+\begin{equation}
+\hat{\alpha} = \bar{y}_n - \hat{\beta} \bar{x}_n
+\end{equation}
+
+\begin{equation}
+\hat{\beta} = \frac{n\sum_{i=1}^n x_i y_i - (\sum_{i=1}^n x_i)(\sum_{i=1}^n y_i)}{n\sum_{i=1}^n x_i^2 - (\sum_{i=1}^n x_i)^2}
+\end{equation}
+
+The fitted values are $\hat{y}_i = \hat{\alpha} + \hat{\beta}x_i$, and the residuals are $y_i - \hat{y}_i$.
+
+The estimate for $\hat{\beta}$ can be expressed in an alternative form that ties the slope back to correlation and spread:
+
+\begin{equation}
+\hat{\beta} = \frac{\sum_{i=1}^n (x_i - \bar{x}_n)(y_i - \bar{y}_n)}{SXX} = r_{xy}\frac{s_y}{s_x}
+\end{equation}
+
+where:
+\begin{itemize}
+\item $SXX = \sum_{i=1}^n (x_i - \bar{x}_n)^2$
+\item $r_{xy} = \frac{\sum_{i=1}^n(x_i-\bar{x}_n)(y_i-\bar{y}_n)}{\sqrt{\sum_{i=1}^n(x_i-\bar{x}_n)^2 \cdot \sum_{i=1}^n(y_i-\bar{y}_n)^2}}$ is Pearson's correlation coefficient
+\item $s_x = \sqrt{\frac{1}{n-1}\sum_{i=1}^n(x_i-\bar{x}_n)^2}$ is the sample standard deviation of $x_i$'s
+\item $s_y = \sqrt{\frac{1}{n-1}\sum_{i=1}^n(y_i-\bar{y}_n)^2}$ is the sample standard deviation of $y_i$'s
+\end{itemize}
+
+This form makes one property immediate: the regression line $y = \hat{\alpha} + \hat{\beta}x$ always passes through the center of gravity $(\bar{x}_n, \bar{y}_n)$.
+
+\paragraph{Historical note} The term ``regression'' comes from Sir Francis Galton, who observed that children's heights tended to ``regress'' (or return) toward the average height when compared with their parents' heights. The name outlived the observation and now labels the whole method.
+
+\subsection{Statistical Properties of OLS Estimators}
+
+Since $\hat{\alpha}$ and $\hat{\beta}$ are functions of the random responses $Y_i$, they are themselves random variables with a mean and a variance. Both turn out to be unbiased, and their variances have closed forms. Starting with the slope, the least squares estimator $\hat{\beta}$ can be rewritten as:
+
+\begin{equation}
+\hat{\beta} = \frac{\sum_{i=1}^n (x_i - \bar{x}_n)Y_i}{SXX}
+\end{equation}
+
+Taking the expectation and substituting $E[Y_i] = \alpha + \beta x_i$ shows that $\hat{\beta}$ recovers the true slope on average:
+
+\begin{equation}
+E[\hat{\beta}] = \frac{\sum_{i=1}^n (x_i - \bar{x}_n)E[Y_i]}{SXX} = \frac{\sum_{i=1}^n (x_i - \bar{x}_n)(\alpha + \beta x_i)}{SXX} = \beta
+\end{equation}
+
+Because the $Y_i$ are independent with common variance $\sigma^2$, the variance passes through the linear combination and collapses to a single term:
+
+\begin{equation}
+Var(\hat{\beta}) = \frac{\sum_{i=1}^n (x_i - \bar{x}_n)^2 Var(Y_i)}{SXX^2} = \frac{\sigma^2}{SXX}
+\end{equation}
+
+The intercept follows the same pattern. Its expectation cancels the two $\bar{x}_n\beta$ terms and leaves $\alpha$, so $\hat{\alpha}$ is unbiased as well:
+
+\begin{equation}
+E[\hat{\alpha}] = E[\bar{Y}_n] - \bar{x}_n E[\hat{\beta}] = \frac{1}{n}\sum_{i=1}^n E[Y_i] - \bar{x}_n\beta = \alpha + \bar{x}_n\beta - \bar{x}_n\beta = \alpha
+\end{equation}
+
+Its variance is:
+
+\begin{equation}
+Var(\hat{\alpha}) = Var(\bar{Y}_n - \hat{\beta}\bar{x}_n) = \sigma^2\left(\frac{1}{n} + \frac{\bar{x}_n^2}{SXX}\right)
+\end{equation}
+
+No cross term appears here because $\bar{Y}_n$ and $\hat{\beta}$ are uncorrelated, $Cov(\bar{Y}_n, \hat{\beta}) = 0$.
+
+\subsection{Estimating the Error Variance and Standard Errors}
+
+The parameter $\sigma^2$ is unknown and needs to be estimated. An unbiased estimator is:
+
+\begin{equation}
+\hat{\sigma}^2 = \frac{1}{n-2}\sum_{i=1}^n (y_i - \hat{\alpha} - \hat{\beta}x_i)^2
+\end{equation}
+
+$\hat{\sigma}$ is called the residual standard error. A related measure is the Root Mean Squared Error:
+
+\begin{equation}
+RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^n (y_i - \hat{\alpha} - \hat{\beta}x_i)^2}
+\end{equation}
+
+The standard errors of the coefficient estimators are:
+
+\begin{equation}
+se(\hat{\alpha}) = \hat{\sigma}\sqrt{\frac{1}{n} + \frac{\bar{x}_n^2}{SXX}}
+\end{equation}
+
+\begin{equation}
+se(\hat{\beta}) = \frac{\hat{\sigma}}{\sqrt{SXX}}
+\end{equation}
+
+\subsection{Relation with Maximum Likelihood Estimation}
+
+If $U_i \sim N(0, \sigma^2)$, then $Y_i \sim N(\alpha + \beta x_i, \sigma^2)$. The log-likelihood function is:
+
+\begin{equation}
+\ell(\alpha, \beta) = -n\log(\sigma\sqrt{2\pi}) - \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \alpha - \beta x_i)^2
+\end{equation}
+
+Maximizing $\ell(\alpha, \beta)$ with respect to $\alpha$ and $\beta$ gives the same estimators as the least squares method.
+
+\subsection{Variability Decomposition and Goodness of Fit}
+
+The total variability in the data can be decomposed into explained and unexplained components:
+
+\begin{definition}
+Sum of Squares Total (SST): $SST = \sum_{i=1}^n (y_i - \bar{y}_n)^2$
+\end{definition}
+
+\begin{definition}
+Sum of Squares of Regression (SSR): $SSR = \sum_{i=1}^n (\hat{y}_i - \bar{y}_n)^2$
+\end{definition}
+
+\begin{definition}
+Sum of Squares of Errors (SSE): $SSE = \sum_{i=1}^n (y_i - \hat{y}_i)^2$
+\end{definition}
+
+A fundamental identity states: $SST = SSR + SSE$.
+
+This split gives a natural measure of fit. The \textbf{coefficient of determination} ($R^2$) reports the proportion of total variability the model explains:
+
+\begin{equation}
+R^2 = 1 - \frac{SSE}{SST} = \frac{SSR}{SST}
+\end{equation}
+
+In terms of sample variances:
+
+\begin{equation}
+R^2 = 1 - \frac{\sigma^2_{res}}{\sigma^2_y} = \frac{\sigma^2_{\hat{y}}}{\sigma^2_y}
+\end{equation}
+
+where:
+\begin{itemize}
+\item $\sigma^2_y = \frac{1}{n-1}\sum_{i=1}^n (y_i - \bar{y}_n)^2 = \frac{SST}{n-1}$
+\item $\sigma^2_{res} = \frac{1}{n-1}\sum_{i=1}^n (y_i - \hat{y}_i)^2 = \frac{SSE}{n-1}$
+\item $\sigma^2_{\hat{y}} = \frac{1}{n-1}\sum_{i=1}^n (\hat{y}_i - \bar{\hat{y}}_n)^2 = \frac{SSR}{n-1}$
+\end{itemize}
+
+For simple linear regression, $R^2$ equals the square of the correlation coefficient between $y$ and $\hat{y}$:
+
+\begin{equation}
+R^2 = r^2_{y\hat{y}} = \frac{[\sum_{i=1}^n (y_i - \bar{y}_n)(\hat{y}_i - \bar{\hat{y}}_n)]^2}{\sum_{i=1}^n (y_i - \bar{y}_n)^2 \cdot \sum_{i=1}^n (\hat{y}_i - \bar{\hat{y}}_n)^2}
+\end{equation}
+
+Adding predictors can only push $R^2$ up, even when they carry no real signal, so a corrected version is needed. The \textbf{adjusted coefficient of determination} accounts for the number of parameters:
+
+\begin{equation}
+\text{adj}R^2 = 1 - \frac{\hat{\sigma}^2}{\hat{\sigma}^2_y} = 1 - \frac{\sigma^2_{res}}{\sigma^2_y}\frac{n-1}{n-2}
+\end{equation}
+
+where $\hat{\sigma}^2 = \frac{SSE}{n-2}$.
+
+\subsection{Visual Assessment: Anscombe's Quartet}
+
+Anscombe's quartet consists of four datasets with nearly identical statistical properties but very different shapes once plotted. All four yield the same regression line $y = 3 + x/2$ and the same summary statistics, yet each corresponds to a distinct data pattern:
+
+\begin{itemize}
+\item \textbf{Top left}: a proper linear relationship
+\item \textbf{Top right}: a non-linear relationship
+\item \textbf{Bottom left}: a linear relationship with outliers, which calls for robust regression
+\item \textbf{Bottom right}: a single high-leverage point that alone produces the apparent correlation
+\end{itemize}
+
+The four scatter plots agree on every number a summary would report and disagree on almost everything a plot would show. That gap is the lesson: examine the data graphically to understand its structure before committing to a regression fit or any other technique.

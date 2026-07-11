@@ -1,0 +1,446 @@
+\section{Condensed Observations}
+
+When studying random phenomena, we need to learn about their associated randomness. We can use either parametric methods (efficient) or non-parametric methods (more general). To understand these phenomena, we collect observations $x_1, \ldots, x_n$ (a dataset), but since $n$ can be large, we need to condense them for easier comprehension and processing.
+
+Numerical summaries are useful for automated processing and can be categorized as:
+\begin{itemize}
+\item \textbf{Univariate}: sample/empirical mean, median, standard deviation, quantiles, MAD
+\item \textbf{Multi-variate}: Pearson's, Spearman's, Kendall's correlation coefficients
+\end{itemize}
+
+\subsection{Sample Summaries}
+Plug-in method translates summaries of the empirical distribution $F_n$ of a sample to estimate summaries of the generating distribution $F$.
+
+\begin{definition}[Sample mean]
+
+The \textbf{sample mean} estimates the expected value $E[X]$ or $\mu$:
+\begin{equation}
+\bar{x}_n = \frac{1}{n}\sum_{i=1}^{n}x_i = \frac{x_1 + \ldots + x_n}{n}
+\end{equation}
+\end{definition}
+\begin{definition}[Median]
+
+    The \textbf{median} for sorted values $x_1, \ldots, x_n$ estimates $F^{-1}(0.5)$:
+\begin{equation}
+\text{Med}(x_1, \ldots, x_n) = 
+\begin{cases}
+x_{\langle\frac{n+1}{2}\rangle} & \text{if } n \text{ is odd} \\
+\frac{x_{\langle\frac{n}{2}\rangle} + x_{\langle\frac{n}{2}+1\rangle}}{2} & \text{if } n \text{ is even}
+\end{cases}
+\end{equation}
+
+\end{definition}
+
+\begin{example}[]
+given $\{2, 3, 4, 5\}$, $n=4$ is even, so $\text{Med}(2, 3, 4, 5) = \frac{x_{\langle\frac{4}{2}\rangle} + x_{\langle\frac{4}{2}+1\rangle}}{2} = \frac{x_{\langle 2 \rangle} + x_{\langle 3 \rangle}}{2} = \frac{3 + 4}{2} = 3.5$.
+\end{example}
+
+\begin{definition}[Sample variance]
+
+The \textbf{sample variance} estimates $\text{Var}(X)$ or $\sigma^2$:
+\begin{equation}
+s^2_n = \frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x}_n)^2 = \frac{1}{n-1} \sum_{i=1}^{n} x_i^2 - \frac{n}{n-1} \cdot \bar{x}_n^2
+\end{equation}
+The sample standard deviation estimates $\sqrt{\text{Var}(X)}$ or $\sigma$.
+\end{definition}
+
+\begin{example}[compute sample variance]
+
+Consider the dataset $\{1, 3, 5, 7\}$. The sample mean is $\bar{x}_4 = \frac{1+3+5+7}{4} = 4$.
+
+\begin{equation*}
+s^2_4 = \frac{1}{4-1}\sum_{i=1}^{4}(x_i - 4)^2 = \frac{1}{3}[(1-4)^2 + (3-4)^2 + (5-4)^2 + (7-4)^2] = \frac{20}{3} \approx 6.67
+\end{equation*}
+
+Alternatively:
+\begin{equation*}
+s^2_4 = \frac{1}{3}\sum_{i=1}^{4}x_i^2 - \frac{4}{3}\bar{x}_4^2 = \frac{1}{3}(1^2 + 3^2 + 5^2 + 7^2) - \frac{4}{3} \cdot 4^2 = \frac{1}{3}(1 + 9 + 25 + 49) - \frac{4}{3} \cdot 16 \approx 6.67    
+\end{equation*}
+\emph{Note: We divide by $n-1$ for a sample (Bessel's correction), but by $n$ for a population.}
+\end{example}
+
+
+
+\begin{definition}[Median Absolute Deviation (MAD)]
+
+The \textbf{MAD} is a more robust-to-outlier measure of scale than standard deviation:
+\begin{equation}
+\text{MAD}(x_1, \ldots, x_n) = \text{Med}(|x_1 - \text{Med}(x_1, \ldots, x_n)|, \ldots, |x_n - \text{Med}(x_1, \ldots, x_n)|)
+\end{equation}
+\end{definition}
+\begin{example}[MAD of the dataset  $\{2, 3, 4, 7, 9\}$]
+
+\begin{enumerate}
+    \item find the median: $\text{Med}(2, 3, 4, 7, 9) = 4$
+    \item absolute deviations from the median: 
+$|2-4| = 2,|3-4| = 1,|4-4| = 0,|7-4| = 3,|9-4| = 5$
+    \item find the median of these deviations:
+$\text{MAD}(2, 3, 4, 7, 9) = \text{Med}(2, 1, 0, 3, 5) = 2$
+\end{enumerate}
+Compare this with the standard deviation which is more affected by the outliers:
+\begin{equation*}
+s_5 = \sqrt{\frac{1}{4}[(2-5)^2 + (3-5)^2 + (4-5)^2 + (7-5)^2 + (9-5)^2]} = \sqrt{\frac{46}{4}} \approx 3.4
+\end{equation*}
+\end{example}
+
+For a random variable $X \sim F$, the population MAD is $Md = G^{-1}(0.5)$ where $|X - F^{-1}(0.5)| \sim G$. For symmetric $F$, $Md = F^{-1}(0.75) - F^{-1}(0.5)$.
+
+\subsection{Order Statistics and Empirical Quantiles}
+
+Let $x_{\langle 1 \rangle}, \ldots, x_{\langle n \rangle}$ be the sorted values $\text{sort}(x_1, \ldots, x_n)$. We call $x_{\langle i \rangle}$ the $i$-th order statistic.
+
+\begin{definition}[Distribution quantiles]
+
+\begin{equation}
+q_p = \inf\{x \mid P(X \leq x) \geq p\} = \inf\{x \mid F(x) \geq p\}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Empirical quantiles]
+
+\begin{equation}
+q(p) = \inf\{x \mid F_n(x) \geq p\} = \inf\{x \mid |\{i \mid x_i \leq x\}|/n \geq p\}
+\end{equation}
+
+There are different types of empirical quantiles:
+\begin{itemize}
+\item Type 6: for $p = i/(n+1)$
+\begin{equation}
+q(p) = x_{\langle p \cdot (n+1) \rangle} = x_{\langle i \rangle}
+\end{equation}
+\item Type 7: for $p = (i-1)/(n-1)$
+\begin{equation}
+q(p) = x_{\langle p \cdot (n-1) + 1 \rangle} = x_{\langle i \rangle}
+\end{equation}
+\end{itemize}
+\emph{Note:} if $p \cdot (n+1) \not \in \mathbb Z$, linear interpolation is used:
+\begin{equation}
+q(p) = x_{\langle k \rangle} + \alpha (x_{\langle k+1 \rangle} - x_{\langle k \rangle})
+\end{equation}
+where $k = \lfloor p \cdot (n+1) \rfloor$ and $\alpha = p \cdot (n+1) - k$.
+
+\end{definition}
+\begin{example}[]
+
+Consider the dataset $\{10, 20, 30, 40, 50\}$. To find the empirical 0.4-quantile:
+
+\textbf{Type 6}: $p = 0.4$, $n = 5$
+$q(0.4) = x_{\langle 0.4 \cdot (5+1) \rangle} = x_{\langle 2.4 \rangle}$
+
+Since 2.4 is not an integer, we use linear interpolation:
+$q(0.4) = x_{\langle 2 \rangle} + 0.4 \cdot (x_{\langle 3 \rangle} - x_{\langle 2 \rangle}) = 20 + 0.4 \cdot (30 - 20) = 20 + 4 = 24$
+
+\textbf{Type 7}: $p = 0.4$, $n = 5$
+$q(0.4) = x_{\langle 0.4 \cdot (5-1) + 1 \rangle} = x_{\langle 2.6 \rangle}$
+
+Using linear interpolation:
+$q(0.4) = x_{\langle 2 \rangle} + 0.6 \cdot (x_{\langle 3 \rangle} - x_{\langle 2 \rangle}) = 20 + 0.6 \cdot (30 - 20) = 20 + 6 = 26$
+\end{example}
+
+The \textbf{box-and-whisker plot}, displays the distribution of data based on five summary statistics:
+\begin{itemize}
+\item Minimum: The smallest value in the dataset (excluding outliers)
+\item First quartile (Q1): The 25th percentile
+\item Median: The 50th percentile
+\item Third quartile (Q3): The 75th percentile
+\item Maximum: The largest value in the dataset (excluding outliers)
+\end{itemize}
+\subsection{Association and Correlation}
+
+\textbf{Bivariate analysis} studies the joint distribution of two variables $X$ and $Y$ or of a sample $(x_1, y_1), \ldots, (x_n, y_n)$.
+\begin{itemize}
+    \item \textbf{Association} refers to when one variable provides information about another:
+\begin{itemize}
+\item $X \perp\!\!\!\perp Y$ (independent): zero information, $P(X|Y) = P(X)$
+\item $Y = f(X)$ with $f$ invertible: maximum information (deterministic association)
+\end{itemize}
+
+\item \textbf{Correlation} indicates that two variables show an increasing or decreasing trend:
+\begin{itemize}
+\item $X \perp\!\!\!\perp Y$ implies $\text{Cov}(X,Y) = 0$ (but the converse is not always true)
+\end{itemize}
+
+\end{itemize}
+
+Coefficients of association/correlation determine the strength and direction of the relationship between two variables.
+
+The level of measurement for variables can be:
+\begin{itemize}
+\item \textbf{Ordinal}: discrete but ordered (e.g., ``low'', ``medium'', ``severe'' risks)
+\item \textbf{Nominal}: discrete without any order (e.g., ``bus'', ``car'', ``train'' transportation)
+\end{itemize}
+
+\subsubsection{Linear Correlation: Pearson's r}
+
+Sample covariance estimates $\text{Cov}(X,Y) = E[(X-\mu_X) \cdot (Y-\mu_Y)]$:
+\begin{equation}
+s_{xy} = \frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x}) \cdot (y_i - \bar{y})
+\end{equation}
+
+Applying the plug-in method to correlation:
+\begin{equation}
+\rho = \frac{\text{Cov}(X,Y)}{\sqrt{\text{Var}(X) \cdot \text{Var}(Y)}} = \frac{E[(X-\mu_X) \cdot (Y-\mu_Y)]}{\sigma_X \cdot \sigma_Y}
+\end{equation}
+
+\begin{definition}[Pearson's (linear/product-moment) correlation coefficient]
+
+\begin{equation}
+r = \frac{s_{xy}}{s_x \cdot s_y} = \frac{\sum_{i=1}^{n} (x_i - \bar{x}) \cdot (y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n} (x_i - \bar{x})^2 \cdot \sum_{i=1}^{n} (y_i - \bar{y})^2}}
+\end{equation}
+The support is $[-1,1]$ due to Cauchy–Schwarz's inequality: $|s_{xy}| \leq s_x \cdot s_y$. The computational cost is $O(n)$.
+\end{definition}
+
+\begin{example}[]
+consider the data points $(x,y)= \left\{(1,2),(2,3),(3,5),(4,7)\right\}$
+\begin{equation*}
+    \overline{x} = \frac{1+2+3+4}{4} = 2.5 \qquad\overline{y} = \frac{2+3+5+7}{4} = 4.25
+\end{equation*}
+
+Calculate the covariance $s_{xy}$ and variances $s_x$ and $s_y$:
+\begin{align*}
+s_{xy} &= \frac{1}{3}[(1-2.5)(2-4.25) + (2-2.5)(3-4.25) + (3-2.5)(5-4.25) + (4-2.5)(7-4.25)] \\
+&= \frac{8.5}{3} \approx 2.83
+\\
+s_x &= \sqrt{\frac{1}{3}[(1-2.5)^2 + (2-2.5)^2 + (3-2.5)^2 + (4-2.5)^2]} = \sqrt{\frac{5}{3}} \approx 1.29
+\\
+s_y &= \sqrt{\frac{1}{3}[(2-4.25)^2 + (3-4.25)^2 + (5-4.25)^2 + (7-4.25)^2]} = \sqrt{\frac{14.75}{3}}\approx 2.22
+\end{align*}
+The Pearson's correlation coefficient below is very close to 1 (\emph{strong positive linear correlation}).
+\begin{equation*}
+r = \frac{s_{xy}}{s_x \cdot s_y} = \frac{2.83}{1.29 \cdot 2.22} \approx 0.986
+\end{equation*}
+\end{example}
+
+
+\subsubsection{Rank Correlation: Spearman's $\rho$}
+While Pearson's $r$ assesses linear relationships over continuous values, Spearman's correlation works with ranks. Let $\emph{rank}(x)$ be the ranks of $x_i$'s (position in the ordered sequence).
+\begin{definition}[Spearman's correlation]
+
+Spearman's correlation coefficient is the Pearson's coefficient over the ranks:
+\begin{equation}
+\rho = r(\text{rank}(x), \text{rank}(y)) \approx \frac{\text{Cov}(\text{rank}(X), \text{rank}(Y))}{\sqrt{\text{Var}(\text{rank}(X)) \cdot \text{Var}(\text{rank}(Y))}}
+\end{equation}    
+In case of no ties in $x$ and $y$:
+\begin{equation}
+\rho = 1 - \frac{6 \sum_{i=1}^{n} (\text{rank}(x)_i - \text{rank}(y)_i)^2}{n \cdot (n^2 - 1)}
+\end{equation}
+
+Spearman's correlation assesses monotonic relationships (whether linear or not) and applies when $Y$ (or also $X$) is ordinal. The computational cost is $O(n \cdot \log n)$.
+\end{definition}
+
+\begin{example}[$\{(x_i, y_i)\} = \{(5,80), (12,60), (18,30), (23,20), (45,10)\}$]
+
+
+First, convert to ranks: $\{(\text{rank}(x_i), \text{rank}(y_i))\} = \{(1,5), (2,4), (3,3), (4,2), (5,1)\}$
+
+In case of no ties in $x$ and $y$, we can use the simplified formula:
+\begin{align*}
+\rho &= 1 - \frac{6[(1-5)^2 + (2-4)^2 + (3-3)^2 + (4-2)^2 + (5-1)^2]}{5 \cdot (5^2 - 1)} \\
+&= 1 - \frac{6 \cdot 40}{120} = 1 - 2 = -1
+\end{align*}
+
+A value of -1 indicates a perfect negative monotonic relationship: as $x$ increases, $y$ decreases.
+\end{example}
+
+\subsubsection{Rank Correlation: Kendall's $\tau$}
+\begin{definition}[Kendall's correlation]
+
+Kendall's $\tau_a$ is another (more robust) rank measure with support in $[-1,1]$:
+\begin{equation}
+\tau_{xy} = \frac{2 \sum_{i<j} \text{sgn}(x_i - x_j) \cdot \text{sgn}(y_i - y_j)}{n \cdot (n-1)} \approx E_{X_1,X_2 \sim F_X, Y_1,Y_2 \sim F_Y}[\text{sgn}(X_1-X_2) \cdot \text{sgn}(Y_1-Y_2)]
+\end{equation}    
+This represents the fraction of concordant pairs minus discordant pairs, or the probability of observing a difference between concordant and discordant pairs.
+
+A correction $\tau_b$ accounts for ties (i.e., $x_i = x_j$ or $y_i = y_j$), dividing by the number of pairs for which $\text{sgn}(x_i - x_j) \cdot \text{sgn}(y_i - y_j) \neq 0$. The computational cost is $O(n^2)$.
+\end{definition}
+
+\begin{example}[consider $(x,y) = \{(1,3),(2,2),(3,1)\}$]
+
+We check each pair $(i,j)$ with $i < j$. Pair $(1,2)$ gives $\text{sgn}(1-2) \cdot \text{sgn}(3-2) = \text{sgn}(-1) \cdot \text{sgn}(1) = -1 \cdot 1 = -1$, pair $(1,3)$ gives $\text{sgn}(1-3) \cdot \text{sgn}(3-1) = \text{sgn}(-2) \cdot \text{sgn}(2) = -1 \cdot 1 = -1$, and pair $(2,3)$ gives $\text{sgn}(2-3) \cdot \text{sgn}(2-1) = \text{sgn}(-1) \cdot \text{sgn}(1) = -1 \cdot 1 = -1$.
+
+\begin{equation*}
+\tau_{xy} = \frac{2 \sum_{i<j} \text{sgn}(x_i - x_j) \cdot \text{sgn}(y_i - y_j)}{n \cdot (n-1)} = \frac{2 \cdot (-1 + (-1) + (-1))}{3 \cdot 2} = \frac{2 \cdot (-3)}{6} = -1
+\end{equation*}
+
+A value of -1 indicates that all pairs are discordant (i.e., the rankings are completely reversed).
+\end{example}
+
+
+
+\subsubsection{Rank Correlation of Continuous and Binary Variables: Somers' D}
+\begin{definition}[Somers' D]
+
+For $X$ continuous and $Y$ binary, \textbf{Somers' D} is an asymmetric Kendall's:
+\begin{equation}
+D = \frac{\tau_{xy}}{\tau_{yy}} = \frac{\sum_{i<j} \text{sgn}(x_i - x_j) \cdot \text{sgn}(y_i - y_j)}{\sum_{i<j} \text{sgn}(y_i - y_j)^2}
+\end{equation}
+This represents the fraction of concordant pairs minus discordant pairs, conditional on unequal values of $y$. In the context of probabilistic classifiers:
+\begin{itemize}
+\item $x$ = confidence prediction of being positive
+\item $y$ = true class
+\item $D$ is the Gini index of classifier performances
+\end{itemize}
+
+$D$ is related to the Area Under the ROC Curve (AUC):
+\begin{equation}
+D = 2 \cdot \text{AUC} - 1 \quad \text{or} \quad \text{AUC} = \frac{D}{2} + 0.5 = \frac{\tau_{xy}}{2 \cdot \tau_{yy}} + 0.5
+\end{equation}
+\end{definition}
+
+\begin{example}[]
+
+Consider a binary classification problem with predictions:
+\begin{center}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Confidence score $x_i$ & 0.2 & 0.5 & 0.6 & 0.7 & 0.9 \\
+\midrule
+Actual class $y_i$ & 0 & 0 & 1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For Somers' D, we compute:
+\begin{align}
+\sum_{i<j} \text{sgn}(x_i - x_j) \cdot \text{sgn}(y_i - y_j) &= \text{sgn}(0.2-0.5) \cdot \text{sgn}(0-0) + \text{sgn}(0.2-0.6) \cdot \text{sgn}(0-1) + \ldots \\
+&= -1 \cdot 0 + (-1) \cdot (-1) + \ldots
+\end{align}
+
+After calculating all pairs, we'd find:
+$D = 0.8$ (a value close to 1 indicates good predictive ability)
+
+This corresponds to an AUC of:
+$\text{AUC} = \frac{D}{2} + 0.5 = \frac{0.8}{2} + 0.5 = 0.9$
+\end{example}
+
+
+\subsection{Association between Nominal Variables}
+
+\subsubsection{Theil's U}
+
+Recalling mutual information and normalized mutual information (NMI):
+\begin{align}
+I(X,Y) &= \sum_{a,b} p_{XY}(a,b) \log \frac{p_{XY}(a,b)}{p_X(a)p_Y(b)} \\
+\text{NMI} &= \frac{I(X,Y)}{\min\{H(X), H(Y)\}} \in [0,1]
+\end{align}
+\begin{definition}[Uncertainty coefficient or entropy coefficient or Theil's U]
+
+\begin{equation}
+U_{sym} = \frac{I(X,Y)}{(H(X) + H(Y))/2} \quad \text{and} \quad U_{asym} = \frac{I(X,Y)}{H(X)}
+\end{equation}
+
+Here, $p_{XY}$ is the empirical joint p.m.f., and $p_X$, $p_Y$ are the empirical marginal p.m.f.'s. $U_{asym}$ represents what fraction of $X$ can be predicted by $Y$.    
+\end{definition}
+
+\begin{example}[]
+
+Consider two categorical variables:
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Dog & Cat & \emph{Total} \\
+\midrule
+M & 50 & 30 & \emph{80} \\
+F & 20 & 50 & \emph{70} \\
+\midrule
+\emph{Total} & \emph{70} & \emph{80} & \emph{150} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{align*}
+p_X(\text{M}) &\approx 0.533 & p_X(\text{F}) &\approx 0.467 &
+p_Y(\text{Dog}) &\approx 0.467 & p_Y(\text{Cat}) &\approx 0.533\\
+p_{XY}(\text{M}, \text{Dog}) &\approx 0.333 &
+p_{XY}(\text{M}, \text{Cat}) &= 0.2 &  
+p_{XY}(\text{F}, \text{Dog})  &\approx 0.133 &
+p_{XY}(\text{F}, \text{Cat})&\approx 0.333
+\end{align*}
+
+Mutual information and entropies
+\begin{align*}
+I(X,Y) &= \sum_{a,b} p_{XY}(a,b) \log \frac{p_{XY}(a,b)}{p_X(a)p_Y(b)} \approx 0.0792
+\\
+H(X) &= -\sum_{a} p_X(a) \log p_X(a) = -(0.533 \log 0.533 + 0.467 \log 0.467) \approx 0.6906
+\\
+H(Y) &= -\sum_{b} p_Y(b) \log p_Y(b) = -(0.467 \log 0.467 + 0.533 \log 0.533) \approx 0.6906
+\end{align*}
+
+The uncertainty coefficient indicates a weak association between the variables:
+\begin{align*}
+U_{sym} &= \frac{I(X,Y)}{(H(X) + H(Y))/2} = \frac{0.0792}{(0.6906 + 0.6906)/2} = \frac{0.0792}{0.6906} &\approx 0.1147
+\end{align*}
+\end{example}
+
+\subsubsection{$\chi^2$-based Measures}
+
+Several other measures based on Pearson $\chi^2$ include:
+
+\begin{itemize}
+\item \textbf{Contingency coefficient $C$:} Measures the relationship between two categorical variables, defined as $C = \sqrt{\frac{\chi^2}{\chi^2 + n}}$, with values ranging from 0 to $\sqrt{\frac{k-1}{k}}$ where $k$ is the number of categories.
+
+\item \textbf{Cramer's $V$:} A normalized version of the phi coefficient, defined as $V = \sqrt{\frac{\chi^2}{n \cdot \min(r-1, c-1)}}$, where $r$ and $c$ are the number of rows and columns. Values range from 0 to 1.
+
+\item \textbf{$\phi$ coefficient:} For 2×2 tables only, defined as $\phi = \sqrt{\frac{\chi^2}{n}}$. Equals the Matthews correlation coefficient (MCC) and is equivalent to Pearson's correlation for binary variables.
+
+\item \textbf{Tschuprov's $T$:} Similar to Cramer's V but with a different denominator, defined as $T = \sqrt{\frac{\chi^2}{n \cdot \sqrt{(r-1)(c-1)}}}$. Values range from 0 to 1, with 1 only attainable when $r = c$.
+\end{itemize}
+
+These measures are particularly useful when analyzing categorical data, where traditional correlation measures like Pearson's $r$ are not applicable.
+\begin{example}[]
+
+Consider a 2×2 contingency table:
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Feature Present & Feature Absent & Total \\
+\midrule
+Group A & 20 & 10 & 30 \\
+Group B & 5 & 15 & 20 \\
+\midrule
+Total & 25 & 25 & 50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $\chi^2$ statistic is calculated as:
+\begin{align}
+\chi^2 &= \sum_{i,j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}
+\end{align}
+
+where $O_{ij}$ are the observed frequencies and $E_{ij} = \frac{(\text{row total})_i \times (\text{column total})_j}{n}$ are the expected frequencies.
+
+Expected frequencies:
+\begin{align}
+E_{11} &= \frac{30 \times 25}{50} = 15 \\
+E_{12} &= \frac{30 \times 25}{50} = 15 \\
+E_{21} &= \frac{20 \times 25}{50} = 10 \\
+E_{22} &= \frac{20 \times 25}{50} = 10
+\end{align}
+
+Now calculate $\chi^2$:
+\begin{align}
+\chi^2 &= \frac{(20-15)^2}{15} + \frac{(10-15)^2}{15} + \frac{(5-10)^2}{10} + \frac{(15-10)^2}{10} \\
+&= \frac{25}{15} + \frac{25}{15} + \frac{25}{10} + \frac{25}{10} \approx 3.33 + 5 = 8.33
+\end{align}
+
+From this, we can calculate various association measures:
+
+\textbf{Phi coefficient:}
+\begin{align}
+\phi &= \sqrt{\frac{\chi^2}{n}} = \sqrt{\frac{8.33}{50}} \approx 0.408
+\end{align}
+
+\textbf{Contingency coefficient:}
+\begin{align}
+C &= \sqrt{\frac{\chi^2}{\chi^2 + n}} = \sqrt{\frac{8.33}{8.33 + 50}} \approx 0.378
+\end{align}
+
+\textbf{Cramer's V:}
+\begin{align}
+V &= \sqrt{\frac{\chi^2}{n \cdot \min(r-1, c-1)}} = \sqrt{\frac{8.33}{50 \cdot \min(2-1, 2-1)}} 
+= \sqrt{\frac{8.33}{50}} \approx 0.408
+\end{align}
+
+These values indicate a moderate association between the variables.
+\end{example}
